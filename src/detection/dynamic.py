@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from src.games.feedback import Feedback
-from src.games.vision import Area, rectangle, visual_name
+from src.games.vision import Area, model_name, rectangle, visual_name
 from src.detection.hud_cnn import CnnModel, candidate
 from src.detection.hud_model import HudModel
 from src.detection.stability import StableMatch
@@ -161,6 +161,15 @@ class Pack:
         name = f"visuals/{uuid4().hex}.png"
         self.pending_visuals[name] = image.convert("RGB")
         return name
+
+    def visual_model(self, name, shared_name):
+        """Resolve a profile's RGB model without searching other game folders."""
+        model_name(name)
+        folder = self.shared if self.shared and name == shared_name else self.folder
+        path = (folder / name).resolve()
+        if path.parent != folder.resolve() or not path.is_file():
+            raise ValueError("Invalid local model path.")
+        return path
 
     def visual(self, name):
         """Load a learned example, honoring the shared game folder for built-in assets."""

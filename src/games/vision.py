@@ -68,6 +68,21 @@ def flag(value):
     return value
 
 
+def model_name(value):
+    """Keep game-specific weights next to their profile."""
+    if not isinstance(value, str) or (value and not re.fullmatch(r"[\w-][\w.-]*\.onnx", value)):
+        raise ValueError("Choose an ONNX file beside the game profile.")
+    return value
+
+
+def input_dimensions(value):
+    """Validate RGB model dimensions before allocating input buffers."""
+    if (not isinstance(value, (list, tuple)) or len(value) != 2
+            or not all(type(v) is int and 32 <= v <= 512 for v in value)):
+        raise ValueError("Use integer model dimensions between 32 and 512.")
+    return tuple(value)
+
+
 @dataclass(frozen=True)
 class RadialMenu:
     """Recognize the open menu so its contents cannot be mistaken for equipped items."""
@@ -76,10 +91,12 @@ class RadialMenu:
     region: tuple = ()
     reference: str = ""
     open_threshold: float = .48
+    model: str = ""
+    input_size: tuple = (64, 64)
 
     @property
     def configured(self):
-        return bool(self.enabled or self.region)
+        return bool(self.enabled or self.region or self.model)
 
     def as_dict(self):
         settings = {"enabled": self.enabled}
@@ -87,22 +104,32 @@ class RadialMenu:
             settings["region"] = list(self.region)
         if self.reference:
             settings["reference"] = self.reference
-        if self.reference or self.open_threshold != .48:
+        if self.model:
+            settings.update(model=self.model, input_size=list(self.input_size))
+        if self.reference or self.model or self.open_threshold != .48:
             settings["open_threshold"] = self.open_threshold
         return settings
 
     def override(self, section):
-        """Detect centered wheels automatically. Shared references remain optional."""
+        """Use a centered outline, a reference image or a binary menu model."""
         if not isinstance(section, dict):
             raise ValueError("Invalid radial menu settings.")
         reference = visual_name(section["reference"]) if "reference" in section else self.reference
         region = rectangle(section["region"]) if "region" in section else self.region
+        model = model_name(section.get("model", self.model))
+        if reference and model:
+            raise ValueError("Choose either a menu model or a reference image.")
         if reference and not region:
             raise ValueError("A wheel reference needs its game region.")
+        threshold = self.open_threshold
+        if bool(model) != bool(self.model):
+            threshold = .85 if model else .48
         return RadialMenu(
-            enabled=flag(section.get("enabled", self.enabled or bool(region))),
-            region=region, reference=reference,
-            open_threshold=number(section.get("open_threshold", self.open_threshold), .1, 1, "Wheel threshold"),
+            enabled=flag(section.get("enabled", self.enabled or bool(region or model))),
+            region=region, reference=reference, model=model,
+            input_size=input_dimensions(section.get("input_size", self.input_size)),
+            open_threshold=number(section.get("open_threshold", threshold),
+                                  .5 if model else .1, 1, "Wheel threshold"),
         )
 
 
@@ -177,17 +204,12 @@ class Equipment:
             return self
         samples = _choices(section["samples"], samples=True) if "samples" in section else self.samples
         classes = _choices(section["classes"]) if "classes" in section else self.classes
-        model = section.get("model", self.model)
-        if not isinstance(model, str) or (model and not re.fullmatch(r"[\w-][\w.-]*\.onnx", model)):
-            raise ValueError("Choose an ONNX file beside the game profile.")
+        model = model_name(section.get("model", self.model))
         if bool(model) != bool(classes):
             raise ValueError("Specify the model and its ordered classes together.")
         if not samples and not model:
             raise ValueError("Add a held item example or a model.")
-        size = section.get("input_size", self.input_size)
-        if (not isinstance(size, (list, tuple)) or len(size) != 2
-                or not all(type(v) is int and 32 <= v <= 512 for v in size)):
-            raise ValueError("Use integer model dimensions between 32 and 512.")
+        size = input_dimensions(section.get("input_size", self.input_size))
         return Equipment(enabled=enabled, region=rectangle(section.get("region", self.region)),
-                         samples=samples, model=model, classes=classes, input_size=tuple(size),
+                         samples=samples, model=model, classes=classes, input_size=size,
                          confidence=number(section.get("confidence", self.confidence), .5, 1, "Confidence"))

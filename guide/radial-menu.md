@@ -52,11 +52,29 @@ The [HUD starter](01-setup.md) and [RGB starter](first-person.md#train-a-first-p
 }
 ```
 
-The menu check requires no extra model, menu image or labeled sectors. Pair it with `hud` or `detection.equipment`. The wheel alone never starts a capture worker. The [complete folder example](../profiles/README.md#a-portable-game-folder) uses two packaged item images.
+The default menu check requires no extra model, menu image or labeled sectors. Pair it with `hud` or `detection.equipment`. The wheel alone never starts a capture worker. The [complete folder example](../profiles/README.md#a-portable-game-folder) uses two packaged item images.
 
 - **Centered wheel with a clear rim and dividers.** Start with the default detector. Check multiple open and closed scenes, including other circular overlays and busy backgrounds.
 - **Off-center wheel.** A game profile can specify `region` as `[left, top, width, height]` in fractions of the game window. The wheel should be centered inside that rectangle.
 - **Distinctive fixed artwork.** An optional `reference` such as `visuals/wheel.png` and its `region` use outline matching. The optional `open_threshold` defaults to `0.48`. Test the reference against different backgrounds. Earlier references still work. Old slot and highlight settings are ignored.
 - **Moving, incomplete or irregular menus.** The geometry check can miss them. Test the game's actual UI before distributing a profile. If the menu is missed, ordinary HUD and held item detection continue to run.
+
+### Use a game-specific menu model
+
+For menus with uneven or missing outlines, a profile author can include a trusted binary RGB classifier beside the game profile. The player needs no extra setup. This example reads a square area near the center of the game.
+
+```json
+{
+  "enabled": true,
+  "region": [0.29, 0.155, 0.42, 0.75],
+  "model": "menu.onnx",
+  "input_size": [64, 64],
+  "open_threshold": 0.85
+}
+```
+
+Use this block under `detection.radial`. Leave out `reference` when using a model. The default region is a centered square. The model accepts one RGB image divided by 255, in channel-first order. It must output two logits in the order **open, closed**. Use the same input width, height, region and threshold used in evaluation. The model's default threshold is 0.85. It can only pause item recognition. The separate HUD or first-person model still determines the item after the menu closes.
+
+The [offline experiments](../training/experiments/gameplay/README.md) include source images, a trainer and examples of errors on new publishers. Test the overlay against inventory pages and full-screen maps as well as gameplay.
 
 The [menu detector](../src/detection/radial.py) measures visibility. The [detection manager](../src/detection/manager.py) combines it with the game’s item sources. During play the app keeps captured images in memory.

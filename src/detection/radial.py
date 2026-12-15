@@ -1,10 +1,11 @@
-"""Detect the open menu from its outline, independently of the highlighted item."""
+"""Detect an open menu independently of the highlighted item."""
 
 from dataclasses import dataclass
 
 import cv2
 import numpy as np
 
+from src.detection.scene_cnn import SceneModel
 from src.games.vision import RadialMenu
 
 
@@ -61,10 +62,16 @@ def wheel_geometry(edges):
 class RadialDetector:
     """Pause item recognition as soon as the menu appears and debounce its disappearance."""
 
-    def __init__(self, config: RadialMenu, reference=None):
+    def __init__(self, config: RadialMenu, reference=None, *, model_path=None):
         self.config = config
         self.reset()
         self.outline = None
+        self.classifier = None
+        if config.model:
+            if model_path is None:
+                raise ValueError("Missing game menu model.")
+            self.classifier = SceneModel(model_path, config.input_size, 1, config.open_threshold)
+            return
         if reference is None:
             return
         y, x = np.indices((SIZE, SIZE), dtype=np.float32) - (SIZE - 1) / 2
@@ -82,7 +89,10 @@ class RadialDetector:
         self._misses = 0
 
     def inspect(self, image):
-        """Measure the ring in a screenshot without affecting the live session."""
+        """Measure a screenshot without affecting the live session."""
+        if self.classifier is not None:
+            index, score = self.classifier.predict(image)
+            return WheelReading(index == 0, score)
         edges = _edges(_pixels(image))
         if self.outline is None:
             score = wheel_geometry(edges)

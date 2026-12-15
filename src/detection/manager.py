@@ -51,9 +51,11 @@ class DetectionManager:
                 try:
                     cfg = self.settings.radial
                     reference = pack.visual(cfg.reference) if cfg.reference else None
-                    self.wheel = RadialDetector(cfg, reference)
+                    model = pack.visual_model(cfg.model, pack.defaults.radial.model) if cfg.model else None
+                    self.wheel = RadialDetector(cfg, reference, model_path=model)
                 except (OSError, ValueError, cv2.error):
-                    self.errors.append("Radial menu unavailable (check the reference)")
+                    source = "model" if cfg.model else "reference"
+                    self.errors.append(f"Radial menu unavailable (check the {source})")
             else:
                 self.errors.append("Radial menu needs HUD icons or a held item view")
         self.driving = DrivingState()
@@ -95,7 +97,13 @@ class DetectionManager:
             self.wheel.reset()
             return False
         was_open = self.wheel.visible
-        if self.wheel.update(frame).visible:
+        try:
+            reading = self.wheel.update(frame)
+        except (ValueError, cv2.error):
+            self.wheel = None
+            self.errors.append("Radial menu output unavailable")
+            return False
+        if reading.visible:
             if not was_open:
                 # A pre-menu frame must never confirm a post-menu match.
                 for source in (self.detector, self.equipment):

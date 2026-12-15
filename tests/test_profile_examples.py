@@ -54,12 +54,15 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
 
 def test_wheel_guide_uses_the_same_automatic_settings_as_the_portable_profile():
     path = Path(__file__).resolve().parents[1] / "guide" / "radial-menu.md"
-    section, = re.findall(r"```json\n(.*?)\n```", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    section, classifier = re.findall(r"```json\n(.*?)\n```", path.read_text(encoding="utf-8"), flags=re.DOTALL)
     wheel = json.loads(section)
     assert wheel == {"enabled": True}
     profile, _, _ = examples()
     assert profile["detection"]["radial"] == wheel
     assert Feedback.from_game(profile).radial.as_dict() == wheel
+    menu = json.loads(classifier)
+    assert menu["model"] == "menu.onnx" and "reference" not in menu
+    assert Feedback().override({"radial": menu}).radial.as_dict() == menu
 
 
 def test_documented_alternate_hud_areas_and_button_rules():

@@ -72,11 +72,8 @@ class EquipmentDetector(StableMatch):
             else:
                 self.warning = "Some held item examples are unavailable"
         if self.config.model:
-            folder = pack.shared if self.config.model == pack.defaults.equipment.model else pack.folder
             try:
-                path = (folder / self.config.model).resolve()
-                if path.parent != folder.resolve() or not path.is_file():
-                    raise ValueError("Invalid local model path.")
+                path = pack.visual_model(self.config.model, pack.defaults.equipment.model)
                 self.model = SceneModel(path, self.config.input_size, len(self.config.classes),
                                         self.config.confidence)
             except (ValueError, OSError, cv2.error):
