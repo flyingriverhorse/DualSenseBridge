@@ -1,6 +1,12 @@
 """Exercise the shared HUD preprocessing and ONNX confidence decisions."""
 
+import csv
+import json
+from pathlib import Path
+from urllib.parse import urlparse
+
 import numpy as np
+from PIL import Image
 import pytest
 
 from src.hud_cnn import CnnModel, candidate, decode, icon_grid
@@ -49,3 +55,33 @@ def test_refuse_non_grayscale_and_wrong_sized_tensors():
     ]:
         with pytest.raises(ValueError, match="grid"):
             model.logits(invalid)
+
+
+def test_recorded_screenshots_reproduce_app_decisions(tmp_path):
+    """Replay the actual application crop on every selected source including every error."""
+    from dynamic import Detector, Pack, bounds
+
+    root = Path(__file__).resolve().parents[1]
+    training = root / "training/007_first_light/cnn"
+    game = root / "profiles/007_first_light/profile.json"
+    pack = Pack(tmp_path, "007firstlight.exe", game)
+    detector = Detector(pack)
+    with (training / "csv/samples.csv").open(encoding="utf-8", newline="") as stream:
+        samples = list(csv.DictReader(stream))
+    report = json.loads((training / "metrics.json").read_text(encoding="utf-8"))
+    errors = {
+        item["file"]: item["predicted"]
+        for split in report["splits"].values()
+        for item in split["errors"]
+    }
+    assert len(samples) == sum(split["count"] for split in report["splits"].values())
+    for row in samples:
+        suffix = Path(urlparse(row["url"]).path).suffix.lower()
+        path = training / "screenshots" / Path(row["name"]).with_suffix(suffix)
+        with Image.open(path) as frame:
+            x, y, w, h = bounds((0, 0, *frame.size), pack.region)
+            capture = frame.crop((x, y, x + w, y + h)).convert("RGB")
+        item, _ = detector.match(capture)
+        decision = item["preset"] if item else "unknown"
+        assert not detector.model_error
+        assert decision == errors.get(row["name"], row["label"]), row["name"]

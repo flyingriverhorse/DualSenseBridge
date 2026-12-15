@@ -76,6 +76,7 @@ class CnnModel:
     """Run a game HUD CNN with OpenCV. The last output always means no match."""
 
     def __init__(self, path: Path, classes: list[dict[str, str]]) -> None:
+        """Load the selected CPU model and the corresponding known class order."""
         self.net = cv2.dnn.readNetFromONNX(str(path))
         self.classes = classes
 

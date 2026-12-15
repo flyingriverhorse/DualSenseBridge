@@ -8,6 +8,7 @@ class Images(HTMLParser):
     """Keep ordered, absolute image links from the attributes used by the source sites."""
 
     def __init__(self) -> None:
+        """Collect links in source order without performing network requests."""
         super().__init__()
         self.urls: dict[str, list[str]] = {"src": [], "href": [], "data-src": []}
 
