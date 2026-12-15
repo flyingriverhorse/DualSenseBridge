@@ -1,115 +1,89 @@
-# 6. Test the model
+# 6. Evaluate the exported model
 
-[Guide](README.md) · [Previous · Train and export](05-train-and-export.md) · [Next · Use the model](07-use-the-model.md)
+[Guide](README.md) · [Previous · Train](05-train-and-export.md) · [Next · Use the model](07-use-the-model.md)
 
-The exporter already checked that PyTorch and OpenCV agree. This chapter asks a different question. **Does the exported model agree with the human labels on new sources?**
+The training history tells you how PyTorch learned. Now check the actual ONNX file in OpenCV. This uses the same class order, image format and acceptance rule as the desktop app.
 
-Use validation to compare ideas. Measure the held-out test set after deciding which approach to keep. If you repeatedly adjust settings to improve these 88 answers, they lose their value as an independent test.
+## Write the report
 
-## Score your own export
-
-Keep the same PowerShell window from [step 5](05-train-and-export.md). The following block uses the Python interpreter with OpenCV, including when CUDA trained the model. The `--model` flag chooses the weights. The `cnn.evaluate` module inside the practice directory reads the rebuilt examples.
+Run this in your project after [choosing a run](05-train-and-export.md#choose-a-device). If you reopened PowerShell, restore `$repo`, `$python`, `$project` and `$game` in [step 1](01-setup.md#resume-later), then set `$run` and `$model` for the export you want. You can evaluate a GPU export with the CPU environment.
 
 ```powershell
-Push-Location $lab
-try {
-    & $python -m cnn.evaluate --model "$run/model.onnx" --write
-    if ($LASTEXITCODE) { throw "Evaluation failed" }
-} finally {
-    Pop-Location
-}
-$report = Get-Content "$run/metrics.json" -Raw | ConvertFrom-Json
-$report.splits.test | Format-List count, correct, accuracy, macro_f1
-$report.splits.test.errors | Format-Table -AutoSize
+& $python -m cnn.evaluate --model $model --write
+if ($LASTEXITCODE) { throw "Evaluation failed. Check this run and the prepared grids." }
+$report = Get-Content (Join-Path $run "metrics.json") -Raw | ConvertFrom-Json
+$report.labels
+$report.splits.test | Select-Object correct, count, accuracy, macro_f1, known_rejected, unknown_activated
+$report.splits.test.classes | ConvertTo-Json -Depth 4
+$report.splits.test.errors | Format-Table file, expected, predicted -AutoSize
 ```
 
-The evaluator prints the results for each split. `--write` saves `metrics.json` beside `$run/model.onnx`. Omit `--write` for a read-only check. The report includes checksums for the model, configuration and sample table so you can tell which files produced the numbers.
+The evaluator reads all three splits. The `--write` flag saves `metrics.json` beside the chosen model. Without this flag it only prints the results. Keep the report with `history.json` and `model.onnx` so you can identify the exact weights, samples and settings.
 
-| Set | Correct | Accuracy | What it tells you |
-| --- | ---: | ---: | --- |
-| Training | 257 / 257 | 100% | The network fits the images it learned from. |
-| Validation | 86 / 90 | 95.56% | This set helped choose epoch 24. |
-| Test | 84 / 88 | 95.45% | This is the result on selected shapes from separate publishers. |
+## Understand a decision
 
-These are the [recorded reference results](../training/007_first_light/cnn/metrics.json). The command prints accuracy rounded to one decimal place. A different environment or changed dataset may give different answers.
+The classifier converts the raw scores to fractions that add up to one using **softmax**. It finds the highest score among known presets. A score of **0.80 or higher** selects that preset. Anything lower returns no match, recorded as `unknown`. This also covers a winning `unknown` output. A score is the network's confidence for one grid. It does not measure overall accuracy.
 
-## Make a single prediction
-
-A prediction starts with one PGM and the matching class order from [config.json](../training/007_first_light/cnn/config.json). The model returns four raw scores. [decode](../src/hud_cnn.py) applies softmax so the values add up to one. It looks at the three known presets. If the best of these scores is below 0.80, the decision is `unknown`.
-
-This example uses the [same OpenCV class](../src/hud_cnn.py) as the app. It prints the filename, human label, model decision and highest known preset score.
+Run this example to inspect the first test grid in your project. The code displays the original filename, its human label, the model's decision and the best known preset score.
 
 ```powershell
 @'
 import sys
-from importlib import import_module
 from pathlib import Path
+from cnn import data
 from src.hud_cnn import CnnModel
 
-data = import_module("training.007_first_light.cnn.data")
-folder = Path(sys.argv[1])
-settings, _ = data.configuration(folder)
-model = CnnModel(Path(sys.argv[2]), settings["classes"])
-records = {row.name: row for row in data.read_records(folder)}
-for name in ("qd03-106.pgm", "pp-085.pgm", "pp-102.pgm"):
-    row = records[name]
-    preset, score = model.classify(data.read_grid(folder, row))
-    decision = preset["preset"] if preset else "unknown"
-    print(name, row.label, decision, round(score, 5))
-'@ | & $python - "$lab/cnn" "$run/model.onnx"
+settings, labels = data.configuration(data.ROOT)
+row = next(r for r in data.read_records(data.ROOT) if r.split == "test")
+model = CnnModel(Path(sys.argv[1]), settings["classes"])
+item, score = model.classify(data.read_grid(data.ROOT, row))
+decision = item["preset"] if item else data.UNKNOWN
+print("Outputs in order", labels)
+print(row.file, "expected", row.label, "predicted", decision, "best known score", round(score, 4))
+'@ | & $python - $model
 ```
 
-The CPU reference prints these values, rounded to five decimal places.
+## Read the numbers
 
-```text
-qd03-106.pgm gun_auto gun_auto 0.99984
-pp-085.pgm gun_auto gun_semi 0.91072
-pp-102.pgm gun_auto unknown 0.00788
+The **confusion matrix** is a table of counts. Rows are the expected labels and columns are the model's decisions. Both use the order printed by `$report.labels`. Below is a small **invented example for the calculation**. Your report contains your own labels and counts.
+
+| Expected ↓ / Predicted → | Inspect | Charge | Unknown |
+| --- | ---: | ---: | ---: |
+| Inspect | 8 | 1 | 1 |
+| Charge | 0 | 5 | 1 |
+| Unknown | 1 | 0 | 3 |
+
+| Measure | How to read it in this example |
+| --- | --- |
+| `count` and `correct` | The table has 20 examples. Its diagonal has 8 + 5 + 3 = 16 correct decisions. |
+| `accuracy` | 16 / 20 = 80% overall. A common class can conceal poor results on a rare one. |
+| `support` | There are ten real Inspect examples, the total of its row. |
+| `precision` | The model chose Inspect nine times. Eight were correct, giving 8 / 9. |
+| `recall` | The model found eight of the ten actual Inspect examples, giving 8 / 10. |
+| `f1` | F1 combines precision and recall. For Inspect it is 2 × 8 / (10 + 9), about 0.842. |
+| `macro_f1` | The mean of the per-label F1 values, including Unknown. Every label gets the same weight. |
+| `known_rejected` | Two known actions were missed. Look down the last column, excluding the corner. |
+| `unknown_activated` | One irrelevant shape triggered an effect. Look across the bottom row, excluding the corner. |
+
+Check the support as well as the score. A class with zero true examples has no evidence for recall in that split. This evaluator reports zero for an undefined ratio.
+
+## Trace a wrong prediction back to the screenshot
+
+```powershell
+$mistakes = $report.splits.test.errors
+Import-Csv cnn/csv/samples.csv |
+    Where-Object { $_.name -in $mistakes.file } |
+    Select-Object name, file, session, label, x, y, width, height, threshold
 ```
 
-- [qd03-106](../training/007_first_light/cnn/gallery/index.html#qd03-106) is the original training example. Its expected label and prediction agree.
-- [pp-085](../training/007_first_light/cnn/gallery/index.html#pp-085) shows why a high score can be wrong. The winning preset scored 0.91072, but the human label was different.
-- [pp-102](../training/007_first_light/cnn/gallery/index.html#pp-102) is a rejected known input. The number 0.00788 is the strongest **known** preset score. The rejection output itself scored about 0.99145.
+Open the listed `file` in `screenshots/`. Compare the original with its `name` in `cnn/images/` using the [grid preview](03-prepare-images.md#see-exactly-what-the-network-will-receive). Was the expected label right? Was the icon cropped correctly? Can a person tell the classes apart from these two masks alone?
 
-In the recorded CUDA run, the same three decisions had scores of 0.99985, 0.91134 and 0.00815. The small differences did not change which presets crossed the threshold.
+- **Training scores high and validation low.** Check whether training examples cover enough different sessions. Collect more views of the weak classes.
+- **Unexpected effects on irrelevant icons.** Review `unknown_activated` and gather more varied `unknown` examples from new training sessions.
+- **Different actions collapse into the same mask.** Revisit the region and class definitions. If the distinction depends on color, these masks may lack the information you need.
 
-These links open the gallery for the selected release model in a local checkout. If your practice results differ, use your own `metrics.json` as the record of that run.
+**What this test covers.** These scores count prepared grids. Keep a separate count of frames where extraction failed or picked the wrong shape. A model can score well on accepted inputs and still miss most live frames. For a useful field check, record intended actions, successful crops, correct switches, missed switches and unwanted activations during a new play session.
 
-## Read the confusion matrix
+**Checkpoint.** Review the mistakes before deciding to use the export. For another iteration, keep your current run and collect independent test material if the test results informed your changes.
 
-A confusion matrix counts every pair of expected and predicted labels. Each row is a human label. Each column is a model decision. Correct answers lie on the diagonal.
-
-| Expected ↓ / predicted → | Pistol | Automatic | Heavy | Unknown | Examples |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Pistol | **31** | 0 | 0 | 0 | 31 |
-| Automatic | 1 | **4** | 0 | 1 | 6 |
-| Heavy | 0 | 0 | **1** | 0 | 1 |
-| Unknown | 1 | 0 | 1 | **48** | 50 |
-| **Predictions** | **33** | **4** | **2** | **49** | **88** |
-
-Read across the Automatic row. Of six examples, four were correct, one chose another preset and one produced no match. The Unknown row shows two false activations. Review [extraigx04-055](../training/007_first_light/cnn/gallery/index.html#extraigx04-055) and [extraigx09-009](../training/007_first_light/cnn/gallery/index.html#extraigx09-009) to see the inputs.
-
-### What the numbers mean
-
-| Field | How to calculate it | Example from this run |
-| --- | --- | --- |
-| Accuracy | All correct decisions divided by all examples | (31 + 4 + 1 + 48) / 88 = 95.45% |
-| Support | Number of human labels in one row | 6 Automatic examples |
-| Precision | Correct predictions of a label divided by all predictions of that label | The model chose Automatic 4 times and all 4 were right, giving 100%. |
-| Recall | Correct predictions of a label divided by all real examples of that label | It found 4 of 6 Automatic inputs, giving 66.67%. |
-| F1 | A score combining precision and recall using their harmonic mean | Automatic F1 = 0.80 |
-| Macro F1 | The mean of the four label F1 scores, with equal weight | 0.851278 |
-| `known_rejected` | Known inputs that received no preset | 1 |
-| `unknown_activated` | Inputs labeled Unknown that activated a preset | 2 |
-
-The Heavy row contains only one test example. A single correct decision gives 100% recall, yet a false activation reduces precision to 50%. The class has too little independent evidence for a reliable estimate.
-
-## What this test leaves out
-
-The evaluation starts after a single candidate has been extracted. It does not measure the 1,550 frames without a candidate, finding the game window, the rate of missed icons or the delay before a physical trigger effect. To assess those, collect separate gameplay sessions and compare changes over time.
-
-When planning the next dataset, inspect the errors, collect genuinely different examples and keep a fresh set aside for the next independent test. Keep this report paired with the current model.
-
-**Checkpoint.** You can now distinguish an incorrect preset, a rejected known input and a false activation. Keep `model.onnx`, `history.json` and `metrics.json` together for your records. The app needs the model and its game profile.
-
-[Next · Use the model in DualSenseBridge →](07-use-the-model.md)
+[Next · Package and try the model →](07-use-the-model.md)

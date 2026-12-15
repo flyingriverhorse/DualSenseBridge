@@ -24,7 +24,7 @@ Manual matching only needs a learned icon and the selected HUD region. Built-in 
 
 - `region` contains x, y, width and height in fractions of the game client.
 - `classifier` selects the input format. Use `cnn` for a centered 40 × 20 mask and a final unknown output. Omitting the field preserves the kernel ridge format.
-- `classes` defines the ordered names and preset keys for the sibling `model.onnx`. Use the [training workflow](../training/README.md) to create it. Older `shapes` entries still work.
+- `classes` defines the ordered names and preset keys for the sibling `model.onnx`. Follow the [HUD training guide](../guide/README.md) to create both files from your own screenshots. Older `shapes` entries still work.
 - `idle` selects the fallback effect. `melee` maps short and charged Square / X presses. `driving` enables the shared chase-camera detector. Omit mappings the game does not use.
 - The current HUD extractor looks for one bright isolated icon. Games with other HUD styles may need a different extractor. Validate the game with multiple camera views before enabling detection.
 

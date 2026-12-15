@@ -2,11 +2,17 @@
 
 DualSenseBridge loads packaged ONNX models from [game profile folders](../profiles/README.md). Training tools, Python dependencies, source screenshots and experiments stay outside the desktop executable.
 
+## Train a model for your own game
+
+Follow the [step-by-step guide](../guide/README.md) to create a separate project, label local screenshots, split by session, prepare grayscale inputs and export a profile for your game. [Preview the extracted shapes](../guide/03-prepare-images.md) before collecting a large dataset.
+
+The [starter tests](test_guide.py) use simple geometric shapes and a different HUD region to check the workflow independently of the bundled game's data. With the CPU training environment and pytest installed, run `python -m pytest -q training/test_guide.py` from the repository root.
+
 ## 007 First Light
 
 | Task | Guide |
 | --- | --- |
-| Learn to train a CNN from screenshots in an isolated practice folder | [Step-by-step training guide](../guide/README.md) |
+| Rebuild the recorded dataset and train a practice copy | [Worked example](../guide/examples/007_first_light/README.md) |
 | Use the built-in model, follow one image or view the diagram | [007 First Light overview](007_first_light/README.md) |
 | Inspect the reviewed examples and errors | [Offline gallery](007_first_light/cnn/gallery/index.html) · [Preview](007_first_light/cnn/gallery/preview.png) |
 | Look up labels, crop coordinates, checksums and sources | [CSV guide](007_first_light/cnn/csv/README.md) |

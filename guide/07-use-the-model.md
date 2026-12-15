@@ -1,126 +1,121 @@
-# 7. Use the model in DualSenseBridge
+# 7. Package and use your game model
 
-[Guide](README.md) · [Previous · Test the model](06-evaluate.md) · [File reference](files.md)
+[Guide](README.md) · [Previous · Evaluate](06-evaluate.md) · [File reference](files.md)
 
-The training output is `model.onnx`. DualSenseBridge is the Windows program that opens it. The app reads a matching `profile.json` to decide which game, HUD region and controller presets the model belongs to. You do not need to install Python or PyTorch just to play.
+DualSenseBridge is the program you run. Your CNN is a data file called `model.onnx`. The matching `profile.json` tells the app which game window to watch, where to look and which controller effect each output represents. The desktop app uses OpenCV on the CPU, including for models trained on a GPU. Players need no training environment.
 
-## Find the right copy
+## Make the game folder
 
-| Location from the repository root | Purpose |
+Run from the training project after reviewing [the evaluation](06-evaluate.md). Use the same `$model` you evaluated. The starter checks its training history, rebuilds the inputs from the originals and compares a fresh evaluation with `metrics.json`.
+
+```powershell
+& $python -m cnn.local package --model $model
+if ($LASTEXITCODE) { throw "Check the selected model, history, evaluation and package directory." }
+$pack = Join-Path $project "package/profiles/$game"
+Get-Content (Join-Path $pack "profile.json")
+(Get-FileHash (Join-Path $pack "model.onnx")).Hash -eq (Get-FileHash $model).Hash
+```
+
+The final line should print `True`. The starter refuses to overwrite a previously staged game folder. It checks consistency. You decide whether the results are good enough to play with.
+
+| Setting in `profile.json` | What to check |
 | --- | --- |
-| `$lab/cnn/model.onnx` | Your practice CPU export |
-| `$lab/experiments/cuda/model.onnx` | Your practice GPU export, if you ran CUDA |
-| [training/007_first_light/cnn/model.onnx](../training/007_first_light/cnn/model.onnx) | The selected CPU-trained reference used for the recorded measurements and local gallery |
-| [training/007_first_light/experiments/cuda/model.onnx](../training/007_first_light/experiments/cuda/model.onnx) | The recorded GPU experiment, kept separate for comparison |
-| [profiles/007_first_light/](../profiles/007_first_light/) | The model and profile used by the source application and included by the build script |
-| `dist/0.4.0-cnn/DualSenseBridge.exe` | The versioned CNN-enabled Windows build, when present locally |
-| `dist/DualSenseBridge-0.4.0-cnn-portable-x64.zip` | The matching portable bundle. Extract the complete folder before launching. |
+| `_exe` | A list containing the actual foreground game process from `cnn/config.json` |
+| `preset` | The starting effect for this game |
+| `hud.classifier` | The value `cnn` selects the 40 × 20 model |
+| `hud.region` | The same four fractions that produced the training inputs |
+| `hud.classes` | The same ordered names and preset IDs as in training. The last, implicit output is `unknown`. |
 
-The `dist/` directory contains local build outputs and is ignored by Git. A fresh checkout will not include those files. In the verified 0.4.0 CNN bundle, the embedded model and the external profile model match the selected CPU reference. A plain `dist/DualSenseBridge.exe` can be from a different build. Check the versioned folder first if both exist.
+**Keep the pair together.** Output 0 means the first entry in `hud.classes`. Reordering the list after training can silently swap the effects. Copy the generated folder as a unit.
 
-## Use the built-in profile
+## Install in a portable test copy
 
-1. Start the CNN-enabled app and connect a DualSense. Turn on **Xbox mode**.
-2. Open **Dynamic triggers**. Select `007firstlight.exe` for **007 First Light**.
-3. Enable **Switch triggers automatically for this game in Xbox mode**.
-4. Bring the game window to the front. Wait for the active icon in the lower right, then change to an item that belongs to a different preset group.
-
-No setup capture is needed. The classifier returns one of three preset IDs or no match. Several items can share a preset. The list of 24 item names helps with personal corrections.
-
-## Check the contract between the files
-
-The [training configuration](../training/007_first_light/cnn/config.json) and the [game profile](../profiles/007_first_light/profile.json) must agree on the region and ordered classes. The model stores numbered outputs. The profile supplies their meaning.
+1. Quit DualSenseBridge from the system tray.
+2. Extract a CNN-enabled portable build into a **fresh** folder named `test-app` in your project. Make sure `test-app/DualSenseBridge.exe` exists. If you already have a separate test copy elsewhere, point `$app` to that directory instead.
+3. From your project, run this block to add one new folder to the copy. It stops if this game ID already exists there.
 
 ```powershell
-$profile = Get-Content profiles/007_first_light/profile.json -Raw | ConvertFrom-Json
-$profile.hud.classifier
-$profile.hud.region -join ", "
-$profile.hud.classes | Format-Table name, preset
+$app = Join-Path $project "test-app"
+if (-not (Test-Path -LiteralPath (Join-Path $app "DualSenseBridge.exe") -PathType Leaf)) {
+    throw "Choose the directory containing the CNN-enabled DualSenseBridge.exe."
+}
+$profiles = Join-Path $app "profiles"
+$destination = Join-Path $profiles $game
+if (Test-Path -LiteralPath $destination) { throw "Choose a fresh test copy or back up this game first." }
+New-Item -ItemType Directory -Path $profiles -Force -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath $pack -Destination $destination -Recurse -ErrorAction Stop
+(Get-FileHash (Join-Path $destination "model.onnx")).Hash -eq (Get-FileHash $model).Hash
 ```
 
-Look for `cnn`, the region `0.70, 0.76, 0.28, 0.23` and the following order. The JSON profile lists only the first three outputs. The classifier reserves the last one for rejection.
-
-| Index | ID | Action |
-| ---: | --- | --- |
-| 0 | `gun_semi` | Pistol feedback |
-| 1 | `gun_auto` | Automatic feedback |
-| 2 | `gun_heavy` | Heavy feedback |
-| 3 | `unknown` | Return no preset |
-
-After [training](05-train-and-export.md), you can compare your export with both reference locations. In these commands, `$run` points to the device you chose.
-
-```powershell
-Get-FileHash "$run/model.onnx", "$cnn/model.onnx", "profiles/007_first_light/model.onnx" |
-    Format-List Path, Hash
-```
-
-The selected reference and source profile should match exactly. A GPU-trained model may have a different hash and still give the same decisions. Compare your candidate with its own `metrics.json` and `history.json`.
-
-## How the app gets from a frame to an effect
-
-This is the path for the built-in HUD region. A custom region uses personal matching only.
-
-```mermaid
-flowchart TD
-    A{"One usable shape?"} -->|Yes| B{"Personal match?"}
-    B -->|No| C["Run CNN on 40 × 20 grid"]
-    C --> D{"Preset score ≥ 0.80?"}
-    B -->|Clear match| E["Confirm two matching frames"]
-    D -->|Yes| E
-    A -->|No| F["No match"]
-    B -->|Ambiguous| F
-    D -->|No| F
-    E --> G["Apply preset"]
-    F --> H["Previous effect expires after about 1 s"]
-```
-
-The [profile loader](../src/bridge_profiles.py) prefers a matching external profile folder beside the executable. Otherwise the packaged app can use its embedded default. [Pack and Detector](../src/dynamic.py) resolve `model.onnx` beside the game profile, check personal templates and pass the selected shape to [CnnModel](../src/hud_cnn.py). OpenCV runs the saved model on the CPU, even if training used CUDA.
-
-A personal capture region overrides the built-in region. **Save item** writes a personal template. It leaves the network weights alone. Use **Open folder** in the app to inspect personal settings under `%APPDATA%/DualSenseBridge/profiles/007firstlight.exe/`. The game's ONNX file belongs with the application profile.
-
-## Optional exercise · Try a candidate in a portable copy
-
-Use this only after [step 6](06-evaluate.md), with the desired `$run` and its `$report` still in the same shell. The commands create a fresh test folder inside your practice directory. They leave the source profile, packaged build and installed files alone.
-
-Set `$exe` to the path of a compatible portable executable on your computer. The example uses the versioned 0.4.0 build. Quit any running copy from the tray before starting the test copy. Both copies use the same Windows account settings, so existing personal templates can still affect live tests.
-
-```powershell
-$exe = "dist/0.4.0-cnn/DualSenseBridge.exe"
-$testApp = Join-Path $lab "portable"
-$target = Join-Path $testApp "profiles/007_first_light"
-if (-not (Test-Path -LiteralPath $exe)) { throw "Choose a CNN-enabled portable executable." }
-if (Test-Path -LiteralPath $testApp) { throw "Choose a fresh test folder." }
-if ((Get-FileHash "$run/model.onnx").Hash -ne $report.model_sha256) { throw "Model and report differ." }
-New-Item -ItemType Directory -Path $target -Force | Out-Null
-Copy-Item -LiteralPath $exe -Destination "$testApp/DualSenseBridge.exe"
-Copy-Item -LiteralPath profiles/007_first_light/profile.json -Destination $target
-Copy-Item -LiteralPath "$run/model.onnx" -Destination $target
-(Get-FileHash "$target/model.onnx").Hash -eq $report.model_sha256
-```
-
-The last line should print `True`. The resulting directory looks like this.
+Expect `True`. The installed files should look like this, with your own folder ID in place of `my_game`.
 
 ```text
-portable/
+test-app/
   DualSenseBridge.exe
   profiles/
-    007_first_light/
+    my_game/
       profile.json
       model.onnx
 ```
 
-Launch the copied executable in `$lab/portable/` and follow the built-in profile steps above. The external model takes priority in this copy. To return to the original build, quit the test copy and open your usual executable. No model files need to be restored in the original folder.
+The [profile loader](../src/bridge_profiles.py) discovers `profiles/*/profile.json` on startup. A matching external folder takes precedence over an embedded folder. An older entry in `profiles.json` can still claim the same key. Give each game its own ID and executable mapping. You can add another sibling folder for a second game without rebuilding the executable.
 
-## When a result looks wrong
+If you run the app from source, the corresponding location is `profiles/<game>/` at the repository root. See [game folders](../profiles/README.md) for the application layout. Keep the two files out of the personal settings folder.
 
-| Symptom | Check first |
+## Try it in the game
+
+1. Start the test copy, connect a DualSense and activate **Xbox mode**.
+2. In **Dynamic triggers**, choose the executable you configured. If you are unsure of the process name, bring the game to the foreground and check **Last game**.
+3. Enable **Switch triggers automatically for this game in Xbox mode**. A profile containing the CNN settings needs no first capture.
+4. Switch back to the game. Show a clear icon for one trained action, then a different trained action. Hold each long enough for two consecutive detections.
+5. Check a menu, an unrelated icon and a hidden HUD. Look for an unexpected change or an effect that stays active. Repeat with a different scene and the HUD scale you normally use.
+
+```mermaid
+flowchart TD
+    A{"One usable icon?"} -->|Yes| B{"Personal match?"}
+    B -->|No| C{"CNN preset score ≥ 0.80?"}
+    B -->|Clear match| D["Confirm two matching frames"]
+    C -->|Yes| D
+    A -->|No| E["No match"]
+    B -->|Ambiguous| E
+    C -->|No| E
+    D --> F["Apply the preset"]
+    E --> G["Expire temporary effect after about 1 s"]
+```
+
+The [detector](../src/dynamic.py) checks personal templates first. A different personal capture region disables the built-in HUD path for that executable. **Save item** writes a personal template and leaves CNN weights unchanged. Use **Open folder** to inspect personal settings under `%APPDATA%/DualSenseBridge/profiles/<game.exe>/`. Portable copies on one Windows account can share those settings.
+
+## Troubleshooting
+
+| Symptom | First check |
 | --- | --- |
-| Training succeeded but the app still behaves the same | Training writes to the training directory. Verify the app's chosen profile path, check the hash and restart the tray process. |
-| A specific item always uses the same effect | Look for a personal template, a custom region or two items assigned to the same preset. |
-| The gallery shows a match but the app does nothing | The gallery shows one stored image. Live detection needs the right foreground process, a visible icon, Xbox mode and two matching decisions. |
-| An experiment predicts different names for identical pixels | Compare the three preset IDs in order, the input shape and the region. |
-| A copied model fails to load | Keep the name `model.onnx` beside `profile.json`. Verify its checksum and run the [OpenCV evaluation](06-evaluate.md). |
+| The game never appears or the switch cannot stay enabled | Confirm the selected executable, the game folder under `profiles/` and both files. Restart the tray process after adding the folder. |
+| The app reports that the HUD model is unavailable | Check that the build supports CNN profiles. Compare the installed hash with the evaluated export and verify the class count. |
+| The same effect keeps playing | Review personal templates, the custom region, the class order and whether the two actions share a preset. |
+| Offline tests pass, but the live app rarely reacts | Check foreground focus, Xbox mode, the visible icon, HUD scale and actual capture region. Live detection needs two matches and can reject a frame before it reaches the model. |
+| A new training run changes nothing in the app | Training writes only to the project. Evaluate, package, install the new pair and restart the app. |
 
-To change the default in a future release, follow [the maintainer instructions](../training/007_first_light/cnn/README.md#update-the-version-shipped-from-source). They explain how to refresh the reports, copy a reviewed model into the source profile, run tests and build a new executable.
+To go back, disable the game's automatic switching if you enabled it just for this test, quit the test copy and reopen your usual copy. If you installed a profile in your usual application folder, move the new game folder outside `profiles/` while the app is closed and restore the old pair from your backup.
+
+## Train another version or another game
+
+For a different game, repeat [step 1](01-setup.md) with a new `$game`. Each game needs its own foreground process, region, labels, split plan, model and profile. You can reuse the Python environments.
+
+For a new dataset revision of the **same game**, keep the old project and create a fresh one under a different parent. The final folder name stays the same, so the profile ID stays consistent. The following example copies only the source images, worksheets and settings into a new workspace.
+
+```powershell
+$previous = $project
+$revision = Join-Path $projects "revision_2/$game"
+& $python "$repo/guide/starter/new_project.py" $revision
+if ($LASTEXITCODE) { throw "Choose a new revision folder." }
+Copy-Item -LiteralPath "$previous/labels.csv", "$previous/splits.csv" -Destination $revision -ErrorAction Stop
+Copy-Item -LiteralPath "$previous/cnn/config.json" -Destination "$revision/cnn" -ErrorAction Stop
+Get-ChildItem -LiteralPath "$previous/screenshots" -File |
+    Copy-Item -Destination "$revision/screenshots" -ErrorAction Stop
+$project = $revision
+Set-Location -LiteralPath $project
+```
+
+Review your changes from [step 2](02-gather-and-label.md) onward. When you resume this revision later, restore `$project` to the revision path. Keep the old trained files for comparison. Back up any existing installed game folder **outside** the app's `profiles/` directory before trying the new pair.
 
 [Explore the file reference →](files.md) · [Back to the guide](README.md)

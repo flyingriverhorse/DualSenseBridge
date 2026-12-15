@@ -1,102 +1,110 @@
-# 1. Set up a practice run
+# 1. Create a project for one game
 
-[Guide](README.md) · [File reference](files.md) · [Next step →](02-gather-and-label.md)
+[Guide](README.md) · [File reference](files.md) · [Next · Gather screenshots](02-gather-and-label.md)
 
-You need a local copy of this repository, PowerShell and 64-bit Python 3.12. The reviewed screenshots are already in the repository. You can complete the exercises without running the game or connecting a controller.
+Start from a local checkout of DualSenseBridge. This chapter uses Windows PowerShell. Choose one game to work on. Each project has its own screenshots, HUD settings, weights and reports.
 
-## Open the repository root
+## What you need to decide
 
-Use the folder that contains `src/`, `training/` and `profiles/`. The following check should print `True`.
+| Setting | How to choose it | Example only |
+| --- | --- | --- |
+| Folder ID | A unique name starting with a lowercase letter or digit. Use only lowercase letters, digits and underscores. | `my_game` |
+| Game process | The executable that owns the actual game window. You can check **Dynamic triggers → Last game** while the game is running. | `my_game.exe` |
+| Actions | States you can distinguish by the active icon's shape | Inspect, Charge |
+| Feedback | One distinct preset ID per action from [profiles.json](../profiles.json) | `investigate`, `charge_hold` |
+| Base preset | The normal profile setting for the game | `light_all` |
 
-```powershell
-Test-Path "training/007_first_light/cnn/train.py"
-```
+Pick a unique folder ID and executable mapping. An existing catalog key or a remembered game choice can take priority when the app loads profiles.
 
-Run each numbered chapter in the same PowerShell window. Commands that temporarily change folders return you to the repository root.
+## Set up Python once
 
-## Choose a Python environment
-
-**If the project already has a working `build/cnn/Scripts/python.exe`, skip the installation block.** Run it only to set up a new environment. The first installation downloads the packages.
+Open PowerShell in the repository root, the folder containing `guide/`, `src/` and `profiles.json`. Use 64-bit Python 3.12. If you already have the shared training environment, skip the installation block.
 
 ```powershell
 py -3.12 -m venv build/cnn
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-& $python -m pip install -r training/requirements.txt pytest
+& $python -m pip install -r training/requirements.txt
 ```
 
-| Package | Job in this guide |
-| --- | --- |
-| Pillow | Opens the original JPG, PNG or WebP screenshot. |
-| NumPy | Holds pixels as rows and columns of numbers. |
-| OpenCV | Finds connected shapes, resizes the selected shape and runs the exported network. |
-| ONNX | Describes the layers and weights in a format the app can load. |
-| PyTorch | Learns weights from training images. Choose the CPU or CUDA installation in [step 5](05-train-and-export.md). |
-| pytest | Runs the repository's checks for data, models and saved results. |
+Pillow opens the screenshots. NumPy holds pixel arrays. OpenCV finds shapes and runs the final model. ONNX stores the network and its weights. Add PyTorch for [training](05-train-and-export.md) when you are ready.
 
-The [shared requirements](../training/requirements.txt) cover image processing and model files. If you have an environment created with `uv`, it may have no `pip` command. To inspect that environment, run `uv pip check --python build/cnn/Scripts/python.exe`. To add a package to it, use `uv pip install --python build/cnn/Scripts/python.exe` followed by the package name or requirements option.
+## Create the workspace
 
-## Create an isolated copy of the training code
-
-Run this block even if your Python environment already exists. It creates a new practice directory and copies only the Python modules and settings used in the exercise.
+Change `my_game` to your folder ID. Run the following from the repository root. The command creates a new project under your Windows home directory. You can change `$projects` to another location you control.
 
 ```powershell
+$repo = (Get-Location).Path
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-$cnn = (Resolve-Path "training/007_first_light/cnn").Path
-$lab = Join-Path $PWD ("build/guide-" + [guid]::NewGuid().ToString("N").Substring(0,8))
-New-Item -ItemType Directory -Path "$lab/cnn/csv", "$lab/cnn/images", "$lab/src" | Out-Null
-$modules = "__init__.py", "config.json", "data.py", "prepare.py", "train.py", "export.py", "evaluate.py"
-foreach ($file in $modules) {
-    Copy-Item -LiteralPath "$cnn/$file" -Destination "$lab/cnn"
-}
-Copy-Item -LiteralPath src/hud_cnn.py -Destination "$lab/src"
-New-Item -ItemType File -Path "$lab/src/__init__.py" | Out-Null
-Write-Output $lab
-& $python -c "import cv2, numpy, PIL, onnx; print('Image tools ready')"
+$game = "my_game"
+$projects = Join-Path $HOME "DualSenseBridge-training"
+$project = Join-Path $projects $game
+& $python guide/starter/new_project.py $project
+if ($LASTEXITCODE) { throw "Check the folder name and choose a new project path." }
+Set-Location -LiteralPath $project
+Get-Content presets.json
 ```
 
-The output shows your new directory and `Image tools ready`. Keep the path in case you close PowerShell. A second run creates another directory.
-
-| Variable | What it points to |
-| --- | --- |
-| `$python` | The absolute path to the Python interpreter with the shared image tools |
-| `$cnn` | The existing [CNN folder](../training/007_first_light/cnn/) in the repository |
-| `$lab` | The new practice directory where you will write labels, inputs, weights and reports |
-
-Your folder now has this layout.
+The starter refuses to replace an existing directory. If you are returning to a project, use [Resume later](#resume-later). Keep this PowerShell window open for the other chapters. From this point, run the exercise commands in **your project folder**.
 
 ```text
-build/guide-…/
-  cnn/
-    __init__.py
+my_game/
+  screenshots/          Full original game frames
+  labels.csv            One human decision per image
+  splits.csv            One assignment per recording session
+  presets.json          Available preset IDs copied from the app
+  cnn/                  Your configuration and training code
     config.json
+    requirements.txt
+    requirements-cuda.txt
     data.py
+    local.py
     prepare.py
     train.py
     export.py
     evaluate.py
-    csv/
-    images/
-  src/
-    __init__.py
-    hud_cnn.py
+  src/hud_cnn.py        Copy of the app's image processor and classifier
 ```
 
-**Why copy these files?** [data.py](../training/007_first_light/cnn/data.py) sets its data directory to the folder containing that file. Inside the practice directory, `python -m cnn.train` therefore reads the inputs you rebuild there. It writes its output there as well. The original screenshots stay in the repository and can be read by both copies.
+The starter copies the trainer's Python modules and supplies a local data reader. No reference game images, labels, learned weights or executable mappings are copied. The [file reference](files.md) explains the complete folder after training.
 
-The long module name `training.007_first_light.cnn.prepare` refers to the original package from the repository root. The shorter name `cnn.prepare` refers to the copy when your current directory is `$lab`. Use each command from the folder shown in the examples.
+## Configure your game
 
-## Resume in a new window
+Open `cnn/config.json` with a text editor. Your project will have settings similar to these.
 
-If you close PowerShell, reopen it in the repository root. Replace the example folder name with the one printed by the setup block.
+```json
+{
+  "game": "my_game",
+  "exe": "my_game.exe",
+  "preset": "light_all",
+  "region": [0.55, 0.60, 0.40, 0.30],
+  "classes": [
+    {"name": "Inspect", "preset": "investigate"},
+    {"name": "Charge", "preset": "charge_hold"}
+  ]
+}
+```
+
+- **game** must match your folder name. Leave this value as generated.
+- **exe** is the foreground process filename, including `.exe`. Omit the full path and launcher. Use a valid Windows filename without a leading dot.
+- **preset** is the base effect. Use a valid ID in `presets.json`.
+- **region** is a starting example. Measure the rectangle for your own screenshots in [step 3](03-prepare-images.md).
+- **classes** defines the order of the model's outputs. Each display name describes an action in your game. Each preset must be an existing, unique ID. Use at least two. The label in the worksheet is the preset ID.
+
+Leave `unknown` out of `classes`. It is added automatically. With two presets the model has three outputs. With four presets it has five. The starter consumes one icon and chooses one effect at a time. If two actions should feel identical, you can label them with the same preset and keep a single entry for that preset.
+
+## Resume later
+
+Open PowerShell at the repository root again. Restore the paths you used earlier and change to your project. This block does not create or reset files.
 
 ```powershell
+$repo = (Get-Location).Path
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-$cnn = (Resolve-Path "training/007_first_light/cnn").Path
-$lab = (Resolve-Path "build/guide-REPLACE-ME").Path
+$game = "my_game"
+$projects = Join-Path $HOME "DualSenseBridge-training"
+$project = Join-Path $projects $game
+Set-Location -LiteralPath $project
 ```
 
-If you have already trained a model, repeat the device selection block in [step 5](05-train-and-export.md) to restore `$runner`, `$device` and `$run`. You can then go directly to evaluation.
-
-**Checkpoint.** You should have empty `cnn/csv/` and `cnn/images/` directories under the new practice folder. The original [model](../training/007_first_light/cnn/model.onnx) and the [game profile](../profiles/007_first_light/) are untouched.
+If you resume after training, repeat the device selection in [step 5](05-train-and-export.md) to restore the path to the model you want to evaluate.
 
 [Next · Gather and label images →](02-gather-and-label.md)

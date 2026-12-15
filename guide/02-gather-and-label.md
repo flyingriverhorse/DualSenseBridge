@@ -1,101 +1,91 @@
 # 2. Gather and label images
 
-[Guide](README.md) · [Previous · Setup](01-setup.md) · [Next · Prepare images](03-prepare-images.md)
+[Guide](README.md) · [Previous · Project setup](01-setup.md) · [Next · Prepare an image](03-prepare-images.md)
 
-The training examples come from real gameplay screenshots. A screenshot is the original evidence. A label records a human decision about the feedback the app should select. A small grayscale image will become the model input in the next chapter.
+Start inside the workspace you created in step 1. This folder contains an empty `screenshots/` directory and two CSV files. The goal is to build a collection of representative game frames with human labels.
 
-## Trace a real source
+## Plan the collection
 
-The project screened **2,015 unique frames** from 49 pages by eight publishers. The accepted originals include 371 JPGs, 42 WebPs and 22 PNGs. For this exercise, use the copies already in [screenshots/](../training/007_first_light/cnn/screenshots/).
+A **session** is a group of closely related frames. It can be a recording, a run through one area or a guide from one publisher. Keep frames from the same recording together, even if you cut out different parts of the video.
 
-Run this from the repository root after [setup](01-setup.md).
+| Capture | Why it matters |
+| --- | --- |
+| The active icon for every action you want to detect | The model needs examples of each feedback group. |
+| The same action in different scenes, lighting conditions and sessions | This helps reveal whether the model relies on a particular background. |
+| Clear but irrelevant shapes near the active slot | They teach the `unknown` decision so the app can avoid unwanted feedback. |
+| Frames with no icon, overlapping icons or a hidden HUD | Keep these for checking the extractor. A frame without a usable crop cannot become a CNN input. |
 
-```powershell
-$inventory = Import-Csv "$cnn/csv/inventory.csv"
-$inventory | Group-Object decision | Format-Table Name, Count -AutoSize
-$frame = $inventory | Where-Object file -eq "qd03-106.jpg"
-$frame | Format-List
-(Get-FileHash "$cnn/screenshots/qd03-106.jpg" -Algorithm SHA256).Hash -eq $frame.sha256
-```
+Plan at least three independent sessions so you can set aside training, validation and test data. Aim to cover every class in each split. Three sessions are enough to illustrate the mechanics, but the useful sample count depends on the game's variety. Collect different situations before collecting hundreds of adjacent frames.
 
-The last line should print `True`. A SHA-256 checksum lets us check whether a file has exactly the same bytes as the recorded original. Renaming a file preserves the checksum. Resaving it as another JPEG can change it.
+## Collect full game frames
 
-The example belongs to [QuestDuo's chapter 3 guide](https://questduo.com/007-first-light/chapter-3-all-the-time-in-the-world-walkthrough/). The `page` field identifies the article and `url` points to the image. Keep both. A publisher may move a file or change its size.
+1. Decide which states have different visible shapes. Map each state to the preset ID you chose in `cnn/config.json`.
+2. Keep the HUD layout stable while learning the pipeline. Capture the full game client area, without desktop borders, the taskbar or a second monitor.
+3. Save a frame when the icon is visible and clear. Take examples across separate play sessions. If working from a video, select different moments instead of every video frame.
+4. Save the original images in `screenshots/`. Use a short filename with lowercase letters, digits, hyphens or underscores and an extension of `.png`, `.jpg`, `.jpeg` or `.webp`.
+5. Give every file a unique stem. For example, `a01.png` and `a01.jpg` would both produce `a01.pgm`. Prefer a new ID such as `a02.jpg`.
+6. If you have permission to use external images, keep a separate source log with the original page, image address, publisher and date. Use the same session ID for related material. Check the HUD layout against your captures.
 
-| Decision in [inventory.csv](../training/007_first_light/cnn/csv/inventory.csv) | Frames | What happened |
-| --- | ---: | --- |
-| `no_candidate` | 1,550 | The search found no single usable shape. These frames stay in an optional local cache. |
-| `ambiguous` | 3 | A shape was available, but a reviewer could not confidently label it. |
-| `similar_grid` | 27 | A previously accepted input looked almost identical after resizing. |
-| `kept` | 435 | A reviewed frame has a label, a source and a matching input. |
+Only include images you are allowed to use. Check for player names, chat or account details before sharing a dataset. The local starter uses filenames and session IDs. It never needs a public address for a private screenshot.
 
-The initial selection produced 465 candidates. The 30 exclusions remain in [review/](../training/007_first_light/cnn/review/). The [exclusion table](../training/007_first_light/cnn/csv/excluded.csv) records the reasons. For example, `qd05-041` closely resembled `qd05-040.pgm`.
-
-## How to gather images for another run
-
-1. **Decide what the app should recognize.** For this model, the unit of interest is the active HUD icon. Work with full game frames where the location of that icon is known.
-2. **Choose sources you can use.** Capture gameplay you have permission to use or review images with clear provenance. Keep variations in brightness, resolution, scenes and HUD backgrounds. Collect negative examples too.
-3. **Keep the original file.** Give it a stable ID such as `session03-014`. Use lowercase letters, digits, underscores or hyphens. Preserve the extension. Keep full, unreviewed frames separate from the accepted images.
-4. **Record where each frame came from.** Save the source ID, width, height, checksum, publisher or recording session, page and image link where available. Group related frames before assigning splits. Adjacent video frames belong together.
-5. **Remove repeats.** Start by comparing the original file checksums. After preparing inputs, check for nearly identical grids too. Different backgrounds can contain the very same icon.
-6. **Review the source and crop together.** Write down the intended preset before inspecting any model prediction. Set uncertain examples aside for a second review.
-
-The original collection looked for landscape images at least 500 pixels wide, with aspect ratios between 1.42 and 2.65. These were collection choices for this dataset. [prepare.py](../training/007_first_light/cnn/prepare.py) looks for one usable shape in the configured region.
-
-**Private captures.** You can prepare a local screenshot directly in [step 3](03-prepare-images.md). The current [record loader](../training/007_first_light/cnn/data.py) requires a valid HTTPS address for both `page` and `url`. A private file path will fail that check. Keep private captures local. To train on a private collection, use a separate dataset design with recording IDs and local paths, and adjust the loader, source audit and gallery links together. Do not invent source URLs.
-
-### How the included collection tools help
-
-- [cnn_plus.py](../training/007_first_light/experiments/collection/cnn_plus.py) reads a locally saved HTML guide, applies the site-specific filters and prints possible image links. You still decide which images to keep.
-- [cnn_collect.py](../training/007_first_light/experiments/collection/cnn_collect.py) verifies the files listed in the inventory. The default check is offline. The optional `--restore-raw` flag makes network requests for missing raw frames.
-- [curate.py](../training/007_first_light/experiments/extraction/curate.py) reproduces the duplicate decisions after human review. It processes the selected shapes in split order.
-
-Try link discovery offline. This exercise builds a tiny HTML page with the real image URL you looked up at the start of this chapter. The script should print the QuestDuo URL ending in `The-Airfield5-1024x576.jpg`.
+To list the images and find exact copies, run the following in PowerShell.
 
 ```powershell
-$html = '<img src="' + $frame.url + '">'
-Set-Content -LiteralPath "$lab/example.html" -Value $html -Encoding UTF8
-& $python -m training.007_first_light.experiments.collection.cnn_plus "$lab/example.html"
+$frames = Get-ChildItem -LiteralPath screenshots -File
+$frames | Select-Object Name, Length
+$frames | Get-FileHash -Algorithm SHA256 |
+    Group-Object Hash | Where-Object Count -gt 1 |
+    ForEach-Object { $_.Group.Path }
 ```
 
-With an actual saved guide, pass its local HTML path to the same command. Review the links and keep the original files you are allowed to use. The tool lists candidates without downloading them or assigning labels.
+If the last command prints a group of paths, those originals are byte-for-byte copies. Keep one representative in your label worksheet. Different original files can still produce identical grids. The preparation step checks those too.
 
-To check the accepted and excluded images included in Git, run the following command. Expect `Verified 465 original frames.`
+## Make the label worksheet
+
+Open `labels.csv` in a text editor or spreadsheet. Keep the existing header. Each row means one screenshot, one session and one expected feedback decision. Save as UTF-8 comma-separated text.
+
+For a large collection, you can have PowerShell list the filenames in a **separate draft**. Run this from the project directory. It leaves the original worksheet alone and refuses to replace an existing draft.
 
 ```powershell
-& $python -m training.007_first_light.experiments.collection.cnn_collect
+Get-ChildItem -LiteralPath screenshots -File |
+    Where-Object { $_.Extension -in ".png", ".jpg", ".jpeg", ".webp" } |
+    Sort-Object Name |
+    ForEach-Object { [PSCustomObject]@{file = $_.Name; session = ""; label = ""} } |
+    Export-Csv -LiteralPath "labels-draft.csv" -NoTypeInformation -Encoding UTF8 -NoClobber
 ```
 
-The [collection and review guide](../training/007_first_light/experiments/README.md#collect-and-check-the-sources) lists the optional commands for saved HTML, full screening and restoring the cache. None of those optional steps are needed for training on the included examples.
+Fill the two empty columns for each image you want to use. Copy the completed rows into `labels.csv`, keeping just one header. Omit any image you set aside.
 
-## Give each input one label
+Here is a **format example** using the two preset IDs from step 1. Use your actual filenames and the preset IDs for your game. These nine rows illustrate the layout only.
 
-The three preset IDs come from [config.json](../training/007_first_light/cnn/config.json). The loader adds a fourth choice for rejection. The label describes which feedback group the app should choose.
+```csv
+file,session,label
+a01.png,session_a,investigate
+a02.png,session_a,charge_hold
+a03.png,session_a,unknown
+b01.png,session_b,investigate
+b02.png,session_b,charge_hold
+b03.png,session_b,unknown
+c01.png,session_c,investigate
+c02.png,session_c,charge_hold
+c03.png,session_c,unknown
+```
 
-| Label | Meaning in the app | Reviewed inputs |
-| --- | --- | ---: |
-| `gun_semi` | Pistol preset | 213 |
-| `gun_auto` | Automatic preset | 63 |
-| `gun_heavy` | Heavy preset | 9 |
-| `unknown` | No preset should activate | 150 |
+**What should count as unknown?** Use `unknown` when you can see an extracted shape and are confident that no preset should activate. If there is no shape to extract, leave that frame out of `labels.csv`. If you cannot decide which effect should apply, set the frame aside for another review. The label describes the intended result, independent of the model's current prediction.
 
-**Unknown is a deliberate label.** A clear shape caused by irrelevant text or a background pattern can teach the network to reject it. A missing shape cannot be fed to the network. A reviewer who is unsure should flag the sample as ambiguous for review.
+A display name such as `Inspect` is for a person reading the profile. A label such as `investigate` is the actual preset ID used by the app. Copy it exactly, including underscores.
 
-Try the distinction in the local gallery. Compare [qd03-106](../training/007_first_light/cnn/gallery/index.html#qd03-106), an accepted preset example, with [qd00-021](../training/007_first_light/cnn/gallery/index.html#qd00-021), an accepted rejection example. The gallery requires the local HTML file and its neighboring folders.
-
-## Save a two-column worksheet
-
-This tutorial reuses the recorded human decisions. Keep just the filenames and labels. The remaining fields in the training table will be reconstructed independently from the original screenshots, source inventory and publisher assignments.
+## Review the worksheet before processing
 
 ```powershell
-Import-Csv "$cnn/csv/samples.csv" |
-    Select-Object name, label |
-    Export-Csv "$lab/labels.csv" -NoTypeInformation -Encoding UTF8
-Import-Csv "$lab/labels.csv" | Group-Object label | Format-Table Name, Count -AutoSize
+$labels = Import-Csv labels.csv
+$labels | Group-Object session, label | Format-Table Name, Count -AutoSize
+$labels | Where-Object { -not (Test-Path -LiteralPath (Join-Path "screenshots" $_.file)) }
+$labels | Group-Object file | Where-Object Count -gt 1 | Format-Table Name, Count
 ```
 
-The worksheet lives at `$lab/labels.csv`. Its two columns are `name` and `label`. The example row reads `qd03-106.pgm,gun_auto`. The filename describes the input we are about to make. Keep the row order if you want to reproduce the original run with the same random seed.
+The first table should show useful examples for each action across the sessions. The last two commands should print no missing files or repeated names. Check several examples visually. Label consistency matters as much as the total number of images.
 
-**Checkpoint.** The four label counts add up to 435. None of the 30 rejected candidates appear in the worksheet. The next step uses one full screenshot to explain where the 800 input values come from.
+**Checkpoint.** You have full game frames and a worksheet. There are no trained weights yet. The next step checks whether OpenCV can turn your icons into distinct inputs before you process the whole collection.
 
-[Next · Turn a screenshot into a PGM →](03-prepare-images.md)
+[Next · Measure the region and make a PGM →](03-prepare-images.md)

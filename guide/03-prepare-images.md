@@ -1,77 +1,57 @@
-# 3. Turn a screenshot into a PGM
+# 3. Measure the HUD region and make a PGM
 
-[Guide](README.md) · [Previous · Gather and label](02-gather-and-label.md) · [Next · Split and rebuild](04-split-and-rebuild.md)
+[Guide](README.md) · [Previous · Gather images](02-gather-and-label.md) · [Next · Split and prepare](04-split-and-rebuild.md)
 
-The game frame contains scenery, text and many interface elements. Our model reads one small shape. This step turns a full screenshot into the same 800 numbers the desktop app will give to its classifier.
+The model sees only the shape of the active icon. Before training, make sure that the same shape can be found on screenshots from your game. A bad crop will follow every example into training.
 
-## Make the first input
+## Measure your own search rectangle
 
-Use the PowerShell window from [step 1](01-setup.md). This command writes a single practice image outside the training set.
+Open a full game screenshot in an image viewer that shows pixel coordinates. Imagine a rectangle around the active icon slot. Include some space around the icon. Keep unrelated counters and neighboring slots outside if you can.
+
+Record the full frame width and height, the rectangle's top-left position and its size. Measure from the top-left corner of the game area. The region in `cnn/config.json` is expressed as four fractions.
+
+| Value | Formula | Example for a 1920 × 1080 screenshot |
+| --- | --- | --- |
+| Left | X divided by frame width | 1056 / 1920 = 0.55 |
+| Top | Y divided by frame height | 648 / 1080 = 0.60 |
+| Width | Rectangle width divided by frame width | 768 / 1920 = 0.40 |
+| Height | Rectangle height divided by frame height | 324 / 1080 = 0.30 |
+
+To calculate another rectangle, replace all six numbers below. Run this from your project directory.
 
 ```powershell
-& $python -m training.007_first_light.cnn.prepare "$cnn/screenshots/qd03-106.jpg" --output "$lab/qd03-106.pgm"
-Get-Content "$lab/qd03-106.pgm" -TotalCount 3
-(Get-FileHash "$lab/qd03-106.pgm").Hash -eq (Get-FileHash "$cnn/images/qd03-106.pgm").Hash
+$frameWidth, $frameHeight = 1920, 1080
+$left, $top, $width, $height = 1056, 648, 768, 324
+$region = @(($left / $frameWidth), ($top / $frameHeight), ($width / $frameWidth), ($height / $frameHeight))
+ConvertTo-Json -InputObject $region -Compress
 ```
 
-The command prints two checksums and the coordinates of the selected shape. The final comparison should print `True`. You can compare the [original screenshot](../training/007_first_light/cnn/screenshots/qd03-106.jpg), [saved PGM](../training/007_first_light/cnn/images/qd03-106.pgm) and [gallery view](../training/007_first_light/cnn/gallery/index.html#qd03-106).
+Put the resulting array in the `region` field of `cnn/config.json`. The example gives `[0.55, 0.6, 0.4, 0.3]`. Replace it with your result. The right edge is left plus width. The bottom edge is top plus height. Both must fit inside the frame.
 
-```text
-x=858, y=502, width=113, height=37, threshold=190
+A different corner is fine. For an icon near the upper left, move the search rectangle there by choosing smaller X and Y values. The position of the shape **inside that rectangle** also matters.
+
+## Try one real screenshot
+
+The following example uses the first row in your own worksheet. Choose an image with a visible icon. The preview file is separate from the training directory.
+
+```powershell
+$example = Import-Csv labels.csv | Select-Object -First 1
+$image = Join-Path "screenshots" $example.file
+$preview = "preview-" + [IO.Path]::GetFileNameWithoutExtension($example.file) + ".pgm"
+& $python -m cnn.prepare $image --output $preview
+if ($LASTEXITCODE) { throw "Check the image and search region before continuing." }
+Get-Content -LiteralPath $preview -TotalCount 3
 ```
 
-`prepare` creates a new file only. If `qd03-106.pgm` already exists, choose another name ending in `.pgm`. A single conversion leaves the label and split tables unchanged.
+The command prints the source checksum, PGM checksum, position, size and threshold. The coordinates refer to the original frame. Repeat with other images by changing `$example`. For a second attempt on the same frame, choose another preview filename. The command protects existing files.
 
-## Follow the pixels
+## How the conversion works
 
-### A. Locate the search area
-
-The four numbers in [config.json](../training/007_first_light/cnn/config.json) are fractions of the game window. The origin is at the top left. X increases to the right and Y increases downward.
-
-| Region value | Calculation for a 1024 × 576 frame | Rounded pixels |
-| --- | --- | ---: |
-| Left | 0.70 × 1024 | 717 |
-| Top | 0.76 × 576 | 438 |
-| Width | 0.28 × 1024 | 287 |
-| Height | 0.23 × 576 | 132 |
-
-[prepare.extract](../training/007_first_light/cnn/prepare.py) crops that rectangle, then asks the shared [candidate function](../src/hud_cnn.py) for a single connected shape. In this example the shape starts 141 pixels across and 64 pixels down inside the search area. Adding the crop origin gives (858, 502) in the full frame. The CSV stores the full-frame coordinates.
-
-### B. Find a connected shape
-
-For each pixel, the extractor takes the lowest value of its red, green and blue channels. It tries a minimum value of 190 first.
-
-| Sample pixel (R, G, B) | Lowest channel | Passes 190? |
-| --- | ---: | --- |
-| (242, 240, 222) | 222 | Yes |
-| (250, 81, 57) | 57 | No |
-| (159, 155, 147) | 147 | No. It could pass a later threshold of 130. |
-
-OpenCV groups touching pixels into connected components. The project filters them by width, height, aspect ratio, position and how much of their bounding rectangle they fill.
-
-- **One suitable component** gives the model a shape.
-- **No suitable component** makes the extractor try 130 and then 100. If all three levels fail, the frame is skipped.
-- **Several suitable components** at one level make the result ambiguous. The extractor stops without choosing one.
-
-For `qd03-106`, the first threshold finds one suitable 113 × 37 shape. Its mask has white foreground pixels and a black background.
-
-### C. Scale and center it
-
-[icon_grid](../src/hud_cnn.py) leaves at least one black pixel on each side of a 40 × 20 canvas. The usable area is 38 × 18. The shape keeps its proportions.
-
-```text
-scale = min(38 / 113, 18 / 37) = 0.33628…
-new width  = round(113 × scale) = 38
-new height = round(37 × scale)  = 12
-left padding = (40 - 38) / 2 = 1
-top padding  = (20 - 12) / 2 = 4
-```
-
-The result occupies columns 1–38 and rows 4–15, counting from zero. Resizing averages areas of the mask. That is why the output has gray edge pixels, even though the original mask used only black and white.
-
-### D. Read the file as numbers
-
-PGM stands for **Portable Graymap**. [prepare.encode](../training/007_first_light/cnn/prepare.py) writes the text variant. Its first three lines are always the same for this model.
+1. **Crop the search rectangle.** The helper multiplies the four fractions by the frame dimensions and rounds the results to pixels.
+2. **Find bright neutral pixels.** The extractor uses the lowest of the red, green and blue values at each position. A near-white pixel such as (240, 230, 215) passes a threshold of 190. A saturated red pixel such as (240, 60, 55) does not.
+3. **Group touching pixels.** OpenCV finds connected shapes and checks their dimensions, position and filled area. If none qualify at 190, the code tries 130, then 100. One suitable shape produces a mask. Multiple competing shapes at the same level cause rejection.
+4. **Preserve proportions.** A shape is scaled to fit inside 38 × 18 pixels, then centered on a black 40 × 20 canvas. A black border remains on all sides. For a 100 × 30 shape, the scale is the smaller of 38/100 and 18/30. The result is 38 × 11 pixels after rounding.
+5. **Write a PGM.** PGM means Portable Graymap. `P2` identifies the text format. The header gives width, height and maximum intensity. The remaining 20 rows each store 40 pixel values. Zero is black, 255 is white, and resizing produces gray edge pixels.
 
 ```text
 P2
@@ -79,9 +59,9 @@ P2
 255
 ```
 
-`P2` identifies the text format. The next line is width followed by height. The third line is the maximum pixel value. Then come 20 rows of 40 numbers. Zero means black and 255 means white.
+## See exactly what the network will receive
 
-Run this block as a whole in PowerShell. It sends a short, read-only Python program to the interpreter.
+Copy the whole block into PowerShell. It displays the grid using text characters. A brighter pixel produces a denser character. You can compare two icons directly in the terminal.
 
 ```powershell
 @'
@@ -91,34 +71,31 @@ from PIL import Image
 
 with Image.open(sys.argv[1]) as image:
     pixels = np.array(image)
-y, x = np.nonzero(pixels)
-print("rows and columns", pixels.shape)
-print("nonzero pixels", len(x))
-print("column range", x.min(), x.max(), "row range", y.min(), y.max())
-print("pixel [4, 4]", pixels[4, 4], "normalized", round(int(pixels[4, 4]) / 255, 4))
-'@ | & $python - "$lab/qd03-106.pgm"
+print("rows and columns", pixels.shape, "nonzero pixels", np.count_nonzero(pixels))
+levels = " .:-=+*#%@"
+for row in pixels:
+    print("".join(levels[round(int(v) * 9 / 255)] * 2 for v in row))
+'@ | & $python - $preview
 ```
 
-| Check | Expected value |
+Expect `(20, 40)` because arrays list rows before columns. At training time each number is divided by 255. A pixel with a value of 128 becomes about 0.502. The network gets 800 values, without the scene, filenames or human label.
+
+## If the crop fails
+
+The current [shared extractor](../src/hud_cnn.py) has specific limits. Measure the shape relative to the **search rectangle**. The app needs the rectangle to be at least eight pixels wide and eight pixels high at your playing resolution.
+
+| Check | Current behavior |
 | --- | --- |
-| Array shape | `(20, 40)` because NumPy lists rows first |
-| Nonzero pixels | 199 out of 800 |
-| Nonzero bounds | Columns 1–38, rows 4–15 |
-| Pixel at row 4, column 4 | 88 |
-| Value fed to the CNN | 88 ÷ 255 ≈ 0.3451 |
+| Shape width | 7% to 62% of the rectangle width |
+| Shape height | Greater than 8.5% and less than 38% of the rectangle height |
+| Aspect ratio | Width divided by height must be greater than 1.05 and less than 6.8 |
+| Filled area | More than 10% and less than 82% of the shape's bounding box |
+| Position | The shape's right edge must be between 40% and 98% of the rectangle width. The shape must clear the top and bottom edges. |
 
-The file checksum covers the header, spaces, pixel values and line endings. Opening and saving the file in an editor can change its hash without changing the visible image.
+If the slot was cropped too tightly, expand the search region. If a number or second icon competes with the target, reposition the region. Check the mask against the original. A successful command can still have extracted the wrong shape.
 
-## Try a screenshot of your own
+If the icons are dark, multicolored, round, vertical or animated, these rules may reject them. If two actions differ only in color, their grayscale masks can be identical. In either case, check the inputs first. A different extractor must also be implemented in the desktop app. Changing only a training copy would produce different inputs during play. Personal template matching is another option for a fixed slot.
 
-For a separate trial, replace the source below with a full-size local image. Keep the same HUD layout and choose a new output name.
+**Checkpoint.** Inspect several frames from each action, including `unknown` examples. Finish adjusting the rectangle before preparing the complete dataset.
 
-```powershell
-& $python -m training.007_first_light.cnn.prepare "C:/captures/session03-014.png" --output "$lab/session03-014.pgm"
-```
-
-If the script reports `No single HUD component in this frame.`, check whether you supplied the full game area and whether one clear icon appears in the lower right. A tightly cropped input changes the coordinate system. Renaming a JPG to `.pgm` also skips all the processing above.
-
-**Checkpoint.** You have a verified PGM in `$lab`. In the next step you will rebuild the training directory from the original screenshots, including this example, so the single-file exercise can stay separate.
-
-[Next · Split and rebuild the data →](04-split-and-rebuild.md)
+[Next · Split by session and build all inputs →](04-split-and-rebuild.md)

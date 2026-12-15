@@ -6,7 +6,7 @@ This folder contains the model used by DualSenseBridge 0.4.0, the 435 images it 
 
 ## Choose a starting point
 
-For a first training run, follow the [hands-on guide](../../../guide/README.md). It rebuilds all 435 inputs and trains a separate copy under `build/`. The [file reference](../../../guide/files.md) connects each module to its inputs and outputs.
+To repeat this run, follow the [007 worked example](../../../guide/examples/007_first_light/README.md). It rebuilds all 435 inputs and trains a separate copy under `build/`. The [file reference](../../../guide/examples/007_first_light/files.md) connects each module to its inputs and outputs. To use your own screenshots and presets, follow the [general training guide](../../../guide/README.md).
 
 | Your goal | What you need | Where to go |
 | --- | --- | --- |

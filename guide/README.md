@@ -1,41 +1,51 @@
-# Train the 007 First Light HUD model
+# Train a HUD model for your game
 
-Start with a game screenshot and finish with an ONNX file that DualSenseBridge can use. The model learns to choose a controller preset from a small icon. It can also return **unknown** when none of the presets fits.
+Use your own gameplay screenshots to teach DualSenseBridge when to change controller feedback. You will make a separate training project for each game, define the effects you want, train a small convolutional neural network (CNN), and export a profile the app can load.
 
-This is a hands-on guide to the 0.4.0 model. You will rebuild all **435** inputs from the original screenshots, train a convolutional neural network (CNN), check its mistakes and find the exact file the app loads. The practice run writes to a new folder under `build/`. Your game profile and the recorded training run stay unchanged.
+**Does the game show a different icon when the action changes?** The built-in image processor looks for one bright, isolated shape in a predictable part of the heads-up display (HUD). The location and the feedback choices are yours to configure.
 
-[![Training pipeline from 2,015 source frames to the OpenCV model](../training/007_first_light/diagrams/pipeline.svg)](../training/007_first_light/diagrams/pipeline.svg)
-
-## Pick a path
-
-| Step | What you will do | What you can check |
-| --- | --- | --- |
-| [1. Set up a practice run](01-setup.md) | Choose Python, create a workspace and find the training code | Your own `build/guide-…/` folder |
-| [2. Gather and label images](02-gather-and-label.md) | Trace a source, decide what belongs in the dataset and save the human labels | 435 rows in `labels.csv` |
-| [3. Turn a screenshot into a PGM](03-prepare-images.md) | Locate one shape, resize it and read the actual pixel values | A 40 × 20 file with a matching checksum |
-| [4. Split and rebuild the data](04-split-and-rebuild.md) | Keep publishers separate, regenerate the inputs and verify every row | 257 training, 90 validation and 88 test examples |
-| [5. Train and export](05-train-and-export.md) | Fit the CNN on CPU or NVIDIA CUDA and compare PyTorch with OpenCV | `history.json` and `model.onnx` |
-| [6. Test the model](06-evaluate.md) | Read the scores, reproduce a mistake and explain a rejected input | `metrics.json` and four test mistakes for the reference run |
-| [7. Use the model in the app](07-use-the-model.md) | Match the model to its profile, check a portable build and try a candidate safely | A verified profile and model pair |
-| [File reference](files.md) | Find the role, inputs and outputs of each file in `cnn/` | A direct link to each source file or data index |
-
-**First time training a model?** Start with step 1 and keep the same PowerShell window open. The examples share a few path variables. You can finish steps 1–4 with the shared image tools alone. Only step 5 needs PyTorch.
-
-**Only looking for the result?** Open the [gallery](../training/007_first_light/cnn/gallery/index.html) in a browser from your local checkout. On GitHub, use the [gallery preview](../training/007_first_light/cnn/gallery/preview.png). For the Windows app, go straight to [step 7](07-use-the-model.md).
-
-## One example connects all seven steps
-
-[![One full screenshot, the selected shape, its 800 input pixels and the model decision](../training/007_first_light/cnn/gallery/preview.png)](../training/007_first_light/cnn/gallery/index.html#qd03-106)
-
-| Question | Answer for `qd03-106` |
+| What you see in the game | Where to start |
 | --- | --- |
-| Where did it come from? | A [1024 × 576 frame](../training/007_first_light/cnn/screenshots/qd03-106.jpg) from QuestDuo |
-| What does the model see? | A [40 × 20 grayscale image](../training/007_first_light/cnn/images/qd03-106.pgm) made from a 113 × 37 shape |
-| Who decided what it means? | A reviewer assigned `gun_auto`, the Automatic feedback preset. |
-| Which set uses it? | Training. Other screenshots from this publisher stay in the same set. |
-| What does the selected model predict? | `gun_auto`, with a highest known preset score of about 0.99984. |
-| Does that prove it works on new images? | This example was in training. Step 6 uses other publishers to answer that question. |
+| A bright icon changes shape in a fixed slot | Follow the seven steps below. |
+| The icon is in another corner or the interface has a different scale | Measure your own region and check several frames in [step 3](03-prepare-images.md). |
+| States differ only by color, text or animation | Check their grayscale masks first. If two states produce the same pixels, this model cannot separate them. |
+| You need to recognize a whole scene, a vehicle or a character action | That requires a different detector or another signal. This guide covers HUD icons. |
 
-The CNN covers the active icon in the heads-up display (HUD). The [separate game profile](../profiles/007_first_light/README.md) explains the controller features outside this model.
+## From a screenshot to a game profile
 
-[Start the practice run →](01-setup.md)
+```mermaid
+flowchart TD
+    A["Screenshots"] --> D["Prepare and audit PGM grids"]
+    B["Labels and sessions"] --> D
+    C["Game settings"] --> D
+    D -->|Train and validation| E["Train and export"]
+    D -->|Test| F["Evaluate in OpenCV"]
+    E --> F
+    F -->|After review| G["Package the game profile"]
+    C --> G
+    G --> H["profile.json"]
+    G --> I["model.onnx"]
+```
+
+| Step | What you will make |
+| --- | --- |
+| [1. Create a project](01-setup.md) | A new workspace, game process name and ordered preset list |
+| [2. Gather and label images](02-gather-and-label.md) | Full screenshots and a `labels.csv` worksheet |
+| [3. Prepare one image](03-prepare-images.md) | A 40 × 20 grayscale file and a check that it captures the right shape |
+| [4. Split and prepare the dataset](04-split-and-rebuild.md) | A session plan, audited PGM images and a sample table |
+| [5. Train and export](05-train-and-export.md) | A PyTorch training history and an ONNX model |
+| [6. Evaluate](06-evaluate.md) | A report with the mistakes to investigate |
+| [7. Use the model](07-use-the-model.md) | A new game folder containing `profile.json` and `model.onnx` |
+| [File reference](files.md) | The purpose, inputs and outputs of each file in the project |
+
+**A quick way to start** is to follow steps 1 to 3 with a few frames. Check whether each action produces a distinct shape before collecting a large dataset.
+
+The examples use the placeholder `my_game` and two illustrative actions, **Inspect** and **Charge**. Replace them with your own game's process, region, labels and existing controller presets. You can use more than two presets. The program adds a final `unknown` output for shapes that should trigger no change.
+
+## What stays on your computer
+
+The [starter](starter/new_project.py) creates a workspace with the training code and the same image processor that the app uses. It starts with empty data tables. Your screenshots, labels, model weights and test results stay in that workspace. You need no public URLs, no uploads and no changes to the default game catalog. A second game gets a separate folder and its own model.
+
+**If you want to practice before collecting images**, the [optional worked example](examples/007_first_light/README.md) rebuilds a fixed dataset that ships with the repository. It has its own instructions and source records. You can skip it entirely when training your game.
+
+[Start with your own game →](01-setup.md)
