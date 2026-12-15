@@ -83,8 +83,53 @@ def input_dimensions(value):
     return tuple(value)
 
 
+@dataclass(frozen=True)
+class ArcLayout:
+    """Clockwise sectors and normalized distances inside one menu capture."""
+
+    color: str
+    directions: tuple
+    center: tuple
+    radius: float
+    offset: float
+    icon_radius: float
+
+    @classmethod
+    def parse(cls, data):
+        if set(data) - {"color", "directions", "center", "radius", "offset", "icon_radius"}:
+            raise ValueError("Unknown wheel marker setting.")
+        color = data.get("color")
+        if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            raise ValueError("Use #RRGGBB for the wheel highlight.")
+        rgb = bytes.fromhex(color[1:])
+        if max(rgb) < 80 or max(rgb) - min(rgb) < .35 * max(rgb):
+            raise ValueError("Use a bright, saturated wheel highlight.")
+        names = data.get("directions")
+        if not isinstance(names, list) or not 3 <= len(names) <= 16:
+            raise ValueError("List 3 to 16 wheel directions in clockwise order.")
+        names = tuple(label(n, "direction") for n in names)
+        if len(set(n.casefold() for n in names)) != len(names):
+            raise ValueError("Use distinct wheel direction names.")
+        center = data.get("center", [.5, .5])
+        if not isinstance(center, list) or len(center) != 2:
+            raise ValueError("Provide the wheel center as [x, y].")
+        point = tuple(number(v, 0, 1, "Center") for v in center)
+        limit = min(min(point), 1 - max(point))
+        radius = number(data.get("radius", .45), .1, limit, "Radius")
+        return cls(color, names, point, radius,
+                   number(data.get("offset", 0), -360, 360, "Clockwise offset"),
+                   number(data.get("icon_radius", .75), .2, .95, "Icon radius"))
+
+    def as_dict(self):
+        return {**asdict(self), "directions": list(self.directions), "center": list(self.center)}
+
+
 def wheel_reader(marker):
     """Only registered readers can be selected by a game profile."""
+    if isinstance(marker, ArcLayout):
+        from src.detection.wheel_marker import ArcReader
+
+        return ArcReader
     if marker == "red_arc":
         from src.games.red_dead_redemption_2 import WheelReader
 
@@ -105,8 +150,9 @@ class RadialMenu:
     model: str = ""
     input_size: tuple = (64, 64)
     model_region: tuple = ()
-    marker: str = ""
+    marker: str | ArcLayout = ""
     icons: bool = False
+    samples: tuple = ()
 
     @property
     def tracks_marker(self):
@@ -114,7 +160,7 @@ class RadialMenu:
 
     @property
     def configured(self):
-        return bool(self.enabled or self.region or self.model)
+        return bool(self.enabled or self.region or self.model or self.marker)
 
     def as_dict(self):
         settings = {"enabled": self.enabled}
@@ -127,8 +173,10 @@ class RadialMenu:
         if self.model_region:
             settings["model_region"] = list(self.model_region)
         if self.marker:
-            settings["marker"] = self.marker
+            settings["marker"] = self.marker.as_dict() if isinstance(self.marker, ArcLayout) else self.marker
             settings["icons"] = self.icons
+        if self.samples:
+            settings["samples"] = [asdict(s) for s in self.samples]
         if self.reference or self.model or self.open_threshold != .48:
             settings["open_threshold"] = self.open_threshold
         return settings
@@ -142,11 +190,18 @@ class RadialMenu:
         model = model_name(section.get("model", self.model))
         model_region = rectangle(section["model_region"]) if "model_region" in section else self.model_region
         marker = section.get("marker", self.marker)
+        if isinstance(marker, dict):
+            marker = ArcLayout.parse(marker)
         wheel_reader(marker)
-        icons = flag(section.get("icons", self.icons))
+        samples = _choices(section["samples"], samples=True) if "samples" in section else self.samples
+        icons = flag(section.get("icons", bool(samples) if "samples" in section else self.icons))
+        if samples and not isinstance(marker, ArcLayout):
+            raise ValueError("Wheel samples require a color and sector layout.")
+        if isinstance(marker, ArcLayout) and icons and not samples:
+            raise ValueError("Provide highlighted wheel samples to switch effects.")
         if icons and not marker:
             raise ValueError("Wheel icons require a marker reader.")
-        if (model_region or marker) and not model:
+        if (model_region or marker == "red_arc") and not model:
             raise ValueError("A model region or marker needs a menu model.")
         if reference and model:
             raise ValueError("Choose either a menu model or a reference image.")
@@ -156,9 +211,9 @@ class RadialMenu:
         if bool(model) != bool(self.model):
             threshold = .85 if model else .48
         return RadialMenu(
-            enabled=flag(section.get("enabled", self.enabled or bool(region or model))),
+            enabled=flag(section.get("enabled", self.enabled or bool(region or model or marker))),
             region=region, reference=reference, model=model, model_region=model_region, marker=marker,
-            icons=icons,
+            icons=icons, samples=samples,
             input_size=input_dimensions(section.get("input_size", self.input_size)),
             open_threshold=number(section.get("open_threshold", threshold),
                                   .5 if model else .1, 1, "Wheel threshold"),
@@ -185,9 +240,9 @@ class Example(Choice):
 
 def _choices(entries, *, samples=False):
     if not isinstance(entries, list):
-        raise ValueError("Expected a list of held item labels.")
+        raise ValueError("Expected a list of visual labels.")
     if samples and len(entries) > 32:
-        raise ValueError("Use up to 32 reference images or train a held item model.")
+        raise ValueError("Use up to 32 reference images.")
     choices = []
     for row in entries:
         if not isinstance(row, dict):

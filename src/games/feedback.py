@@ -151,6 +151,7 @@ class Feedback:
     def visuals(self):
         """Names of visual crops retained by the current settings, including disabled sources."""
         names = {s.image for s in self.equipment.samples}
+        names.update(s.image for s in self.radial.samples)
         if self.radial.reference:
             names.add(self.radial.reference)
         return names
@@ -160,6 +161,8 @@ class Feedback:
         names = [self.drive_preset] if self.driving else []
         if self.equipment.enabled:
             names.extend(c.preset for c in self.equipment.classes + self.equipment.samples)
+        if self.radial.enabled and self.radial.icons:
+            names.extend(s.preset for s in self.radial.samples)
         if self.controller:
             names.extend(p for _, press, hold in self.bindings for p in (press, hold))
         for name in names:

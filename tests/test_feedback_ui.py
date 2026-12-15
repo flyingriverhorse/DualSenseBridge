@@ -50,6 +50,34 @@ def test_rdr2_menu_choices_do_not_replace_the_initial_game(tab, tk_window):
     assert "Service Pistol" in tab.names["values"]
 
 
+def test_new_game_profile_drives_both_triggers_without_game_code(tab, monkeypatch):
+    from test_profile_wheel import EXAMPLE
+    from PIL import Image
+
+    source = EXAMPLE / "profile.json"
+    monkeypatch.setattr("src.ui.dynamic_tab.game_folders", lambda: {"demo": source})
+    assert tab.refresh_games({"demo": json.loads(source.read_text())}) == []
+    exe = "sample_wheel.exe"
+    assert exe in tab.games["values"]
+    tab.open_game(exe)
+    assert not tab.enabled.get() and tab.options.wheel_icons.get()
+    assert "colored" in tab.options.wheel_hint.cget("text")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
+    tab.switch.invoke()
+    tab.tick(exe, True)
+    previous = None
+    for j, sample in enumerate(tab.pack_data.feedback.radial.samples):
+        opened = tab.pack_data.visual(sample.image)
+        closed = Image.new("RGB", opened.size)
+        frames = iter([opened, opened, closed, closed])
+        monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *a, **k: next(frames))
+        for i in range(4):
+            tab.monitor.sample(None, (j * 4 + i) * .08)
+            tab.tick(exe, True)
+            assert tab.engine._item == (previous if i < 3 else tab.effects[sample.preset])
+        previous = tab.effects[sample.preset]
+
+
 def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
     """Replay the profile without a game, screen access or a connected controller."""
     from pathlib import Path

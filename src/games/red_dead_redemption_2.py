@@ -9,10 +9,9 @@ from zipfile import BadZipFile
 import cv2
 import numpy as np
 
-from src.detection.wheel_marker import WheelIcons
+from src.detection.wheel_marker import SIZE, WheelIcons, arc_sector, icon_patch
 
 
-SIZE = 432
 # The paired arrows indicate a menu mode. They can beat an item template
 # without assigning either of the two neighboring items' effects.
 DUAL_WIELD = "dualwield"
@@ -72,23 +71,15 @@ def locate_arc(image):
     density = np.convolve(polar.sum(axis=0), np.ones(7), mode="same")
     radius = 110 + int(np.argmax(density[110:200]))
     marked = polar[:, radius-8:radius+9].any(axis=1)
-    # OpenCV starts on the right. Center the first 45-degree bin on the top.
-    bins = np.roll(marked, 90 + 45 // 2).reshape(8, 45).sum(axis=1)
-    winner = int(bins.argmax())
-    if bins[winner] < 25 or marked.sum() - bins[winner] > 14:
+    winner = arc_sector(marked, len(DIRECTIONS))
+    if winner is None:
         return None
     return rgb, cx, radius, winner
 
 
 def sector_pixels(rgb, cx, radius, sector):
     """Normalize the highlighted part of the ring to the template search size."""
-    angle = sector * np.pi / 4
-    center = (cx + round(.8 * radius * np.sin(angle)), 236 - round(.8 * radius * np.cos(angle)))
-    side = round(.94 * radius)
-    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-    crop = cv2.getRectSubPix(gray, (side, side), center)
-    pixels = cv2.resize(crop, (64, 64), interpolation=cv2.INTER_AREA)
-    return cv2.GaussianBlur(pixels, (3, 3), .65)
+    return icon_patch(rgb, (cx, 236), radius, sector * np.pi / 4, .8)
 
 
 class WheelReader:
@@ -98,10 +89,10 @@ class WheelReader:
     instructions = ("Hold a highlighted icon on the Weapons tab, then close the wheel. "
                     "Cancelling can also switch effects.")
 
-    def __init__(self, model_path, *, icons):
+    def __init__(self, config, model_path):
         self.icons = None
         self.warning = ""
-        if icons:
+        if config.icons:
             try:
                 self.icons = WheelIcons(model_path.with_name("wheel_icons.npz"), len(DIRECTIONS))
             except (OSError, ValueError, EOFError, BadZipFile):

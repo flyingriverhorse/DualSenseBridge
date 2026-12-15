@@ -72,21 +72,27 @@ class RadialDetector:
         cfg = pack.feedback.radial
         reference = pack.visual(cfg.reference) if cfg.reference else None
         model = pack.visual_model(cfg.model, pack.defaults.radial.model) if cfg.model else None
-        return cls(cfg, reference, model_path=model)
+        detector = cls(cfg, reference, model_path=model)
+        if cfg.icons and cfg.samples:
+            try:
+                detector.reader.load_samples(
+                    (s, detector.window_crop(pack.visual(s.image))) for s in cfg.samples
+                )
+            except (OSError, ValueError, cv2.error) as error:
+                detector.reader.warning = f"Wheel samples unavailable ({error})"
+        return detector
 
     def __init__(self, config: RadialMenu, reference=None, *, model_path=None):
         self.config = config
         self.reset()
         self.outline = None
         self.classifier = None
-        self.reader = None
+        if config.model and model_path is None:
+            raise ValueError("Missing game menu model.")
+        reader = wheel_reader(config.marker)
+        self.reader = reader(config, model_path) if reader else None
         if config.model:
-            if model_path is None:
-                raise ValueError("Missing game menu model.")
             self.classifier = SceneModel(model_path, config.input_size, 1, config.open_threshold)
-            reader = wheel_reader(config.marker)
-            if reader:
-                self.reader = reader(model_path, icons=config.icons)
             return
         if reference is None:
             return
@@ -128,18 +134,21 @@ class RadialDetector:
                 x, y, w, h = bounds((0, 0, *image.size), self.config.model_region)
                 view = image.crop((x, y, x + w, y + h))
             index, score = self.classifier.predict(view)
-            highlight, preset = self.reader.read(image) if index == 0 and self.reader else (None, None)
-            return WheelReading(index == 0, score, highlight, preset=preset)
+            return self._reading(image, index == 0, score)
         edges = _edges(_pixels(image))
         if self.outline is None:
             score = wheel_geometry(edges)
-            return WheelReading(score >= self.config.open_threshold, score)
+            return self._reading(image, score >= self.config.open_threshold, score)
         live = cv2.dilate(edges, np.ones((5, 5), np.uint8)) != 0
         match = float(live[self.outline].mean())
         background = float(live[self.search].mean())
         # Discount accidental overlap in richly textured scenes.
         similarity = max(0., (match - background) / max(1e-6, 1 - background))
-        return WheelReading(similarity >= self.config.open_threshold, similarity)
+        return self._reading(image, similarity >= self.config.open_threshold, similarity)
+
+    def _reading(self, image, visible, score):
+        highlight, preset = self.reader.read(image) if visible and self.reader else (None, None)
+        return WheelReading(visible, score, highlight, preset=preset)
 
     def update(self, image):
         """Require two equal highlights followed by two closed frames for a selection."""

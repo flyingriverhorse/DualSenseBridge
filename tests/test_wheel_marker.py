@@ -53,7 +53,7 @@ def test_reviewed_rdr2_tabs_and_outer_cursor(pack):
 
 
 def red_arc(image):
-    return WheelReader(None, icons=False).read(image)[0]
+    return WheelReader(RadialMenu(), None).read(image)[0]
 
 
 def simulated_marker(*angles, first_tab=True, border=False):

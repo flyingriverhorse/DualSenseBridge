@@ -160,7 +160,7 @@ class Pack:
             choices[label.name] = label.preset
         for item in self.items:
             choices[item["name"]] = item["preset"]
-        for sample in view.samples:
+        for sample in view.samples + self.feedback.radial.samples:
             choices[sample.name] = sample.preset
         return choices
 
@@ -248,6 +248,8 @@ class Pack:
                     del options[key]
                 elif selected == replace(default, enabled=selected.enabled):
                     options[key] = {"enabled": selected.enabled}
+                elif key == "radial" and selected == replace(default, enabled=selected.enabled, icons=selected.icons):
+                    options[key] = {"enabled": selected.enabled, "icons": selected.icons}
             data["detection"].update(options)
         temp = self.folder / f"profile-{uuid4().hex}.tmp"
         try:
