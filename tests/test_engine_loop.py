@@ -140,6 +140,37 @@ def test_remap_deadzone_and_gyro_in_the_loop(run):
 
 
 @pytest.mark.parametrize("bus,start", [("usb", 1), ("bt", 3)])
+def test_hud_free_combo_follows_mapping_and_restores_base_in_output_reports(run, bus, start):
+    """Observe actual trigger packets from the loop while Square is remapped to RB."""
+    from feedback import Feedback
+
+    e, ctrl = run(bus)
+    e.set_mapping({"remap": {"Square": "RB"}})
+    base, press, hold = o.effect_off(), o.effect_feedback(1, 4), o.effect_bow()
+    e.set_profile("base", base, base)
+    config = Feedback.from_game({"detection": {"controller": {"enabled": True,
+        "bindings": {"LT+RB": "tap", "LT+RB_hold": "hold"}}}})
+    e.set_actions(config.actions({"tap": (base, press), "hold": (base, hold)}))
+    e.set_xbox(True)
+    assert wait(lambda: vg.VX360Gamepad.created and e.snapshot()["xbox"])
+    pad = vg.VX360Gamepad.created[-1]
+    offset = start + o.OFF_RIGHT_TRIGGER
+
+    def output_is(effect):
+        return ctrl.written and ctrl.written[-1][offset:offset + o.TRIGGER_LEN] == effect
+
+    ctrl.set(b0=0x18)
+    assert wait(lambda: pad.report.wButtons == m.XBOX["RB"] and output_is(base))
+    ctrl.set(l2=120)
+    assert wait(lambda: output_is(press))
+    assert wait(lambda: output_is(hold))
+    assert pad.report.wButtons == m.XBOX["RB"] and pad.report.bLeftTrigger == 120
+    e.set_actions(())
+    assert wait(lambda: output_is(base))
+    assert pad.report.wButtons == m.XBOX["RB"] and pad.report.bLeftTrigger == 120
+
+
+@pytest.mark.parametrize("bus,start", [("usb", 1), ("bt", 3)])
 def test_melee_mixes_with_game_rumble_without_changing_input(run, bus, start):
     e, ctrl = run(bus)
     e.set_xbox(True)

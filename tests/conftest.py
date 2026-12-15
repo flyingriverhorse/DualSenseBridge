@@ -9,8 +9,21 @@ import os
 import sys
 import types
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
+
+
+@pytest.fixture(scope="session")
+def tk_window():
+    """Share one hidden Tk interpreter across the Windows UI tests."""
+    import tkinter as tk
+
+    root = tk.Tk()
+    root.withdraw()
+    yield root
+    root.destroy()
 
 
 # ---------------------------------------------------------------- fake hid

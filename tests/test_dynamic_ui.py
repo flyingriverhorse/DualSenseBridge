@@ -7,7 +7,7 @@ import pytest
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows desktop smoke test")
 
 
-def test_learn_and_switch(tmp_path, monkeypatch):
+def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
     import tkinter as tk
     from PIL import Image, ImageDraw
     from bridge_profiles import read_profiles
@@ -16,7 +16,7 @@ def test_learn_and_switch(tmp_path, monkeypatch):
     from hud_capture import Monitor
     from output import effect_from_dict
 
-    root = tk.Tk()
+    root = tk.Toplevel(tk_window)
     root.withdraw()
     try:
         engine = Engine()
@@ -42,6 +42,7 @@ def test_learn_and_switch(tmp_path, monkeypatch):
             tab.learn()
         assert len(tab.pack_data.items) == 2, tab.note.get()
         monkeypatch.setattr(Monitor, "start", lambda self: None)
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "sample.exe")
         tab.enabled.set(True)
         tab.toggle()
         tab.tick("sample.exe", True)
@@ -53,6 +54,10 @@ def test_learn_and_switch(tmp_path, monkeypatch):
             monitor.observe(crop, i + .15)
             tab.tick("sample.exe", True)
             assert engine._triggers(5)[1] == effect_from_dict(profiles["_presets"][preset]["R2"])
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+        tab.tick("sample.exe", True)
+        assert engine._item is None and "background" in tab.live.get()
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "sample.exe")
         monitor.observe(None, 2)
         tab.tick("sample.exe", True)
         assert "Last" in tab.live.get() and "light_all" in tab.live.get()

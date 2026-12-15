@@ -395,7 +395,8 @@ class DynamicTab(ttk.Frame):
             self.actions = pack.feedback.actions(self.effects)
             if pack.needs_capture:
                 self.monitor = Monitor(pack)
-                self.monitor.start()
+                if self.monitor.detector or self.monitor.check_driving:
+                    self.monitor.start()
             self.active_pack = pack
         except (ValueError, OSError, TypeError) as exc:
             self.live.set(f"Cannot load {exe} · {exc}")
@@ -419,10 +420,11 @@ class DynamicTab(ttk.Frame):
         if not pack:
             return
         # Windows can keep reporting the last game while another window is in front.
-        if (self.actions or pack.feedback.driving or pack.hud) and foreground_exe() != target:
+        if foreground_exe() != target:
             if self.monitor:
                 self.monitor.pedal = False
-                self.monitor.observe(None, 0)
+                if self.monitor.detector or self.monitor.check_driving:
+                    self.monitor.observe(None, 0)
             self.engine.set_actions(())
             self.engine.set_item(None)
             self.live.set(f"{target} · paused in the background")
@@ -439,7 +441,7 @@ class DynamicTab(ttk.Frame):
             self.live.set(f"{target} · Controller input · no screen capture")
             return
         item, status = self.monitor.result
-        hud = pack.hud if pack.uses_icons and pack.hud else {}
+        hud = pack.hud if self.monitor.detector and pack.hud else {}
         if not item and hud.get("idle") in self.effects:
             item = {"preset": hud["idle"]}
             if status.startswith("Base profile"):
@@ -447,7 +449,7 @@ class DynamicTab(ttk.Frame):
                 status += self.monitor.driving_error + self.monitor.detector.model_error
         if self.actions:
             status += " · Controller input"
-        self.live.set(f"{target} · {status}")
+        self.live.set(f"{target} · {status}{self.monitor.hud_error}")
         effects = self.effects.get(item["preset"]) if item else None
         if item and effects is None:
             self.live.set(f"Unknown preset: {item['preset']}")

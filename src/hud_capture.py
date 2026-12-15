@@ -78,10 +78,17 @@ class Monitor(threading.Thread):
     def __init__(self, pack):
         super().__init__(daemon=True)
         self.exe, self.region = pack.exe, pack.region
-        self.detector = Detector(pack) if pack.uses_icons else None
+        self.detector = None
+        self.hud_error = ""
+        if pack.uses_icons:
+            try:
+                self.detector = Detector(pack)
+            except (OSError, ValueError):
+                # A missing personal crop must not disable the other two sources.
+                self.hud_error = " · HUD unavailable (check saved icons)"
         self.check_driving = pack.feedback.driving
         self.done = threading.Event()
-        self.result = (None, "Waiting for game…")
+        self.result = (None, "Waiting for game…" if self.detector or self.check_driving else "No screen capture")
         self.last_match = ""
         self.driving = DrivingState()
         self.pedal = False

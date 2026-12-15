@@ -10,19 +10,8 @@ import pytest
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Uses Windows Tk widgets")
 
 
-@pytest.fixture(scope="module")
-def window():
-    """Keep Tk's interpreter on the main thread and isolate each test in its own tab."""
-    import tkinter as tk
-
-    root = tk.Tk()
-    root.withdraw()
-    yield root
-    root.destroy()
-
-
 @pytest.fixture
-def tab(window, tmp_path, monkeypatch):
+def tab(tk_window, tmp_path, monkeypatch):
     from bridge_profiles import read_profiles
     from dynamic_tab import DynamicTab
     from engine import Engine
@@ -33,7 +22,7 @@ def tab(window, tmp_path, monkeypatch):
     engine._pad = SimpleNamespace(report=SimpleNamespace(wButtons=0, bLeftTrigger=0, bRightTrigger=0))
     monkeypatch.setattr(Monitor, "start", lambda self: None)
     monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
-    widget = DynamicTab(window, engine, read_profiles(), tmp_path)
+    widget = DynamicTab(tk_window, engine, read_profiles(), tmp_path)
     widget.pack()
     try:
         yield widget
@@ -205,11 +194,36 @@ def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monke
     assert tab.monitor and tab.monitor.detector and panel.hud.get()
 
 
-def test_profile_editor_opens_per_game_settings(tab, window, tmp_path):
+@pytest.mark.parametrize("driving", [False, True])
+def test_missing_personal_icon_keeps_independent_sources_available(tab, driving, monkeypatch):
+    """Broken icon data must not prevent controller actions or require a full-screen grab."""
+    tab.open_game("example.exe")
+    pack = tab.pack_data
+    pack.feedback = replace(pack.feedback, controller=True, bindings=(("X", "light_all", "charge_hold"),),
+                            driving=driving)
+    pack.region = [0, 0, .1, .1]
+    pack.items.append({"name": "Lost", "icon": "icons/missing.png", "preset": "off"})
+    started = []
+    monkeypatch.setattr("hud_capture.Monitor.start", lambda monitor: started.append(monitor))
+    tab.enabled.set(True)
+    tab.toggle()
+    tab.tick("example.exe", True)
+    assert tab.engine._melee == (tab.effects["light_all"], tab.effects["charge_hold"])
+    assert tab.engine._item is None and "HUD unavailable" in tab.live.get()
+    assert len(started) == int(driving)
+    if driving:
+        assert tab.monitor.detector is None
+        tab.monitor.driving.observe(.8, 1)
+        tab.monitor.driving.observe(.8, 1.4)
+        tab.tick("example.exe", True, pedal=True)
+        assert tab.engine._item == tab.effects["racing"]
+
+
+def test_profile_editor_opens_per_game_settings(tab, tk_window, tmp_path):
     from bridge_profiles import read_profiles
     from editor_tab import EditorTab
 
-    editor = EditorTab(window, tab.engine, read_profiles, str, str(tmp_path / "mine.json"),
+    editor = EditorTab(tk_window, tab.engine, read_profiles, str, str(tmp_path / "mine.json"),
                        lambda key: None, on_feedback=tab.select_feedback)
     try:
         editor.feedback_button.invoke()
@@ -224,3 +238,49 @@ def test_profile_editor_opens_per_game_settings(tab, window, tmp_path):
         assert not (tmp_path / "mine.json").exists()
     finally:
         editor.destroy()
+
+
+def test_app_stops_automatic_capture_until_a_dualsense_is_ready(tk_window, tmp_path, monkeypatch):
+    """Run the desktop polling path without real settings, drivers, audio, tray or network."""
+    import tkinter as tk
+
+    monkeypatch.chdir(tmp_path)  # app sets its working directory on import
+    import app
+    from engine import Engine
+
+    monkeypatch.setattr(app, "SETTINGS_DIR", str(tmp_path))
+    monkeypatch.setattr(app, "SETTINGS_FILE", str(tmp_path / "settings.json"))
+    monkeypatch.setattr(app, "USER_PROFILES", str(tmp_path / "my_profiles.json"))
+    monkeypatch.setattr(app, "load_settings", lambda: {"check_updates": False, "xbox": True})
+    monkeypatch.setattr(app, "autostart_enabled", lambda: False)
+    monkeypatch.setattr(app.App, "start_tray", lambda self: None)
+    monkeypatch.setattr("game_watch.GameWatcher.start", lambda self: None)
+    monkeypatch.setattr("audio_haptics.list_outputs", lambda: [])
+    monkeypatch.setattr("dynamic_tab.Monitor.start", lambda self: None)
+    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
+    root = tk.Toplevel(tk_window)
+    root.withdraw()
+    monkeypatch.setattr(root, "after", lambda *args: None)
+    engine = Engine()
+    try:
+        ui = app.App(root, engine, True)
+        ui.editor.add_exe("example.exe")
+        ui.editor.feedback_button.invoke()
+        tab = ui.dynamic
+        assert ui.nb.select() == str(tab) and tab.games.get() == "example.exe"
+        tab.options.controller_check.invoke()
+        tab.options.driving_check.invoke()
+        tab.enabled.set(True)
+        tab.toggle()
+        ui.game = "example.exe"
+        for connected, xbox, model in [(False, False, ""), (True, False, "dualsense"), (True, True, "ds4")]:
+            engine._set(connected=True, xbox=True, model="dualsense")
+            ui.tick()
+            monitor = tab.monitor
+            assert monitor and engine._melee
+            engine._set(connected=connected, xbox=xbox, model=model)
+            ui.tick()
+            assert monitor.done.is_set() and tab.monitor is None
+            assert engine._melee is None and engine._item is None
+    finally:
+        root.destroy()
