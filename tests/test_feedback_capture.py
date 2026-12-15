@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 import json
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -54,6 +55,38 @@ def test_personal_hud_opt_out_never_loads_its_model_or_templates(monkeypatch, tm
     monitor.sample(None, 0)
     monitor.observe(None, 1)
     assert monitor.result[0] is None
+
+
+def test_real_chase_frames_trigger_driving_without_an_icon_region(monkeypatch, tmp_path):
+    """Replay the same center squares as Windows capture, using the shipped NanoDet weights."""
+    root = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
+    frames = iter(["qd10-068.jpg", "qd10-069.jpg", None, None])
+
+    def replay(screen, exe, region=None, *, center=False):
+        assert center and region is None and exe == "driving.exe"
+        filename = next(frames)
+        if filename is None:
+            return Image.new("RGB", (576, 576))
+        with Image.open(root / filename) as frame:
+            w, h = frame.size
+            side = min(w, h)
+            x, y = (w - side) // 2, (h - side) // 2
+            return frame.crop((x, y, x + side, y + side)).convert("RGB")
+
+    monkeypatch.setattr(hud_capture, "grab_game", replay)
+    monitor = hud_capture.Monitor(drive_only(tmp_path))
+    assert monitor.detector is None
+    monitor.pedal = True
+    monitor.sample(None, 1)
+    assert not monitor.driving.active
+    monitor.sample(None, 1.4)
+    assert monitor.driving.active and "Driving" in monitor.last_match
+    monitor.pedal = False
+    monitor.sample(None, 2)
+    assert monitor.driving.active
+    monitor.sample(None, 2.6)
+    assert not monitor.driving.active and not monitor.driving_error
+    assert list(frames) == []
 
 
 def test_missing_driving_model_never_polls_or_leaves_an_active_override(monkeypatch, tmp_path):
