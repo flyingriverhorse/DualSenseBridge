@@ -1,0 +1,17 @@
+{
+  "_controls": "L2 Aim, R2 Fire / melee (pistol, shotgun, energy guns, axes)",
+  "preset": "gun_semi",
+  "_exe": [
+    "atomicheart-win64-shipping.exe"
+  ],
+  "_variants": {
+    "atomic_heart_auto": {
+      "_controls": "Atomic Heart, alternative for the Kalash and other automatic guns",
+      "preset": "gun_auto"
+    },
+    "atomic_heart_melee": {
+      "_controls": "Atomic Heart, alternative for melee: R2 resistance grows like a heavy swing",
+      "preset": "charge_hold"
+    }
+  }
+}

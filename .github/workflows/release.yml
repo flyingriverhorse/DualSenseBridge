@@ -23,7 +23,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          pip install hidapi pystray pillow numpy pyaudiowpatch pyinstaller
+          pip install hidapi pystray pillow numpy pyaudiowpatch pyinstaller opencv-python-headless "mss>=10.2"
           # vgamepad only ships as source, and its setup.py launches the ViGEmBus installer
           # and waits for it - that hangs forever on a headless runner. The package itself is
           # plain Python + ViGEmClient.dll, so unpack it into vendor/ instead of installing it.
@@ -48,7 +48,7 @@ jobs:
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed --uac-admin
           --name DualSenseBridge --icon assets/icon.ico
-          --add-data "profiles.json;." --add-data "assets/icon.ico;assets"
+          --add-data "profiles.json;." --add-data "profiles;profiles" --add-data "assets/icon.ico;assets"
           --paths src --paths vendor
           --hidden-import vgamepad --hidden-import vgamepad.win
           --hidden-import vgamepad.win.virtual_gamepad --hidden-import vgamepad.win.vigem_client
@@ -77,6 +77,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path portable | Out-Null
           Copy-Item dist/DualSenseBridge.exe, profiles.json, README.md, LICENSE portable/
+          Copy-Item profiles portable/ -Recurse
           Compress-Archive -Path portable/* -DestinationPath DualSenseBridge-portable-x64.zip
 
       - uses: actions/upload-artifact@v4

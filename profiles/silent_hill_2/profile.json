@@ -1,0 +1,16 @@
+{
+  "_controls": "L2 Aim / ready weapon, R2 Attack / Fire. Has its own DualSense effects (best over USB): auto-switch turns Xbox mode off. Pick this profile for Xbox mode, e.g. over Bluetooth",
+  "preset": "gun_semi",
+  "L2": {
+    "mode": "feedback",
+    "start": 1,
+    "strength": 3
+  },
+  "_native_dualsense": true,
+  "_variants": {
+    "silent_hill_2_melee": {
+      "_controls": "Silent Hill 2 in Xbox mode, alternative for the pipe / plank: swing feel",
+      "preset": "melee_swing"
+    }
+  }
+}

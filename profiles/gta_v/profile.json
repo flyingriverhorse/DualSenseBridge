@@ -1,0 +1,13 @@
+{
+  "_controls": "On foot L2 Aim / R2 Fire, in cars L2 Brake / R2 Gas",
+  "preset": "light_all",
+  "R2": {
+    "mode": "feedback",
+    "start": 1,
+    "strength": 2
+  },
+  "_exe": [
+    "gta5.exe",
+    "gta5_enhanced.exe"
+  ]
+}

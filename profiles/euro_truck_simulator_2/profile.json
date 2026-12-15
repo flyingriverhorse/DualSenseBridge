@@ -1,0 +1,7 @@
+{
+  "_controls": "L2 Brake, R2 Throttle",
+  "preset": "driving_rough",
+  "_exe": [
+    "eurotrucks2.exe"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "_controls": "Investigation (Reconstructor, UV light, X-ray); L2 Aim, R2 Fire in the few gun scenes",
+  "preset": "investigate",
+  "_exe": [
+    "detnoir-win64-shipping.exe"
+  ],
+  "_variants": {
+    "nobody_wants_to_die_revolver": {
+      "_controls": "Nobody Wants to Die, alternative for the shooting scenes: heavy revolver pull",
+      "preset": "gun_old"
+    }
+  }
+}

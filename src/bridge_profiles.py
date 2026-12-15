@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from pathlib import Path
 
 
 def profiles_path():
@@ -15,10 +16,31 @@ def profiles_path():
     return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "profiles.json"))
 
 
+def game_folders():
+    """Local game folders can override individual bundled games."""
+    roots = [Path(profiles_path()).parent]
+    if getattr(sys, "frozen", False):
+        roots = [Path(sys._MEIPASS), Path(sys.executable).parent]
+    return {p.parent.name: p for root in roots for p in sorted((root / "profiles").glob("*/profile.json"))}
+
+
 def read_profiles():
-    path = profiles_path()
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    with open(profiles_path(), encoding="utf-8") as f:
+        catalog = json.load(f)
+    for key, path in game_folders().items():
+        if key.startswith("_") or key == "off":
+            continue
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(entry, dict):
+                continue
+            variants = entry.pop("_variants", {})
+            for name, profile in [(key, entry), *variants.items()]:
+                if (name == key or name.startswith(key + "_")) and isinstance(profile, dict):
+                    catalog.setdefault(name, profile)  # legacy monolithic overrides still work
+        except (OSError, ValueError, AttributeError):
+            continue
+    return catalog
 
 
 def resolve_profile(profiles, name):

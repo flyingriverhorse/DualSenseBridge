@@ -1,0 +1,13 @@
+{
+  "_controls": "Mostly stealth and investigation; R2 fires the gun in the few combat scenes",
+  "preset": "light_all",
+  "R2": {
+    "mode": "weapon",
+    "start": 2,
+    "end": 3,
+    "strength": 4
+  },
+  "_exe": [
+    "callofcthulhu.exe"
+  ]
+}

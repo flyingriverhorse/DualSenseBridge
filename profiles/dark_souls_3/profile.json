@@ -1,0 +1,7 @@
+{
+  "_controls": "L2 Weapon art, R2 Strong attack",
+  "preset": "melee_swing",
+  "_exe": [
+    "darksoulsiii.exe"
+  ]
+}

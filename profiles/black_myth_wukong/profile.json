@@ -1,0 +1,7 @@
+{
+  "_controls": "R2 Heavy attack (hold to charge)",
+  "preset": "charge_hold",
+  "_exe": [
+    "b1-win64-shipping.exe"
+  ]
+}

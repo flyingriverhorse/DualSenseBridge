@@ -1,0 +1,7 @@
+{
+  "_controls": "R2 Attack (melee weapons)",
+  "preset": "melee_hits",
+  "_exe": [
+    "dyinglightgame_x64_rwdi.exe"
+  ]
+}

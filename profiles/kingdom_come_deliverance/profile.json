@@ -1,0 +1,7 @@
+{
+  "_controls": "Melee attacks and bow",
+  "preset": "melee_swing",
+  "_exe": [
+    "kingdomcome.exe"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "_controls": "Triggers used for shortcuts and menus",
+  "preset": "light_all",
+  "_native_dualsense": true,
+  "_exe": [
+    "ff7remake_.exe"
+  ]
+}
