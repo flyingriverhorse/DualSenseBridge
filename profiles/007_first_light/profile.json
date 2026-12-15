@@ -28,10 +28,17 @@
     "K&S Bolt Action": "gun_old",
     "Squire Marksman Rifle": "gun_old"
   },
+  "detection": {
+    "controller": {
+      "enabled": true,
+      "bindings": {"X": "melee_hits", "X_hold": "melee_swing"},
+      "block_lt": true
+    },
+    "driving": {"enabled": true, "preset": "racing"},
+    "hud": {"enabled": true}
+  },
   "hud": {
     "classifier": "cnn",
-    "melee": ["melee_hits", "melee_swing"],
-    "driving": "racing",
     "idle": "off",
     "region": [0.70, 0.76, 0.28, 0.23],
     "classes": [

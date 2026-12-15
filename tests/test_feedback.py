@@ -39,7 +39,22 @@ def test_no_hud_profile_is_opt_in_and_keeps_local_overrides(tmp_path):
     assert not (pack.folder / "icons").exists()
 
 
-def test_legacy_defaults_and_personal_region_survive_hud_opt_out(tmp_path):
+def test_legacy_and_current_profiles_offer_the_same_independent_sources(tmp_path):
+    """Keep local installations using the older nested settings fully functional."""
+    source = game_folders()["007_first_light"]
+    current = json.loads(source.read_text(encoding="utf-8"))
+    assert "driving" not in current["hud"] and "melee" not in current["hud"]
+    old = {"hud": {**current["hud"], "melee": ["melee_hits", "melee_swing"], "driving": "racing"}}
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(json.dumps(old))
+    expected = Pack(tmp_path, "007firstlight.exe", source)
+    assert Pack(tmp_path, "old.exe", legacy).feedback == expected.feedback
+    no_icons = game(tmp_path, current["detection"])
+    assert no_icons.feedback.controller and no_icons.feedback.driving
+    assert not no_icons.uses_icons and no_icons.can_switch and not no_icons.enabled
+
+
+def test_defaults_and_personal_region_survive_hud_opt_out(tmp_path):
     source = game_folders()["007_first_light"]
     original = Pack(tmp_path, "007firstlight.exe", source)
     assert original.uses_icons and original.feedback.controller and original.feedback.driving
