@@ -676,7 +676,7 @@ class App:
                 return
 
         s = self.engine.snapshot()
-        self.dynamic.tick(self.game, self.engine.want_xbox and s["model"] != "ds4")
+        self.dynamic.tick(self.game, self.engine.want_xbox and s["model"] != "ds4", pedal=s["pedal"])
         if s["connected"]:
             self.lbl_conn.config(text=f"● {s['name']} · {s['mode'] or '…'}", foreground="#1f7a3f")
             if s["battery"] is not None:

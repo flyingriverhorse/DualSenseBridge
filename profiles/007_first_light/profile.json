@@ -1,5 +1,5 @@
 {
-  "_controls": "Dynamic triggers: Square / Xbox X to strike, hold for a charged strike. F7 toggles driving.",
+  "_controls": "Square / Xbox X to strike, hold for a charged strike. Driving is automatic with L2 / R2 in chase view.",
   "preset": "gun_semi",
   "_exe": ["007firstlight.exe"],
   "choices": {

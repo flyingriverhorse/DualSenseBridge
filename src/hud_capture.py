@@ -8,6 +8,7 @@ import time
 from PIL import Image, ImageGrab
 
 from dynamic import bounds, Detector
+from driving import CarDetector, DrivingState
 from game_watch import foreground_exe
 
 
@@ -31,7 +32,7 @@ def read_frame(screen, box):
     return frame
 
 
-def grab_game(screen, exe, region=None):
+def grab_game(screen, exe, region=None, *, center=False):
     """Return None on focus loss. Only calibration needs a whole client frame."""
     user = ctypes.windll.user32
     hwnd = user.GetForegroundWindow()
@@ -42,6 +43,11 @@ def grab_game(screen, exe, region=None):
         return None
     client = (point.x, point.y, rect.right, rect.bottom)
     left, top, w, h = bounds(client, region or (0, 0, 1, 1))
+    if center:
+        side = min(w, h)
+        left += (w - side) // 2
+        top += (h - side) // 2
+        w = h = side
     if user.GetForegroundWindow() != hwnd:
         return None
     frame = read_frame(screen, (left, top, w, h))
@@ -74,17 +80,43 @@ class Monitor(threading.Thread):
         self.done = threading.Event()
         self.result = (None, "Waiting for game…")
         self.last_match = ""
+        self.driving = DrivingState()
+        self.pedal = False
+        self.car_model = None
+        self.driving_error = ""
+
+    def sample(self, screen, now):
+        frame = grab_game(screen, self.exe, self.region)
+        hud = self.detector.hud
+        if (frame is not None and hud and hud.get("driving")
+                and not self.driving_error and self.driving.due(now, self.pedal)):
+            scene = grab_game(screen, self.exe, center=True)
+            if scene is None:
+                self.observe(None, now)
+                return
+            try:
+                if self.car_model is None:
+                    self.car_model = CarDetector()
+                self.driving.observe(self.car_model.score(scene), now)
+            except Exception:
+                # Model initialization/inference can fail independently of HUD matching.
+                self.driving.reset()
+                self.driving_error = " · Driving unavailable"
+        self.observe(frame, now)
 
     def observe(self, frame, now):
         if frame is None:
             self.detector.reset()
+            self.driving.reset()
             self.result = (None, "Paused · game is in the background" + self.last_match)
             return
         item, score = self.detector.update(frame, now)
         name = f"{item['name']} · {item['preset']}" if item else "Base profile"
-        if item and item == self.detector.previous:
+        if self.driving.active:
+            self.last_match = " · Last match: Driving"
+        elif item and item == self.detector.previous:
             self.last_match = f" · Last match: {name}"
-        self.result = (item, f"{name}   ·   match {score:.0%}")
+        self.result = (item, f"{name}   ·   match {score:.0%}" + self.driving_error)
 
     def run(self):
         try:
@@ -94,10 +126,9 @@ class Monitor(threading.Thread):
             with MSS() as screen:
                 while not self.done.is_set():
                     try:
-                        frame = grab_game(screen, self.exe, self.region)
-                        self.observe(frame, time.monotonic())
+                        self.sample(screen, time.monotonic())
                     except Exception as exc:
-                        self.detector.reset()
+                        self.observe(None, time.monotonic())
                         self.result = (None, f"Capture paused · {exc}")
                         self.done.wait(.85)
                     self.done.wait(.15)

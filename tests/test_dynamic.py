@@ -135,6 +135,50 @@ def test_monitor_loses_focus_and_recovers(tmp_path):
     assert monitor.result[0]["preset"] == "light_all"
 
 
+def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
+    import hud_capture
+    from dynamic import Pack
+    pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
+    monitor = hud_capture.Monitor(pack)
+    samples = []
+
+    def capture(screen, exe, region=None, *, center=False):
+        samples.append(center)
+        return Image.new("RGB", (416, 416))
+
+    monkeypatch.setattr(hud_capture, "grab_game", capture)
+    monkeypatch.setattr(hud_capture.CarDetector, "score", lambda self, frame: .65)
+    monitor.sample(None, 0)
+    assert samples == [False] and monitor.car_model is None
+    monitor.pedal = True
+    monitor.sample(None, 1)
+    assert not monitor.driving.active
+    monitor.sample(None, 1.4)
+    assert monitor.driving.active and samples == [False, False, True, False, True]
+    monitor.pedal = False
+    monitor.sample(None, 2)
+    assert monitor.driving.active and samples[-1]
+    monkeypatch.setattr(hud_capture, "grab_game", lambda *args, **kwargs: None)
+    monitor.sample(None, 3)
+    assert not monitor.driving.active
+
+
+def test_missing_car_model_preserves_hud_detection(tmp_path, monkeypatch):
+    import hud_capture
+    from dynamic import Pack
+    monitor = hud_capture.Monitor(Pack(tmp_path, "007firstlight.exe",
+                                      bridge_profiles.game_folders()["007_first_light"]))
+    def missing():
+        raise OSError("no model")
+    monkeypatch.setattr(hud_capture, "CarDetector", missing)
+    monkeypatch.setattr(hud_capture, "grab_game", lambda *args, **kwargs: icon())
+    monitor.pedal = True
+    monitor.sample(None, 1)
+    assert "Driving unavailable" in monitor.result[1]
+    assert "match" in monitor.result[1]
+    assert not monitor.driving.active
+
+
 def test_imported_templates_stay_local(tmp_path):
     from dynamic import Pack, Detector
     original = Pack(tmp_path / "source", "test.exe")
@@ -183,6 +227,32 @@ def test_capture_waits_and_never_grabs_wrong_window(monkeypatch):
     assert hud_capture.grab_game(SimpleNamespace(grab=calls.append), "game.exe") is None
     assert not calls
     assert hud_capture.capture_status("game.exe", "other.exe") == "Waiting for game.exe · in front: other.exe"
+
+
+def test_vehicle_capture_centers_square_and_discards_frame_on_focus_loss(monkeypatch):
+    import hud_capture
+    import ctypes
+    from ctypes import wintypes
+    from types import SimpleNamespace
+
+    def rect(hwnd, ptr):
+        area = ctypes.cast(ptr, ctypes.POINTER(wintypes.RECT)).contents
+        area.right, area.bottom = 2560, 1080
+        return True
+
+    def origin(hwnd, ptr):
+        point = ctypes.cast(ptr, ctypes.POINTER(wintypes.POINT)).contents
+        point.x, point.y = -2560, 40
+        return True
+
+    windows = iter([1, 1, 1, 1, 1, 2])
+    user = SimpleNamespace(GetForegroundWindow=lambda: next(windows), IsIconic=lambda _: False,
+                           GetClientRect=rect, ClientToScreen=origin)
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(user32=user), raising=False)
+    monkeypatch.setattr(hud_capture, "foreground_exe", lambda hwnd: "game.exe")
+    monkeypatch.setattr(hud_capture, "read_frame", lambda screen, box: box)
+    assert hud_capture.grab_game(None, "game.exe", center=True) == (-1820, 40, 1080, 1080)
+    assert hud_capture.grab_game(None, "game.exe", center=True) is None
 
 
 def test_capture_fallback_skips_black_frame(monkeypatch):

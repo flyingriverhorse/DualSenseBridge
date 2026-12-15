@@ -79,7 +79,7 @@ class Engine(threading.Thread):
         # status read by the UI
         self.status = {
             "connected": False, "name": "", "model": "", "mode": "", "battery": None,
-            "charging": "", "xbox": False, "hidden": False, "L2": 0, "R2": 0,
+            "charging": "", "xbox": False, "hidden": False, "L2": 0, "R2": 0, "pedal": False,
             "rumble": (0, 0), "test": "", "error": "", "vigem": None, "kick": False,
             "audio": None, "audio_error": "", "audio_device": "", "audio_mode": "",
             "sticks": (128, 128, 128, 128),
@@ -251,7 +251,7 @@ class Engine(threading.Thread):
             except Exception:
                 pass
         self._device = self._info = None
-        self._set(connected=False, name="", model="", mode="", battery=None, charging="", L2=0, R2=0)
+        self._set(connected=False, name="", model="", mode="", battery=None, charging="", L2=0, R2=0, pedal=False)
 
     def _xbox_on(self):
         vg = self._load_vigem()
@@ -492,7 +492,9 @@ class Engine(threading.Thread):
             g = self.gyro
             self._set(gyro={"has": "Gyro" in d, "active": g.active and self._pad is not None,
                             "calibrating": g.calibrating, "rates": g.rates, "out": add})
+            report = self._pad.report if self._pad is not None else None
             self._set(mode=mode, L2=d["L2"], R2=d["R2"], sticks=(d["LX"], d["LY"], d["RX"], d["RY"]),
+                      pedal=report is not None and max(report.bLeftTrigger, report.bRightTrigger) >= 40,
                       battery=self._battery, charging=self._charging)
 
         if self._audio is not None:

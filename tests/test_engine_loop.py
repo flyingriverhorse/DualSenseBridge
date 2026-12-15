@@ -106,6 +106,11 @@ def test_xbox_mode_end_to_end(run, bus, mode):
     ctrl.set(l2=180, r2=40, b0=0x08 | 0x20, lx=255)
     assert wait(lambda: pad.report.bLeftTrigger == 180 and pad.report.bRightTrigger == 40)
     assert pad.report.wButtons & m.XBOX["A"] and pad.report.sThumbLX == 32767
+    assert wait(lambda: e.snapshot()["pedal"])
+    ctrl.set(l2=0, r2=5)
+    assert wait(lambda: not e.snapshot()["pedal"])
+    ctrl.set(l2=0, r2=200)
+    assert wait(lambda: e.snapshot()["pedal"])
 
     # a game rumbles → the controller gets a rumble report for this connection type
     pad.rumble(200, 50)
