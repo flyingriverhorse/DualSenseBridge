@@ -6,6 +6,8 @@ This folder contains the model used by DualSenseBridge 0.4.0, the 435 images it 
 
 ## Choose a starting point
 
+For a first training run, follow the [hands-on guide](../../../guide/README.md). It rebuilds all 435 inputs and trains a separate copy under `build/`. The [file reference](../../../guide/files.md) connects each module to its inputs and outputs.
+
 | Your goal | What you need | Where to go |
 | --- | --- | --- |
 | Play the game | DualSenseBridge and a DualSense | [Use the built-in model](#use-the-built-in-model) |

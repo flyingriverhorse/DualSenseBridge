@@ -6,6 +6,7 @@ DualSenseBridge loads packaged ONNX models from [game profile folders](../profil
 
 | Task | Guide |
 | --- | --- |
+| Learn to train a CNN from screenshots in an isolated practice folder | [Step-by-step training guide](../guide/README.md) |
 | Use the built-in model, follow one image or view the diagram | [007 First Light overview](007_first_light/README.md) |
 | Inspect the reviewed examples and errors | [Offline gallery](007_first_light/cnn/gallery/index.html) · [Preview](007_first_light/cnn/gallery/preview.png) |
 | Look up labels, crop coordinates, checksums and sources | [CSV guide](007_first_light/cnn/csv/README.md) |

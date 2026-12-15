@@ -201,6 +201,7 @@ For scripting or debugging, everything also works without the window (run as adm
 ## Developing
 
 - [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
+- [Train the 007 CNN step by step](guide/README.md). Rebuild 435 inputs from screenshots, train an isolated copy and test it with OpenCV.
 - [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.
 - [Run the CI checks](.github/CI.md) locally or through the reusable Backend workflow.
 - `scripts\setup.bat` once, then `scripts\build.bat` to build.
@@ -215,6 +216,7 @@ For scripting or debugging, everything also works without the window (run as adm
 DualSenseBridge/
 ├── profiles.json          shared trigger presets
 ├── profiles/              game folders, profiles and runtime models
+├── guide/                 hands-on CNN training guide and file reference
 ├── training/              labeled grids, preparation, fitting and export checks
 ├── requirements.txt
 ├── src/
@@ -226,7 +228,8 @@ DualSenseBridge/
 │   ├── hiding.py          HidHide control
 │   ├── bridge_profiles.py reads shared presets and game folders
 │   ├── dynamic.py         HUD extraction and manual icon matching
-│   ├── hud_model.py       007 icon classification with ONNX
+│   ├── hud_cnn.py         007 icon preparation and CNN prediction with OpenCV
+│   ├── hud_model.py       legacy classifier for 6 × 4 grids
 │   ├── driving.py         NanoDet and driving transitions
 │   ├── hud_capture.py     foreground game capture worker
 │   ├── dynamic_tab.py     item calibration and automatic switching
