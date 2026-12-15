@@ -134,6 +134,26 @@ def test_remap_deadzone_and_gyro_in_the_loop(run):
     assert e.snapshot()["gyro"]["active"]
 
 
+@pytest.mark.parametrize("bus,start", [("usb", 1), ("bt", 3)])
+def test_melee_mixes_with_game_rumble_without_changing_input(run, bus, start):
+    e, ctrl = run(bus)
+    e.set_xbox(True)
+    assert wait(lambda: vg.VX360Gamepad.created and e.snapshot()["xbox"])
+    pad = vg.VX360Gamepad.created[-1]
+    pad.rumble(160, 20)
+    tap = o.effect_feedback(1, 4)
+    e.set_melee(((o.effect_off(), tap), (o.effect_off(), o.effect_bow())))
+    ctrl.set(b0=0x18)
+    assert wait(lambda: pad.report.wButtons == m.XBOX["X"])
+    assert wait(lambda: any(w[start + o.OFF_MOTOR_LEFT] == 160
+                            and w[start + o.OFF_MOTOR_RIGHT] == 75
+                            and w[start + o.OFF_RIGHT_TRIGGER:start + o.OFF_RIGHT_TRIGGER + 11] == tap
+                            for w in ctrl.written))
+    ctrl.set(b0=0x08)
+    assert wait(lambda: ctrl.written[-1][start + o.OFF_MOTOR_RIGHT] == 20)
+    assert e.snapshot()["rumble"] == (160, 20)
+
+
 def test_preview_reaches_the_controller_in_native_mode(run):
     e, ctrl = run("bt")
     assert wait(lambda: e.snapshot()["mode"].startswith("Bluetooth (full"))

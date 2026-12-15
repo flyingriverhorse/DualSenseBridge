@@ -18,7 +18,7 @@ import hid
 from dualsense_reader import find_controller, bus_type, parse_report, enable_full_mode, BT_REPORT_LEN
 from hiding import Hiding, find_cli, _cli
 from gyro import GyroAim
-from mapping import Mapping
+from mapping import Mapping, XBOX
 from output import (Output, effect_off, effect_weapon, effect_vibration, effect_slope,
                     effect_bow, effect_machine, effect_galloping)
 
@@ -44,6 +44,7 @@ LOW_BATTERY = 15            # percent
 KICK_SECONDS = 0.12
 KICK_RISE = 60              # how much the rumble must jump (0–255)
 KICK_MIN = 90               # and how strong it must be
+CHARGE_SECONDS = .38
 
 
 class Engine(threading.Thread):
@@ -56,6 +57,8 @@ class Engine(threading.Thread):
         self.want_xbox = False
         self.profile_name = None
         self._item = None
+        self._melee = None
+        self._reset_melee()
         self.l2_effect = None
         self.r2_effect = None
         self.light_mode = "auto"          # auto | custom | off
@@ -106,6 +109,11 @@ class Engine(threading.Thread):
         self.want_xbox = bool(on)
         if not on:
             self.set_item(None)
+            self.set_melee(None)
+
+    def set_melee(self, effects):
+        """Enable a (tap, charged) pair for the current foreground game only."""
+        self._melee = effects
 
     def set_item(self, effects):
         """Temporary HUD override, independent of the saved game profile."""
@@ -270,6 +278,7 @@ class Engine(threading.Thread):
         self._set(xbox=True, hidden=self._hiding.active)
 
     def _xbox_off(self):
+        self._reset_melee()
         if self._pad is not None:
             try:
                 self._pad.unregister_notification()
@@ -314,6 +323,9 @@ class Engine(threading.Thread):
         if self._pad is not None:
             if now < self._kick_until:
                 return self._kick[0], self._kick[1], ""
+            melee = self._melee
+            if melee and now < self._strike_until:
+                return (*melee[int(self._charged)], "")
             item = self._item
             if item is not None:
                 return item[0], item[1], ""
@@ -334,11 +346,41 @@ class Engine(threading.Thread):
             self._kick_until = now + KICK_SECONDS
         self._last_rumble = level
 
+    def _reset_melee(self):
+        self._strike_start = None
+        self._charged = False
+        self._strike_until = self._pulse_until = 0.
+
+    def _update_melee(self, now):
+        """Read the mapped attack button. The game still receives the original input."""
+        if not self._melee or self._pad is None or self._model != "dualsense":
+            self._reset_melee()
+            return 0, 0
+        report = self._pad.report
+        if report.bLeftTrigger >= 30 or self._preview is not None or now < self._test_until:
+            self._reset_melee()
+            return 0, 0
+        if report.wButtons & XBOX["X"]:
+            if self._strike_start is None:
+                self._strike_start = now
+                self._pulse_until = now + .075
+            self._charged = now - self._strike_start >= CHARGE_SECONDS
+            self._strike_until = now + .16
+        elif self._strike_start is not None:
+            if self._charged:
+                self._pulse_until = now + .13
+            self._strike_start = None
+        if now < self._pulse_until:
+            return (205, 120) if self._charged else (110, 75)
+        return 0, 0
+
     def _send_output(self, bluetooth):
         now = time.time()
+        pulse = self._update_melee(now)
         self._update_kick(now)
         l2, r2, test_name = self._triggers(now)
         large, small = (self._rumble if self._pad is not None else (0, 0))
+        large, small = max(large, pulse[0]), max(small, pulse[1])
         audio = None
         hd = False
         audio_mode = ""
