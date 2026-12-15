@@ -51,3 +51,43 @@ The checked-in JPEGs are enough to run training. If you have the original downlo
 This optional command checks both hashes and stops if a source changed or a different JPEG encoder produced different bytes. It never writes over the saved dataset.
 
 The images come from third parties. Their rights remain with their respective owners. The project code license does not grant redistribution rights for these images. Review the linked sources before publishing a dataset or gallery.
+
+## Train and select models
+
+Use the CPU or CUDA [PyTorch environment](../../README.md#choose-a-training-device). A normal replay requires only the packages in [training/requirements.txt](../../requirements.txt).
+
+```powershell
+# CPU example
+build/cnn/Scripts/python.exe -m training.experiments.gameplay.train --device cpu --output build/lab-cpu
+
+# GPU example, with the separate CUDA environment
+build/cnn-cuda/Scripts/python.exe -m training.experiments.gameplay.train --device cuda --output build/lab-cuda
+```
+
+Choose a new output directory for each run. To limit the run to one game, add `--game metro_exodus` or `--game red_dead_redemption_2`. The recorded run used PyTorch 2.10.0+cu130 on an NVIDIA GeForce RTX 5070 Ti, 60 epochs and seed 704. CPU runs and other library versions can select different weights.
+
+```mermaid
+flowchart LR
+    A[Reviewed screenshot] --> B[Game-specific RGB crop]
+    B --> C[Train on independent task labels]
+    C --> D[Compare checkpoints on validation]
+    D --> E[Export ONNX and verify in OpenCV]
+    E --> F[Evaluate on held-out publishers]
+```
+
+1. [tasks.py](tasks.py) defines the region, width, height and label order for each question. All paths use the [desktop RGB conversion](../../../src/detection/scene_cnn.py). Each input has three channels in the range 0 to 1. This keeps the surroundings visible, so a separate PGM conversion is unnecessary.
+2. [train.py](train.py) builds three 3 × 3 convolution blocks with ReLU and max pooling. A linear layer uses both appearance and position. Each training epoch samples four times the original training count with replacement. Rare classes get higher sampling probability. The batch limit is 48. Small translations, zoom and brightness changes simulate camera and display differences. No augmented image becomes a new independent screenshot.
+3. AdamW uses a learning rate of 0.002. For each candidate, the checkpoint with the lowest average validation loss across classes wins. [onnx_graph.py](../../onnx_graph.py) exports a single-image graph. The trainer checks OpenCV against PyTorch on each original validation crop. It rejects a changed decision or a logit difference greater than 0.0001.
+4. [selection.py](selection.py) compares RGB, directional edges and a hybrid of both. The edge filters compare neighboring pixels in four directions. The hybrid also keeps color and varies gamma during training. Map tasks try the hybrid at a second size. All these filters are stored in the ONNX graph.
+5. The comparison tries six confidence thresholds. Original validation frames receive half the weight. A darkened copy, brightened copy and half-size JPEG share the other half. Errors are averaged within each class. An error on the fallback class counts twice, to reduce unwanted changes. The first minimum wins a tie. The test split is excluded from fitting, checkpoint choice and threshold selection.
+
+## Read the training output
+
+Each game's `models/` directory contains the selected `equipment.onnx` and `menu.onnx`. Metro also has `hud.onnx` for reading interaction prompts. The file names describe three separate questions. Only a confirmed **held map** can ask for an effect.
+
+- `training.json` records the chosen model settings, output order, validation counts, SHA-256, software versions and maximum difference between runtimes.
+- `csv/selection.csv` lists every comparison, including the runs that lost. Lower cost is better.
+- `csv/equipment.csv`, `csv/menu.csv` and Metro's `csv/hud.csv` show training and validation losses by epoch for the selected variants.
+- [test_train.py](test_train.py) trains a small CPU example and checks that a reserved file can stay unreadable throughout fitting and selection.
+
+For a new game, start with the [first-person training guide](../../../guide/first-person.md). The experiment here focuses on two narrow visual states and is kept out of the bundled game list.
