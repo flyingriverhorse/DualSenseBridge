@@ -2,6 +2,15 @@
 
 These experiments use two games and the same desktop image readers. Everything runs locally. No game, controller, screen capture or network connection is needed to evaluate the saved frames.
 
+Open [Frame review](gallery/index.html) from your local checkout. The gallery reads the saved results. You can compare the first and revised runs without installing anything. Use the arrow keys to browse. The source link is the only link that needs a network connection.
+
+1. Try [this RDR2 wheel](gallery/index.html#red_dead_redemption_2/menu/rmenu04-001.jpg). The **Menu** result is **Open**. The map check says **No map**. Both observations are correct. A menu pauses changes and the highlighted slot never chooses an effect.
+2. Select **Held map** to see its crop on the same frame. The raw `unknown` label means the tested item was absent or the confidence was too low. It tells you nothing about other held items. Try [a positive map example](gallery/index.html#metro_exodus/equipment/mvt04-001.jpg).
+3. Use **HUD prompt** in Metro for the separate book or bag prompt. The source preview shows the crop before resizing. The size above the preview is the RGB input passed to the network.
+4. Choose **Original errors**, **Revised errors** or **Changed predictions** to inspect mistakes. Only held-out frames have recorded scores. Training and validation frames show reviewed labels. **Frame link** bookmarks the current game, frame and task.
+
+[gallery.py](gallery.py) joins the labels, model settings and both prediction tables. Rebuild the local index with `python -m training.experiments.gameplay.gallery` after changing those files. Append `--check` to verify the index without modifying it.
+
 | Game | Screenshots | Training | Validation | Test |
 | --- | ---: | ---: | ---: | ---: |
 | [Metro Exodus](../metro_exodus/README.md) | 410 | 127 | 71 | 212 |

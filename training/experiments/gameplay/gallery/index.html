@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Frame review · DualSenseBridge</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="records.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M12 3H3v9m17-9h9v9M3 20v9h9m8 0h9v-9" fill="none" stroke="currentColor" stroke-width="2.6"/>
+          <path d="M8 16h16M16 8v16" stroke="currentColor" stroke-width="2.6"/>
+        </svg>
+        <strong>DualSenseBridge</strong><span>Visual experiments</span>
+      </div>
+      <span class="offline" id="total"></span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="title">
+      <h1>Frame review</h1>
+      <nav id="games" aria-label="Game">
+        <button data-game="metro_exodus" aria-pressed="true">Metro Exodus</button>
+        <button data-game="red_dead_redemption_2" aria-pressed="false">Red Dead Redemption 2</button>
+      </nav>
+    </div>
+    <section class="controls" aria-label="Frame filters">
+      <div class="tabs" id="tasks" role="group" aria-label="Visual task">
+        <button data-task="equipment" aria-pressed="true">Held map</button>
+        <button data-task="menu" aria-pressed="false">Menu</button>
+        <button data-task="hud" aria-pressed="false">HUD prompt</button>
+      </div>
+      <div class="fields">
+        <label>Set
+          <select id="split">
+            <option value="confirmation">New frames</option>
+            <option value="test">First test</option>
+            <option value="validation">Validation</option>
+            <option value="train">Training</option>
+            <option value="all">All frames</option>
+          </select>
+        </label>
+        <label>Show
+          <select id="show">
+            <option value="all">All results</option>
+            <option value="positive">Target visible</option>
+            <option value="first">Original errors</option>
+            <option value="second">Revised errors</option>
+            <option value="changed">Changed predictions</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <div class="summary">
+      <span id="counts" aria-live="polite"></span>
+      <label id="cropSwitch"><input id="overlay" type="checkbox" checked> Show model area</label>
+    </div>
+    <section id="workspace">
+      <div class="viewer">
+        <div id="signals" aria-label="All observations"></div>
+        <figure>
+          <div class="screen" id="screen">
+            <img id="image" alt="Selected gameplay frame">
+            <div class="roi" id="roi"></div>
+          </div>
+        </figure>
+        <div class="caption">
+          <span id="filename"></span>
+          <a id="bookmark" href="#">Frame link</a>
+          <a id="local" href="#" target="_blank" rel="noopener">Open image ↗</a>
+          <a id="source" href="#" target="_blank" rel="noopener noreferrer">Source ↗</a>
+        </div>
+      </div>
+      <aside>
+        <div class="details"><span>Source area</span><span id="size"></span></div>
+        <div class="crop"><canvas id="sample" aria-label="Original crop before resizing"></canvas></div>
+        <div class="observed"><span>Reviewed label</span><strong id="actual"></strong></div>
+        <table id="comparison">
+          <thead><tr><th>Run</th><th id="question">Prediction</th><th>Score</th></tr></thead>
+          <tbody>
+            <tr id="original"><th>Original</th><td></td><td></td></tr>
+            <tr id="revised"><th>Revised</th><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p id="note"></p>
+        <div id="decision"></div>
+      </aside>
+    </section>
+    <div id="empty" hidden>
+      <h2>No matching frames</h2>
+      <p>Try a different result filter or choose another set.</p>
+      <button id="reset">Show all results</button>
+    </div>
+    <section class="reel" id="reel" aria-label="Browse screenshots">
+      <div class="navigation">
+        <span id="position"></span>
+        <div class="rail" aria-hidden="true"><div id="progress"></div></div>
+        <button id="prev" aria-label="Previous frame" title="Previous frame (Left arrow)">←</button>
+        <button id="next" aria-label="Next frame" title="Next frame (Right arrow)">→</button>
+      </div>
+      <div id="strip"></div>
+    </section>
+    <footer>
+      <span>Recorded predictions · No live capture</span>
+      <a href="../README.md">Experiment guide ↗</a>
+    </footer>
+    <noscript>Enable JavaScript to inspect the local image index.</noscript>
+  </main>
+</body>
+</html>
