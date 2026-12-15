@@ -1,13 +1,25 @@
 """Generate a local, server-free snapshot of the real 007 inputs and OpenCV decisions."""
 
+import argparse
 from base64 import b64encode
+from hashlib import sha256
 import json
 from pathlib import Path
+from shutil import copyfile
 from urllib.parse import urlparse
 
 from src.hud_cnn import CnnModel, MIN_CONFIDENCE
 
-from .data import ROOT, UNKNOWN, configuration, read_grid, read_records
+from .data import ROOT, UNKNOWN, configuration, read_grid, read_records, Record
+from .evaluate import evaluate
+
+
+def original(record: Record) -> Path:
+    """Map a reviewed PGM name to the matching local source screenshot."""
+    suffix = Path(urlparse(record.url).path).suffix.lower()
+    if suffix not in (".jpg", ".jpeg", ".png", ".webp"):
+        raise ValueError(f"{record.name} has an unsupported screenshot format.")
+    return Path(record.name).with_suffix(suffix)
 
 
 def snapshot() -> str:
@@ -18,8 +30,7 @@ def snapshot() -> str:
     for record in read_records(ROOT):
         grid = read_grid(ROOT, record)
         item, score = model.classify(grid)
-        suffix = Path(urlparse(record.url).path).suffix.lower()
-        frame = Path(record.name).with_suffix(suffix)
+        frame = original(record)
         if not (ROOT / "screenshots" / frame).is_file():
             raise FileNotFoundError(frame)
         rows.append(
@@ -45,8 +56,55 @@ def snapshot() -> str:
     )
 
 
-if __name__ == "__main__":
+def export_site(destination: Path) -> None:
+    """Make a self-contained Pages directory from verified files, excluding raw captures."""
+    if destination.exists():
+        raise FileExistsError(
+            f"Choose a new directory for the gallery. Already exists: {destination}"
+        )
+    if json.loads((ROOT / "metrics.json").read_text(encoding="utf-8")) != evaluate(ROOT):
+        raise ValueError(
+            "The evaluation is out of date. Review the model and refresh metrics.json."
+        )
+    source = ROOT / "gallery"
+    # A relative base keeps the local gallery layout intact under a GitHub project subpath.
+    html = (
+        (source / "index.html")
+        .read_text(encoding="utf-8")
+        .replace("<head>", '<head>\n  <base href="./gallery/">', 1)
+    )
+    records = snapshot()
+    destination.mkdir(parents=True)
+    for folder in ("gallery", "images", "screenshots", "csv"):
+        (destination / folder).mkdir()
+    for asset in ("gallery/style.css", "gallery/gallery.js", "csv/samples.csv", "metrics.json"):
+        copyfile(ROOT / asset, destination / asset)
+    for row in read_records(ROOT):
+        path = Path("screenshots") / original(row)
+        content = (ROOT / path).read_bytes()
+        if sha256(content).hexdigest() != row.source_sha256:
+            raise ValueError(f"{row.name} has a different source screenshot.")
+        (destination / path).write_bytes(content)
+        copyfile(ROOT / "images" / row.name, destination / "images" / row.name)
+    (destination / "gallery" / "records.js").write_text(records, encoding="utf-8", newline="\n")
+    (destination / ".nojekyll").touch()
+    (destination / "index.html").write_text(html, encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    """Refresh the local gallery or prepare a static export without publishing anything."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pages", type=Path, help="Build a standalone gallery in a new directory")
+    args = parser.parse_args()
+    if args.pages:
+        export_site(args.pages)
+        print(args.pages / "index.html")
+        return
     path = ROOT / "gallery" / "records.js"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(snapshot(), encoding="utf-8", newline="\n")
     print(path)
+
+
+if __name__ == "__main__":
+    main()

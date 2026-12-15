@@ -2,10 +2,10 @@
 
 const $ = id => document.getElementById(id);
 const groups = {
-  gun_semi: "Tabanca", gun_auto: "Otomatik", gun_heavy: "Ağır", unknown: "Bilinmeyen"
+  gun_semi: "Pistol", gun_auto: "Automatic", gun_heavy: "Heavy", unknown: "Unknown"
 };
-const splits = {all: "Tümü", train: "Eğitim", validation: "Doğrulama", test: "Test"};
-const pct = n => new Intl.NumberFormat("tr-TR", {
+const splits = {all: "All", train: "Training", validation: "Validation", test: "Test"};
+const pct = n => new Intl.NumberFormat("en-US", {
   style: "percent", maximumFractionDigits: 1
 }).format(n);
 const test = dataset.items.filter(x => x.split === "test");
@@ -52,15 +52,15 @@ function showFrame(row) {
     $("size").textContent = width + " × " + height + " px";
   };
   full.src = path;
-  full.alt = "007 First Light oyun karesi " + row.id;
+  full.alt = "007 First Light gameplay frame " + row.id;
   zoom.src = path;
   $("open").href = path;
   $("source").href = row.source;
   $("source").textContent = row.group + " ↗";
   $("pgm").href = "../images/" + row.id + ".pgm";
-  $("cropInfo").textContent = "Kırpım · " + w + " × " + h + " px";
-  $("threshold").textContent = "Parlaklık eşiği " + row.level +
-    "/255. Beyaz alanlar seçilen simgeyi, gri pikseller küçültülen kenarları gösteriyor.";
+  $("cropInfo").textContent = "Crop · " + w + " × " + h + " px";
+  $("threshold").textContent = "Brightness threshold " + row.level +
+    "/255. White pixels show the selected shape. Gray pixels mark its resized edges.";
   $("frameId").textContent = splits[row.split] + " / " + row.id;
   draw($("grid"), row.grid);
 }
@@ -70,15 +70,18 @@ function selectRow(at) {
   index = (at + rows.length) % rows.length;
   const row = rows[index];
   showFrame(row);
+  const link = new URL(window.location.href);
+  link.hash = row.id;
+  history.replaceState(null, "", link);
   const correct = row.decision === row.label;
   $("label").textContent = groups[row.label];
   $("decision").textContent = groups[row.decision];
-  $("match").textContent = correct ? "Doğru" : "Hatalı";
+  $("match").textContent = correct ? "Correct" : "Incorrect";
   $("match").classList.toggle("error", !correct);
   $("confidence").textContent = pct(row.score);
   $("bar").style.width = (row.score * 100) + "%";
-  $("rule").textContent = "Puan " + pct(dataset.minimum) +
-    " altında kalırsa profil seçilmez. Puan, gerçek oyunda doğru çıkma olasılığını ölçmez.";
+  $("rule").textContent = "Scores below " + pct(dataset.minimum) +
+    " leave the preset unselected. The score applies to this frame only.";
   $("position").textContent = (index+1) + " / " + rows.length;
   $("prev").disabled = $("next").disabled = rows.length < 2;
   if (selection) selection.setAttribute("aria-pressed", "false");
@@ -108,6 +111,8 @@ function filter(preferred) {
     const button = document.createElement("button");
     button.type = "button";
     button.title = groups[row.label] + " · " + splits[row.split];
+    const status = row.label === row.decision ? "Correct" : "Incorrect";
+    button.setAttribute("aria-label", row.id + " · " + button.title + " · " + status);
     button.setAttribute("aria-pressed", "false");
     button.classList.toggle("bad", row.label !== row.decision);
     const canvas = document.createElement("canvas");
@@ -132,7 +137,7 @@ for (const [key,label] of Object.entries(splits)) {
   button.onclick = () => { split = key; filter(); };
   $("splits").appendChild(button);
 }
-for (const [key,label] of Object.entries({all: "Tüm etiketler", ...groups})) {
+for (const [key,label] of Object.entries({all: "All labels", ...groups})) {
   $("group").add(new Option(label,key));
 }
 $("group").onchange = $("mistakes").onchange = () => filter();

@@ -16,7 +16,7 @@ header { padding:18px 0; border-bottom:1px solid var(--line) }
 .intro { padding:clamp(20px,3vw,42px) 0 24px }
 .flag { margin:0 0 .4rem; color:var(--gold); text-transform:uppercase; letter-spacing:.14em }
 .flag i { display:inline-block; width:24px; height:1px; margin:0 5px 4px; background:var(--gold) }
-h1 { margin:0; font:normal clamp(38px,4vw,62px)/1.1 Georgia,serif; letter-spacing:-.035em }
+h1 { margin:0; text-wrap:balance; font:normal clamp(38px,4vw,62px)/1.1 Georgia,serif; letter-spacing:-.035em }
 .lede,.note { margin:.6rem 0 0; color:var(--sub); font-size:.94rem }
 .headline-score { display:grid; text-align:right }
 .headline-score b { color:var(--mint); font:normal clamp(28px,3.8vw,52px)/1.12 Georgia,serif; white-space:nowrap }
@@ -102,3 +102,7 @@ footer { margin-top:16px; padding:18px 0 24px; border-top:1px solid var(--line);
   #strip button { padding:5px }
   #strip canvas { width:72px; height:36px }
 }
+.guide { margin-top:16px; border-top:1px solid var(--line); padding-top:14px; color:var(--sub); font-size:14px }
+.guide summary { color:var(--gold); cursor:pointer; font-weight:550 }
+.guide p { max-width:76ch; margin:.75rem 0; line-height:1.55 }
+.guide strong { color:#f4f2e7 }

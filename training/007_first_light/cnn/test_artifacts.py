@@ -102,3 +102,26 @@ def test_cached_source_parsing_is_offline_and_handles_lazy_images(tmp_path):
         "https://www.thereviewgeek.com/wp-content/uploads/2026/06/test.jpg",
         "https://intoindiegames.com/wp-content/uploads/007-s.jpg",
     }
+
+
+def test_static_gallery_export_has_english_page_and_only_reviewed_assets(tmp_path):
+    """The Pages directory must work under a project subpath and exclude local caches."""
+    from .make_gallery import export_site
+
+    output = tmp_path / "site"
+    export_site(output)
+    page = (output / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="en">' in page
+    assert '<base href="./gallery/">' in page
+    assert "What did the model see?" in page
+    assert (output / "gallery/gallery.js").is_file()
+    assert (output / "gallery/records.js").is_file()
+    assert (output / "gallery/style.css").is_file()
+    assert (output / "csv/samples.csv").is_file()
+    assert (output / "metrics.json").is_file()
+    assert not (output / "raw").exists() and not (output / "review").exists()
+    assert not list(output.rglob("*.onnx")) and not list(output.rglob("*.py"))
+    assert len(list((output / "screenshots").iterdir())) == len(read_records(ROOT))
+    assert len(list((output / "images").glob("*.pgm"))) == len(read_records(ROOT))
+    with pytest.raises(FileExistsError):
+        export_site(output)
