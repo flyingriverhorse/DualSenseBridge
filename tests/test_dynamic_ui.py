@@ -62,5 +62,39 @@ def test_learn_and_switch(tmp_path, monkeypatch):
         tab.open_game("sample.exe")
         assert len(tab.pack_data.items) == 2
         tab.stop()
+        # Exercise the actual dropdown and checkbox, even before an icon is learned.
+        tab.games.set("007firstlight.exe")
+        tab.games.event_generate("<<ComboboxSelected>>")
+        root.update()
+        from tkinter import ttk
+        switch = next(widget for box in tab.winfo_children() for widget in box.winfo_children()
+                      if isinstance(widget, ttk.Checkbutton) and widget.cget("text").startswith("Switch triggers"))
+        assert not switch.instate(["selected"])
+        tab.name.set("SB-10 SMG")
+        tab.suggest_preset()
+        assert tab.preset.get() == "gun_auto"
+        assert "automatic" in tab.guide.cget("text").lower()
+        switch.invoke()
+        root.update()
+        assert switch.instate(["selected"]), tab.note.get()
+        assert tab.load("007firstlight.exe").enabled
+        tab.open_game("sample.exe")
+        tab.open_game("007firstlight.exe")
+        assert switch.instate(["selected"])
+        tab.tick("007firstlight.exe", True)
+        assert tab.monitor is not None
+        switch.invoke()
+        assert tab.monitor is None
+        assert not tab.load("007firstlight.exe").enabled
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+        tab.countdown(0)
+        assert tab.pending is not None and "Waiting" in tab.note.get()
+        tab.cancel()
+        assert tab.pending is None
+        captures = []
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
+        monkeypatch.setattr(tab, "capture", lambda: captures.append("ready"))
+        tab.countdown(0)
+        assert captures == ["ready"]
     finally:
         root.destroy()

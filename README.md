@@ -95,6 +95,10 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 Use a DualSense in Xbox mode and a game that shows a distinct active item icon. The included game profiles provide base effects. Teach the icons for your own HUD before turning on detection.
 
+**007 First Light** has an experimental built-in detector. Choose `007firstlight.exe` and enable automatic switching. No initial capture is required. The app searches the lower-right HUD for a bright item symbol and compares its proportions and density with six examples across three effect presets. The 24 names in the item list suggest presets for manual corrections. They do not represent 24 individually recognized icons. Earlier custom regions are preserved.
+
+The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and [QuestDuo](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/). Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). Only numeric shape measurements ship with the detector.
+
 1. Start the game, then select **Dynamic triggers → Last game** or browse to its actual game executable. Use the same HUD scale for all items.
 2. Click **Capture in 5 s** and switch back to the game. If the game is still in the background after five seconds, capture waits up to 25 more seconds for it. Alternatively, check **F8 in game** and press F8 with the game in front, or open a screenshot of the entire game client.
 3. On the first image, drag tightly around the active icon. Exclude counters, changing text and other slots. Name the item, pick a preset and **Save item**.

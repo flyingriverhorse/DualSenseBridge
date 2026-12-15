@@ -150,6 +150,29 @@ def test_imported_templates_stay_local(tmp_path):
     assert reloaded.origin != original.origin
 
 
+def test_007_preconfigured_and_opt_in(tmp_path):
+    from dynamic import Pack, Detector
+    from game_watch import known_games
+    catalog = bridge_profiles.read_profiles()
+    exe = "007firstlight.exe"
+    key = known_games(catalog)[exe]
+    source = bridge_profiles.game_folders()[key]
+    pack = Pack(tmp_path, exe, source)
+    assert pack.hud and not pack.enabled
+    assert len(pack.choices) >= 20
+    assert pack.choices["Service Pistol"] == "gun_semi"
+    assert pack.choices["SB-10 SMG"] == "gun_auto"
+    assert set(pack.choices.values()) <= catalog["_presets"].keys()
+    d = Detector(pack)
+    for level in (0, 130, 255):
+        assert d.match(Image.new("RGB", (480, 240), (level,) * 3))[0] is None
+    pack.enabled = True
+    pack.save()
+    restored = Pack(tmp_path, exe, source)
+    assert restored.enabled and restored.hud and restored.region == pack.region
+    assert restored.choices == pack.choices
+
+
 def test_capture_waits_and_never_grabs_wrong_window(monkeypatch):
     import hud_capture
     from types import SimpleNamespace
@@ -172,3 +195,25 @@ def test_capture_fallback_skips_black_frame(monkeypatch):
     monkeypatch.setattr(ImageGrab, "grab", lambda bbox, all_screens: Image.new("RGB", (32, 24)))
     with pytest.raises(ValueError, match="borderless"):
         hud_capture.read_frame(screen, (10, 20, 32, 24))
+
+
+def test_007_detector_responds_to_position_and_scale(tmp_path):
+    from dynamic import Pack, Detector
+    from PIL import ImageDraw
+    pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
+    detector = Detector(pack)
+    sample = Image.new("L", (540, 248))
+    draw = ImageDraw.Draw(sample)
+    draw.rectangle((240, 84, 359, 95), fill=255)
+    draw.rectangle((321, 94, 355, 101), fill=255)
+    draw.rectangle((341, 98, 357, 131), fill=255)
+    assert detector.update(sample, 0)[0] is None
+    assert detector.update(sample.resize((810, 372)), .15)[0]["preset"] == "gun_semi"
+
+
+def test_bad_hud_does_not_break_refresh(tmp_path):
+    from dynamic import Pack
+    source = tmp_path / "source.json"
+    source.write_text('{"hud": {"shapes": [{}]}}')
+    with pytest.raises(ValueError):
+        Pack(tmp_path, "broken.exe", source)
