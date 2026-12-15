@@ -45,9 +45,10 @@ def test_exe_names_are_lowercase_exe_and_unique():
             seen[exe] = name
 
 
-def test_no_other_games_in_shared_catalog():
-    with open(profiles_path(), encoding="utf-8") as f:
-        assert set(json.load(f)) == {"_help", "_presets", "off"}
+def test_optional_native_games_have_no_xbox_profile_conflict():
+    native = PROFILES.get("_native_exe", {}).get("list", [])
+    assert all(exe == exe.lower() and exe.endswith(".exe") for exe in native)
+    assert not set(native) & {e for g in GAMES for e in PROFILES[g].get("_exe", [])}
 
 
 def test_unknown_preset_is_reported():

@@ -275,6 +275,7 @@ class App:
 
         from game_watch import GameWatcher, known_games
         self.known = known_games(self.profiles)
+        self.native = {e.lower() for e in self.profiles.get("_native_exe", {}).get("list", [])}
         self.watcher = GameWatcher(lambda exe: self.q.put(("game", exe)))
         self.watcher.start()
 
@@ -556,6 +557,8 @@ class App:
         made = user_games(self.profiles).get(exe)
         if made:
             return "your profile", made, True
+        if exe in self.native:
+            return "native DualSense game", None, False
         if exe in self.known:
             return "built-in", self.known[exe], True
         return None

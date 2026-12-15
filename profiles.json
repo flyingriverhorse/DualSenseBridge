@@ -1,5 +1,5 @@
 {
-  "_help": "Shared DualSense effects for 007 First Light and personal profiles. Trigger zones run from 0 (rest) to 9 (fully pressed). Edit the game mapping in profiles/007_first_light/profile.json.",
+  "_help": "Shared DualSense effects for game folders and personal profiles. Trigger zones run from 0 (rest) to 9 (fully pressed). Edit the game mapping in profiles/<game>/profile.json.",
   "_presets": {
     "off": {"_feel": "Normal triggers", "L2": {"mode": "off"}, "R2": {"mode": "off"}},
     "gun_semi": {"_feel": "L2 aim: light tension. R2: short pull, crisp click right when the shot fires", "L2": {"mode": "feedback", "start": 1, "strength": 2}, "R2": {"mode": "weapon", "start": 2, "end": 3, "strength": 6}},
