@@ -13,7 +13,7 @@ The game profile supplies the model, images, regions and preset assignments. Pla
 | What changes on screen | Profile source | What the app reads |
 | --- | --- | --- |
 | An active icon moves between corners | [HUD icons](#hud-icons) | Up to eight named rectangles |
-| A menu covers the active item | [Radial menu](#radial-menu) with HUD icons or a held item view | The outline of the open wheel |
+| A menu covers the active item | [Radial menu](#radial-menu) with HUD icons or a held item view | Centered wheel, reference image or menu model |
 | The character holds a visible item | [Held item view](#first-person-view) | One rectangle around the visible item |
 | A chase camera follows a vehicle | [Driving detection](#driving-detection) | A centered square of the game window |
 
@@ -38,7 +38,7 @@ All areas share one icon library. They contribute **one observation per capture 
 
 When an item wheel opens, the app holds the current effect and pauses item detection. After two consecutive closed frames it reads the game again. A confirmed held item or HUD icon supplies the effect. Moving the item to a different position in the wheel needs no changes to the profile.
 
-A centered wheel is recognized by its rim and dividing lines. The game profile can also supply a different area or reference image. Older slot presets and highlight settings are ignored. The wheel alone never starts capture. See the [automatic menu guide](../guide/radial-menu.md).
+A centered wheel is recognized by its rim and dividing lines. The game profile can also supply a different area, a reference image or a binary ONNX menu model. Older slot presets and highlight settings are ignored. The wheel alone never starts capture. See the [automatic menu guide](../guide/radial-menu.md).
 
 ## First-person view
 
