@@ -269,7 +269,8 @@ DualSenseBridge/
 │   └── profiles.json      shared trigger presets
 ├── guide/                 HUD, wheel and held item guides with worked examples
 ├── training/              labeled grids, preparation, fitting and export checks
-├── requirements.txt
+├── requirements.txt      Windows app dependencies
+├── requirements/         test and model checks with locked versions and hashes
 ├── src/
 │   ├── app.py              desktop launcher
 │   ├── bridge.py           command-line bridge launcher

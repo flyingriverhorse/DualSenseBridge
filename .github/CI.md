@@ -11,13 +11,24 @@
 
 The caller runs Ubuntu and Windows in parallel. Windows exercises the Tk UI. Both use fake controller devices. Ubuntu also runs lint, export verification and coverage. Backend can be run separately from the Actions tab with different inputs.
 
+## CI dependencies
+
+The desktop jobs install wheels from [requirements/ci.lock](../requirements/ci.lock). The quality job also installs [requirements/model.lock](../requirements/model.lock) for the linters and CPU version of PyTorch. Both lock files include hashes for the transitive dependencies. The Windows application uses the separate [runtime requirements](../requirements.txt).
+
+When changing the training, CI or lint dependencies, regenerate both locks from the repository root with uv and review the diff. The PyTorch input below selects the pinned version and lets uv resolve supporting libraries from PyPI.
+
+```powershell
+$options = @("--python-version", "3.12", "--universal", "--only-binary", ":all:", "--generate-hashes", "--no-header", "--no-annotate")
+uv pip compile @options requirements/ci.txt -o requirements/ci.lock
+Get-Content training/games/007_first_light/cnn/requirements.txt | Where-Object { $_ -like "torch==*" } | uv pip compile @options --torch-backend cpu requirements/lint.txt - -o requirements/model.lock
+```
+
 ## Local checks
 
 Use a clean Python 3.12 environment from the repository root. No controller drivers are required.
 
 ```powershell
-python -m pip install -r .github/requirements-ci.txt -r .github/requirements-lint.txt
-python -m pip install -r training/games/007_first_light/cnn/requirements.txt
+python -m pip install --only-binary :all: --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ci.lock -r requirements/model.lock
 python -m pytest -q --cov=src --cov-branch --cov-report=xml tests
 python -m pytest -q training
 ruff check --select E4,E7,E9,F src scripts tests training .github/scripts

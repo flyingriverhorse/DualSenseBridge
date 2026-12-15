@@ -53,11 +53,9 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
           cache: pip
-          cache-dependency-path: |
-            .github/requirements-ci.txt
-            training/requirements.txt
+          cache-dependency-path: requirements/ci.lock
       # tests/conftest.py provides fake HID and ViGEm devices on both runners.
-      - run: python -m pip install -r .github/requirements-ci.txt
+      - run: python -m pip install --only-binary :all: --require-hashes -r requirements/ci.lock
       - name: Run controller, profile and UI tests
         if: ${{ !inputs.coverage }}
         run: python -m pytest -q --durations=10 tests
@@ -87,13 +85,13 @@ jobs:
           python-version: ${{ inputs.python-version }}
           cache: pip
           cache-dependency-path: |
-            .github/requirements-ci.txt
-            .github/requirements-lint.txt
-            training/requirements.txt
-            training/games/007_first_light/cnn/requirements.txt
-      - run: python -m pip install -r .github/requirements-ci.txt -r .github/requirements-lint.txt
-      - name: Install CPU PyTorch for CNN training checks
-        run: python -m pip install -r training/games/007_first_light/cnn/requirements.txt
+            requirements/ci.lock
+            requirements/model.lock
+      - name: Install verified wheels for quality checks and CPU training
+        run: >-
+          python -m pip install --only-binary :all: --require-hashes
+          --extra-index-url https://download.pytorch.org/whl/cpu
+          -r requirements/ci.lock -r requirements/model.lock
       - name: Ruff
         run: ruff check --select E4,E7,E9,F src scripts tests training .github/scripts
       - name: Formatting for training and model code

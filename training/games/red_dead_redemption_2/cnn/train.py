@@ -17,6 +17,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from src.detection.scene_cnn import SceneModel, decode, prepare_rgb
+from training.cli_paths import workspace_path
 from training.experiments.first_person.data import read_crop
 from training.onnx_graph import classifier_graph
 
@@ -250,7 +251,12 @@ def fit(frames: list[Frame], folder: Path, device: str, epochs: int) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
-    parser.add_argument("--output", type=Path, required=True, help="New folder for the replay copy")
+    parser.add_argument(
+        "--output",
+        type=workspace_path,
+        required=True,
+        help="New folder under the current directory",
+    )
     args = parser.parse_args()
     cv2.setNumThreads(1)
     torch.set_num_threads(2)

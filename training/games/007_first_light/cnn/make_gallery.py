@@ -9,6 +9,7 @@ from shutil import copyfile
 from urllib.parse import urlparse
 
 from src.detection.hud_cnn import CnnModel, MIN_CONFIDENCE
+from training.cli_paths import workspace_path
 
 from .data import ROOT, UNKNOWN, configuration, read_grid, read_records, Record
 from .evaluate import evaluate
@@ -94,7 +95,9 @@ def export_site(destination: Path) -> None:
 def main() -> None:
     """Refresh the local gallery or prepare a static export without publishing anything."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pages", type=Path, help="Build a standalone gallery in a new directory")
+    parser.add_argument(
+        "--pages", type=workspace_path, help="Build a gallery under the current directory"
+    )
     args = parser.parse_args()
     if args.pages:
         export_site(args.pages)

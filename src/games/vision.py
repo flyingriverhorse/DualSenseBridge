@@ -177,7 +177,7 @@ class RadialMenu:
             settings["icons"] = self.icons
         if self.samples:
             settings["samples"] = [asdict(s) for s in self.samples]
-        if self.reference or self.model or self.open_threshold != .48:
+        if self.reference or self.model or not math.isclose(self.open_threshold, .48, rel_tol=1e-15):
             settings["open_threshold"] = self.open_threshold
         return settings
 

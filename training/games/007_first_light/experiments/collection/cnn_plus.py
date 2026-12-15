@@ -3,6 +3,8 @@
 import argparse
 from pathlib import Path
 
+from training.cli_paths import workspace_path
+
 from . import cnn_ah, cnn_alternates, cnn_extras, cnn_gsc, cnn_more_frames
 from .cnn_more import attributes
 
@@ -22,7 +24,7 @@ def discover(path: Path) -> list[str]:
 def main() -> None:
     """List links for human review from a saved public guide."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("html", type=Path)
+    parser.add_argument("html", type=workspace_path)
     args = parser.parse_args()
     for link in discover(args.html):
         print(link)

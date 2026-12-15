@@ -17,6 +17,7 @@ from src.detection.dynamic import Pack
 from src.detection.manager import DetectionManager
 from src.detection.scene_cnn import prepare_rgb
 from src.games.bridge_profiles import game_folders, read_profiles
+from training.cli_paths import workspace_path
 
 from .data import ROOT, SPLITS, audit, load
 from .replay import detector, measure, measure_cursor, replay_inputs
@@ -154,7 +155,9 @@ def export_site(destination: Path) -> None:
 if __name__ == "__main__":
     cv2.setNumThreads(1)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pages", type=Path, help="Build a standalone gallery in a new directory")
+    parser.add_argument(
+        "--pages", type=workspace_path, help="Build a gallery under the current directory"
+    )
     args = parser.parse_args()
     if args.pages:
         export_site(args.pages)

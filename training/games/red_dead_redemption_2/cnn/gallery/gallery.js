@@ -196,14 +196,15 @@ $("totalScore").textContent = heldOut.filter(row => !wrong(row)).length + " / " 
 $("scoreLabel").textContent = "correct wheel visibility · full test frames";
 $("closed").href = "../screenshots/" + dataset.closed;
 const presets = document.createElement("optgroup");
+const byName = new Intl.Collator("en", {numeric: true}).compare;
 presets.label = "Reviewed preset";
-for (const name of [...new Set(modes.full.map(row => row.expected_preset).filter(Boolean))].sort()) {
+for (const name of [...new Set(modes.full.map(row => row.expected_preset).filter(Boolean))].sort(byName)) {
   presets.append(new Option(name, name));
 }
 $("group").append(presets);
 const labels = document.createElement("optgroup");
 labels.label = "Reviewed menu text";
-for (const name of [...new Set(modes.full.map(row => row.menu_text).filter(Boolean))].sort()) {
+for (const name of [...new Set(modes.full.map(row => row.menu_text).filter(Boolean))].sort(byName)) {
   labels.append(new Option(name, name));
 }
 $("group").append(labels);

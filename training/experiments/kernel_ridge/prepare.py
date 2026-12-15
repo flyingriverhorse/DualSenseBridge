@@ -7,6 +7,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from training.cli_paths import workspace_path
+
 
 def prepare(source: Path, destination: Path) -> float:
     """Write an ASCII PGM coverage grid and return the input's width-to-height ratio."""
@@ -28,8 +30,8 @@ def prepare(source: Path, destination: Path) -> float:
 def main() -> None:
     """Print a candidate manifest row for manual labeling after conversion."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("icon", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("icon", type=workspace_path)
+    parser.add_argument("output", type=workspace_path)
     args = parser.parse_args()
     aspect = prepare(args.icon, args.output)
     print(f"{args.output.name},{aspect:.4f},<preset>,<train or check>")

@@ -9,9 +9,10 @@ def select(links: list[str]) -> list[str]:
         s
         for s in links
         if re.fullmatch(
-            r"https://gamersocialclub\.ca/wp-content/uploads/2026/0[56]/[^?]*(?:007|First-Light|Screenshot|Xbox)[^?]*\.(?:png|webp|jpg|jpeg)",
+            r"https://gamersocialclub\.ca/wp-content/uploads/2026/0[56]/[^?]*\.(?:png|webp|jpg|jpeg)",
             s,
             re.I,
         )
+        and re.search(r"007|First-Light|Screenshot|Xbox", s, re.I)
         and not s.endswith("007-First-Light-Guide-scaled.webp")
     ]

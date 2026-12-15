@@ -48,16 +48,16 @@ GROUPS = {
 def slots(name):
     """The game rotates each glyph to fit its sector, mirroring the right sidearm."""
     if name == "dualwield":
-        return (0,)
+        return [0]
     if name == "unarmed":
-        return (2,)
+        return [2]
     if name.startswith(("pistol", "revolver", "shotgun_sawedoff")):
-        return (0, 1, 7)
+        return [0, 1, 7]
     if name.startswith(("melee_", "fishingrod")):
-        return (3,)
+        return [3]
     if name.startswith(("thrown_", "lasso")):
-        return (5,)
-    return (4, 6)
+        return [5]
+    return [4, 6]
 
 
 def variants(name, slot, glyph):
