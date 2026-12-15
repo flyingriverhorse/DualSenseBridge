@@ -6,3 +6,8 @@
 *.pgm text eol=lf
 *.csv text eol=lf
 *.yml text eol=lf
+*.jpg binary
+*.webp binary
+*.png binary
+*.drawio text eol=lf
+*.svg text eol=lf
