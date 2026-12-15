@@ -26,6 +26,8 @@ The final line should print `True`. The starter refuses to overwrite a previousl
 | `hud.region` | The same four fractions that produced the training inputs |
 | `hud.classes` | The same ordered names and preset IDs as in training. The last, implicit output is `unknown`. |
 
+If you created the project with `--radial-menu`, the game profile will also include `detection.radial.enabled`. This pauses item recognition while the wheel is open.
+
 **Keep the pair together.** Output 0 means the first entry in `hud.classes`. Reordering the list after training can silently swap the effects. Copy the generated folder as a unit.
 
 ## Install in a portable test copy

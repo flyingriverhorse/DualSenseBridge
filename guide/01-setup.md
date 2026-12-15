@@ -44,6 +44,8 @@ Set-Location -LiteralPath $project
 Get-Content presets.json
 ```
 
+If the game uses a centered selection wheel, append `--radial-menu` to the `new_project.py` command above. Keep `"radial_menu": true` in the generated configuration. The [automatic wheel check](radial-menu.md#for-game-profile-authors) needs no additional labels.
+
 The starter refuses to replace an existing directory. If you are returning to a project, use [Resume later](#resume-later). Keep this PowerShell window open for the other chapters. From this point, run the exercise commands in **your project folder**.
 
 ```text

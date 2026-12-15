@@ -26,8 +26,6 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
     game = tmp_path / "example_game"
     visuals = game / "visuals"
     visuals.mkdir(parents=True)
-    if profile["detection"]["radial"].get("reference"):
-        open_wheel().save(visuals / "wheel.png")
     scanner().save(visuals / "scanner.png")
     prop(22).save(visuals / "lantern.png")
     path = game / "profile.json"
@@ -44,7 +42,7 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
         frames = {pack.feedback.equipment.region: image}
 
         def grab(region=None, *, center=False):
-            return next(menu) if center or region == pack.feedback.radial.region else frames[region]
+            return next(menu) if center else frames[region]
 
         for i in range(5):
             manager.process(grab, use + i * .1)
@@ -52,6 +50,16 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
                 assert manager.output().item == previous
         previous = pack.feedback.equipment.samples[use % 2].item()
         assert manager.output().item == previous
+
+
+def test_wheel_guide_uses_the_same_automatic_settings_as_the_portable_profile():
+    path = Path(__file__).resolve().parents[1] / "guide" / "radial-menu.md"
+    section, = re.findall(r"```json\n(.*?)\n```", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    wheel = json.loads(section)
+    assert wheel == {"enabled": True}
+    profile, _, _ = examples()
+    assert profile["detection"]["radial"] == wheel
+    assert Feedback.from_game(profile).radial.as_dict() == wheel
 
 
 def test_documented_alternate_hud_areas_and_button_rules():

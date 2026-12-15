@@ -1,0 +1,62 @@
+# Automatic radial menu detection
+
+[All guides](README.md) · [Held item view](first-person.md) · [Example game profile](../profiles/README.md#a-portable-game-folder)
+
+**The effect follows what the character equips.** Selecting an entry on a wheel can change the item, do nothing or cancel the selection. DualSenseBridge waits for the resulting gameplay view. The highlighted sector has no assigned effect.
+
+## During play
+
+For a supported game, turn on **Xbox mode** and **Switch triggers automatically for this game in Xbox mode** once. Play normally. The game profile supplies its detectors. You can leave **Button rules** off. You never have to record the menu, mark a region, pick a highlight color or enter a preset for a wheel position.
+
+![Automatic held item and menu detection in an example profile](../docs/screenshot-feedback-auto.png)
+
+Suppose your character is holding a scanner and you open the menu to switch to melee.
+
+| What happens in the game | What happens to the effect |
+| --- | --- |
+| The wheel opens | Item detection pauses. The scanner effect stays active. |
+| You browse several entries | The highlight can move freely. The effect stays the same. |
+| You select melee and the game shows the character wearing the recognized gloves | Two fresh matches select the gloves' effect, such as `melee_hits`. |
+| You cancel and still hold the scanner | The scanner is recognized again and keeps its effect. |
+| A different item occupies the same sector next time | The newly equipped item supplies its own effect. |
+| No known item or HUD icon appears | After a short grace period the configured idle effect or base profile takes over. |
+
+A HUD icon or a recognizable held item must be visible after closing the wheel. The app cannot infer a choice from an empty HUD. If **Radial menu** is absent from **Automatic feedback**, the current game profile does not include that method.
+
+## How it works
+
+The app looks at the center square of the foreground game window. It checks for a prominent circular rim and several lines that divide the outer ring. This works independently of the wheel's colors and the selected entry. A profile can also provide its own region or outline for a different layout.
+
+```mermaid
+flowchart TD
+    A["Wheel opens"] --> B["Keep current effect and pause item detection"]
+    B --> C{"Two consecutive frames with the wheel closed?"}
+    C -->|No| B
+    C -->|Yes| D["Read the held item and HUD again"]
+    D --> E{"Two matching gameplay observations?"}
+    E -->|Yes| F["Apply the equipped item's preset"]
+    E -->|No| G["Keep the old effect briefly, then use the fallback"]
+    F --> D
+    G --> D
+```
+
+The second closed frame can supply the first fresh item observation. A previous effect can remain active for up to one more second during the equip animation. With menu detection active, a confirmed held item takes priority if the HUD still shows the previous icon. The HUD can supply the match on its own. Recognition continues during ordinary gameplay, including item changes made outside the menu.
+
+## For game profile authors
+
+The [HUD starter](01-setup.md) and [RGB starter](first-person.md#train-a-first-person-model-for-your-game) accept `--radial-menu` when creating a project. This adds `"radial_menu": true` to the training configuration. Packaging includes the following `detection.radial` section in the resulting game profile.
+
+```json
+{
+  "enabled": true
+}
+```
+
+The menu check requires no extra model, menu image or labeled sectors. Pair it with `hud` or `detection.equipment`. The wheel alone never starts a capture worker. The [complete folder example](../profiles/README.md#a-portable-game-folder) uses two packaged item images.
+
+- **Centered wheel with a clear rim and dividers.** Start with the default detector. Check multiple open and closed scenes, including other circular overlays and busy backgrounds.
+- **Off-center wheel.** A game profile can specify `region` as `[left, top, width, height]` in fractions of the game window. The wheel should be centered inside that rectangle.
+- **Distinctive fixed artwork.** An optional `reference` such as `visuals/wheel.png` and its `region` use outline matching. The optional `open_threshold` defaults to `0.48`. Test the reference against different backgrounds. Earlier references still work. Old slot and highlight settings are ignored.
+- **Moving, incomplete or irregular menus.** The geometry check can miss them. Test the game's actual UI before distributing a profile. If the menu is missed, ordinary HUD and held item detection continue to run.
+
+The [menu detector](../src/detection/radial.py) measures visibility. The [detection manager](../src/detection/manager.py) combines it with the game’s item sources. During play the app keeps captured images in memory.

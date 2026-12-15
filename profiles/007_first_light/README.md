@@ -6,8 +6,6 @@ Choose `007firstlight.exe` under **Dynamic triggers**. Connect a DualSense, turn
 | --- | --- | --- |
 | HUD icons | On | Check the lower-right icon, try personal matches and then run `model.onnx`. Two consecutive matches change feedback. |
 | Driving detection | On | Check the chase camera using [NanoDet](../_models/README.md). Two qualifying views select `racing`. No pedal input is needed by default. |
-| Radial menu | Unconfigured | [Add a wheel](../README.md#radial-menu) only if you have a matching menu and slot assignments. |
-| First-person view | Unconfigured | [Save example views](../README.md#first-person-view) or supply a model trained for that view. |
 | Button rules | Off | The optional Square / Xbox X rule uses press duration for melee feedback. Other actions using that button can also trigger it. |
 
 **During a tutorial**, an empty HUD can be normal. The icon model has no visual evidence of the selected item until the icon appears. Unmatched frames relax the triggers. The two bundled models do not classify melee animations.

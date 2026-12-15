@@ -1,6 +1,6 @@
 # First-person RGB training
 
-Use the [step-by-step guide](../../guide/first-person.md) for workspace setup, CSV examples, training and installation. This folder contains reusable code. Put your screenshots in your own training project. The desktop app needs only the finished game folder.
+Use the [step-by-step guide](../../guide/first-person.md) for workspace setup, CSV examples, training and installation. This folder contains reusable code. Put your screenshots in your own training project. The desktop app loads the finished game folder automatically. For a game with a centered selection wheel, the project creator accepts [`--radial-menu`](../../guide/radial-menu.md#for-game-profile-authors). The resulting profile pauses item recognition while the menu is visible.
 
 ## Files
 
@@ -14,7 +14,7 @@ Use the [step-by-step guide](../../guide/first-person.md) for workspace setup, C
 | [`../onnx_graph.py`](../onnx_graph.py) | Converts the supported convolution, activation, pooling, flatten and linear layers to a static ONNX graph. Shared with the HUD trainer. |
 | [Starter](../../guide/starter/new_project.py) and [input tables](../../guide/starter/data.py) | Create the per-game workspace and validate preset IDs and session assignments. |
 | [Runtime RGB model](../../src/detection/scene_cnn.py) | Converts the crop to RGB, resizes with area interpolation, scales to 0–1, runs OpenCV DNN and decodes the final unknown class. |
-| [First-person matching](../../src/detection/equipment.py) | Tries personal texture matches first. If none qualifies, it checks the model. A close tie between different example presets is ambiguous. |
+| [First-person matching](../../src/detection/equipment.py) | Tries packaged examples and any older personal images first. If none qualifies, it checks the model. A close tie between different example presets is ambiguous. |
 
 ## Model and evaluation
 

@@ -2,8 +2,9 @@
 
 ## 0.4.0
 
-- Added per-game visual feedback for moving HUD icons, radial menus, first-person items and chase cameras. Calibration dialogs can test screenshots before saving.
-- Added optional confirmation for wheel selections and a first-person RGB training guide with PyTorch and OpenCV export checks.
+- Added automatic per-game recognition for moving HUD icons, radial menus, held items and chase cameras. Supported profiles load their own images, regions and model settings.
+- The selection wheel holds the current effect while browsing. After it closes, the equipped item or HUD icon determines the effect. Older wheel images still work and the app ignores previous slot presets.
+- Added automatic detection for centered wheels without reference images and a first-person RGB training guide with PyTorch and OpenCV export checks.
 - Moved optional input actions, combinations and persistent slots to Button rules. New visual profiles work without controller shortcuts. Driving can start without a pedal press.
 - Grouped the source into controller, detection, games, haptics, UI and Windows packages while preserving the original launchers.
 - Focused the built-in catalog and automatic game recognition on 007 First Light. Removed 51 other bundled profiles and the native game list. Saved personal profiles and preferences stay in place.

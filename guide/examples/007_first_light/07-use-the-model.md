@@ -13,8 +13,6 @@ The training output is `model.onnx`. DualSenseBridge is the Windows program that
 | [training/007_first_light/cnn/model.onnx](../../../training/007_first_light/cnn/model.onnx) | The selected CPU-trained reference used for the recorded measurements and local gallery |
 | [training/007_first_light/experiments/cuda/model.onnx](../../../training/007_first_light/experiments/cuda/model.onnx) | The recorded GPU experiment, kept separate for comparison |
 | [profiles/007_first_light/](../../../profiles/007_first_light/) | The model and profile used by the source application and included by the build script |
-| `dist/0.4.0-vision/DualSenseBridge.exe` | The local Windows build with the 007 CNN and per-game visual feedback |
-| `dist/DualSenseBridge-0.4.0-vision-portable-x64.zip` | The matching portable bundle. Extract the complete folder before launching. |
 
 The `dist/` directory contains local build outputs and is ignored by Git. A fresh checkout will not include those files. In the verified 0.4.0 CNN bundle, the embedded model and the external profile model match the selected CPU reference. A plain `dist/DualSenseBridge.exe` can be from a different build. Check the versioned folder first if both exist.
 
@@ -85,7 +83,7 @@ Use this only after [step 6](06-evaluate.md), with the desired `$run` and its `$
 Set `$exe` to the path of a compatible portable executable on your computer. The example uses the versioned 0.4.0 build. Quit any running copy from the tray before starting the test copy. Both copies use the same Windows account settings, so existing personal templates can still affect live tests.
 
 ```powershell
-$exe = "dist/0.4.0-vision/DualSenseBridge.exe"
+$exe = "dist/0.4.0/DualSenseBridge.exe"
 $testApp = Join-Path $lab "portable"
 $target = Join-Path $testApp "profiles/007_first_light"
 if (-not (Test-Path -LiteralPath $exe)) { throw "Choose a CNN-enabled portable executable." }

@@ -10,7 +10,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Xbox mode** can be turned off to restore native DualSense support.
 - **007 First Light** is the only bundled game in 0.4.0. The built-in models watch its HUD and driving camera.
 - **Profile editor** lets you build and save personal trigger effects.
-- **Dynamic triggers** follow HUD icons, radial menus, first-person views or a chase camera. Choose the sources once per game and play normally.
+- **Dynamic triggers** follow an equipped item or a chase camera. The app can pause item recognition while a selection wheel covers the game.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
 - **Controls**: stick and trigger deadzones (stick drift), and remap any button (e.g. Touchpad → Back)
 - **Sound to vibration (experimental)**: feel the game's audio.
@@ -93,7 +93,7 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 ## Dynamic triggers (experimental)
 
-Connect a DualSense and turn on **Xbox mode**. In **Dynamic triggers → Automatic feedback**, select the game's actual executable. Choose the sources that match its interface, then enable **Switch triggers automatically for this game in Xbox mode**. Once set up, the app changes feedback while you play. You do not need a shortcut to tell it which item is active.
+Connect a DualSense and turn on **Xbox mode**. In **Dynamic triggers → Automatic feedback**, select the game's actual executable. Enable **Switch triggers automatically for this game in Xbox mode** once. The game profile supplies its visual detectors. No calibration or gameplay shortcut is needed with a supported profile.
 
 ### Built-in 007 First Light profile
 
@@ -103,28 +103,28 @@ Earlier personal choices are kept. **Restore game defaults** returns to the bund
 
 The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the ONNX export. Gameplay screenshots and PyTorch stay outside the app package.
 
-### Set up another game
+### Other games
 
-Open **Profile editor → Automatic feedback…** or choose **Browse…** or **Last game** under **Dynamic triggers**. Use **Open screenshot…** when the game is closed. For a live calibration, click **Capture in 5 s** and switch to the running game. Set up only the methods you need.
+A supported game can include its own model, images and detection areas. The app loads them from the game folder. **Radial menu** and **Held item view** appear automatically when the profile supplies these features. Players can turn individual sources off.
 
-| What you see | One-time setup | What happens in play |
+| What you see | Profile source | What happens in play |
 | --- | --- | --- |
-| A small HUD icon, sometimes on the left and sometimes on the right | [Teach icons and add areas](profiles/README.md#hud-icons) | All configured locations share one icon library and one vote per frame. |
-| A selection wheel that disappears | [Set up selection wheel…](profiles/README.md#radial-menu) | The app follows the highlight and applies the stable slot when the wheel closes. It can wait for visual confirmation. |
-| An item in the first-person view with no useful icon | [Teach a view…](profiles/README.md#first-person-view) | The app compares local examples or uses a separate game-specific [RGB model](guide/first-person.md). |
+| A small HUD icon, sometimes on the left and sometimes on the right | [HUD icons](profiles/README.md#hud-icons) | All configured locations share one icon library and one vote per frame. |
+| A selection wheel that disappears | [Radial menu](guide/radial-menu.md) | The current effect stays active while browsing. The item equipped after the menu closes determines the effect. |
+| A visible item with no useful icon | [Held item view](guide/first-person.md) | The app compares packaged images or runs the game's RGB model. |
 | A chase camera | [Driving detection](profiles/README.md#driving-detection) | Two matching views start driving feedback. A similar camera or parked vehicle can be misleading. |
 
-| HUD locations | Selection wheel | First-person view |
-| --- | --- | --- |
-| ![Two HUD areas](docs/screenshot-feedback-areas.png) | ![Calibrating a demonstration wheel](docs/screenshot-feedback-wheel.png) | ![Saving a demonstration scanner](docs/screenshot-feedback-view.png) |
+| Optional HUD locations | Automatic sources in a demonstration profile |
+| --- | --- |
+| ![Two HUD areas](docs/screenshot-feedback-areas.png) | ![Automatic item and wheel recognition](docs/screenshot-feedback-auto.png) |
 
-**If you use several sources**, driving has priority. The current effect stays in place while you browse a wheel. In regular play a confirmed HUD match takes priority over a first-person match. A selected wheel slot persists until another choice, a different confirmed visual preset or a reset. If cancelling looks like accepting a highlighted slot, enable the second-source confirmation option.
+Driving has priority. With wheel detection active, a confirmed held item takes priority over an outdated HUD icon. With wheel detection off, the HUD takes priority. A menu position never supplies an effect.
 
-A new game needs its own examples, wheel layout or model. The screenshots above use demonstration graphics for the wheel and first-person view. They are not additional bundled games. The [profile guide](profiles/README.md) explains the settings, compatibility, decision order and a complete JSON example.
+The demonstration profile above illustrates a game with both sources. To add support for a new title, see the [profile reference](profiles/README.md) and [training guide](guide/README.md).
 
 ### Capture and privacy
 
-Open **HUD icons** to teach fixed icons. Drag around the active icon, enter a name, choose a preset and press **Save item**. Later captures use the first saved area. **F8 in game** is an optional shortcut for teaching icons only. The visual setup dialogs can **Test screenshot…** without a controller.
+Open **HUD icons** to teach fixed icons. Drag around the active icon, enter a name, choose a preset and press **Save item**. Later captures use the first saved area. **F8 in game** is an optional shortcut for teaching icons only. The optional HUD area editor can **Test screenshot…** without a controller.
 
 Automatic capture reads selected areas of the foreground game and keeps the frames in memory. Leaving the game, disconnecting the controller or exiting Xbox mode clears the override. On a black frame, try borderless windowed mode. Personal settings and saved crops live under `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. Use **HUD icons → Open folder** to inspect them.
 
