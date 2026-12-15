@@ -194,6 +194,43 @@ def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monke
     assert tab.monitor and tab.monitor.detector and panel.hud.get()
 
 
+def test_kept_rules_survive_edits_until_removed_and_clear_on_focus_loss(tab, monkeypatch):
+    from mapping import XBOX
+
+    tab.open_game("example.exe")
+    panel = tab.options
+    panel.controller_check.invoke()
+    editor = panel.edit_binding()
+    editor.button.set("D-pad Left")
+    editor.press.set("light_all")
+    editor.hold.set("charge_hold")
+    editor.keep.set(True)
+    editor.save_button.invoke()
+    assert panel.rules.selection() == ("1",)
+    assert tab.load("example.exe").feedback.keep_after_release == ("D-pad Left",)
+    editor = panel.edit_binding(1)
+    assert editor.keep.get()
+    editor.button.set("D-pad Right")
+    editor.save_button.invoke()
+    panel.block_check.invoke()
+    assert tab.load("example.exe").feedback.keep_after_release == ("D-pad Right",)
+    tab.enabled.set(True)
+    tab.toggle()
+    tab.tick("example.exe", True)
+    engine = tab.engine
+    engine._pad.report.wButtons = XBOX["D-pad Right"]
+    engine._update_melee(1)
+    engine._pad.report.wButtons = 0
+    engine._update_melee(2)
+    assert engine._triggers(2)[:2] == tab.effects["light_all"]
+    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+    tab.tick("example.exe", True)
+    assert engine._triggers(3)[:2] == (b"left", b"right")
+    panel.rules.selection_set("1")
+    panel.remove_button.invoke()
+    assert tab.load("example.exe").feedback.keep_after_release == ()
+
+
 @pytest.mark.parametrize("driving", [False, True])
 def test_missing_personal_icon_keeps_independent_sources_available(tab, driving, monkeypatch):
     """Broken icon data must not prevent controller actions or require a full-screen grab."""

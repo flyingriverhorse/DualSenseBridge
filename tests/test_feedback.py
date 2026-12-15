@@ -82,6 +82,72 @@ def test_old_local_settings_inherit_new_sources_without_forcing_capture(tmp_path
     assert "controller" not in json.loads(pack.path.read_text())["detection"]
 
 
+def test_direct_item_slots_keep_their_preset_after_release_and_yield_to_other_sources(tmp_path):
+    """Direct item selection should work with no screen and no extra key during play."""
+    pack = game(tmp_path, {"controller": {
+        "enabled": True, "block_lt": True,
+        "bindings": {"D-pad Left": "one", "D-pad Right": "two", "D-pad Right_hold": "three", "X": "tap"},
+        "keep_after_release": ["D-pad Left", "D-pad Right"],
+    }})
+    assert not pack.needs_capture
+    effects = {k: (b"left", k.encode()) for k in ("one", "two", "three", "tap")}
+    engine = Engine()
+    report = SimpleNamespace(wButtons=0, bLeftTrigger=0, bRightTrigger=0)
+    engine._pad = SimpleNamespace(report=report)
+    engine.set_profile("base", b"left", b"base")
+    actions = pack.feedback.actions(effects)
+    engine.set_actions(actions)
+
+    def button(now, key=None):
+        report.wButtons = XBOX[key] if key else 0
+        engine._update_melee(now)
+        return engine._triggers(now)[1]
+
+    assert button(1, "D-pad Left") == b"one"
+    assert button(2) == b"one"
+    assert button(3, "X") == b"tap"
+    assert button(4) == b"one"
+    assert button(5, "D-pad Right") == b"two"
+    assert button(5.5, "D-pad Right") == b"three"
+    engine.set_actions(actions)
+    report.bLeftTrigger = 180
+    assert button(6) == b"three"
+    report.bLeftTrigger = 0
+    engine.set_item((b"left", b"idle"), idle=True)
+    assert button(7) == b"three"
+    engine.set_item((b"left", b"detected"))
+    assert button(8) == b"detected"
+    engine.set_item(None)
+    assert button(9) == b"base"
+    assert button(10, "D-pad Left") == b"one"
+    assert button(11) == b"one"
+    engine.set_actions(())
+    engine.set_actions(actions)
+    assert button(12) == b"base"
+
+
+@pytest.mark.parametrize("remaining", ["LB", "X"])
+def test_releasing_a_pair_one_button_at_a_time_keeps_the_selected_slot(tmp_path, remaining):
+    """Releasing the modifier a frame earlier must not count as a second selection."""
+    pack = game(tmp_path, {"controller": {
+        "enabled": True, "bindings": {"LB": "one", "X": "one", "LB+X": "two"},
+        "keep_after_release": ["LB", "X", "LB+X"],
+    }})
+    engine = Engine()
+    report = SimpleNamespace(wButtons=XBOX["X"] | XBOX["LB"], bLeftTrigger=0)
+    engine._pad = SimpleNamespace(report=report)
+    engine.set_actions(pack.feedback.actions({"one": (b"", b"one"), "two": (b"", b"two")}))
+    engine._update_melee(1)
+    report.wButtons = XBOX[remaining]
+    engine._update_melee(1.02)
+    report.wButtons = 0
+    engine._update_melee(1.04)
+    assert engine._triggers(2)[1] == b"two"
+    report.wButtons = XBOX[remaining]
+    engine._update_melee(3)
+    assert engine._triggers(3)[1] == b"one"
+
+
 @pytest.mark.parametrize("invalid", [
     {"hud": {"enabled": "false"}},
     {"driving": {"enabled": 1}},
@@ -93,6 +159,9 @@ def test_old_local_settings_inherit_new_sources_without_forcing_capture(tmp_path
     {"controller": {"bindings": {"X+X": "off"}}},
     {"controller": {"bindings": {"X+Y": "off", "Y+X": "racing"}}},
     {"controller": {"bindings": {"X": None}}},
+    {"controller": {"bindings": {"X": "off"}, "keep_after_release": "X"}},
+    {"controller": {"bindings": {"X": "off"}, "keep_after_release": ["X", "X"]}},
+    {"controller": {"bindings": {"X": "off"}, "keep_after_release": ["Y"]}},
 ])
 def test_invalid_feedback_never_enables_capture(tmp_path, invalid):
     with pytest.raises(ValueError):

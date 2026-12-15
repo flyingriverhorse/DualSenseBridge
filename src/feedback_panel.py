@@ -23,6 +23,7 @@ class BindingDialog(tk.Toplevel):
         self.button = tk.StringVar(self, first)
         self.extra = tk.StringVar(self, extra or "None")
         self.press, self.hold = tk.StringVar(self, press), tk.StringVar(self, hold)
+        self.keep = tk.BooleanVar(self, index is not None and name in parent.settings.keep_after_release)
         self.error = tk.StringVar(self)
         form = ttk.Frame(self, padding=14)
         form.pack(fill="both", expand=True)
@@ -35,14 +36,19 @@ class BindingDialog(tk.Toplevel):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", padx=(0, 14), pady=4)
             ttk.Combobox(form, values=choices, textvariable=var, state="readonly",
                          width=23).grid(row=row, column=1, sticky="ew")
-        ttk.Label(form, text="Use the Xbox buttons after remapping. A pair takes priority over a single "
-                             "button. Hold for 0.38 s to apply the second effect.",
+        ttk.Label(form, text="A pair takes priority over a single button. Hold for 0.38 s to apply the second "
+                             "effect. Choose the same preset twice for a single effect.",
                   wraplength=320, justify="left").grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Checkbutton(form, text="Keep preset after release", variable=self.keep).grid(
+            row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Label(form, text="Use for a fixed item slot. The preset stays until you select another slot, "
+                             "a visual match takes over or the game loses focus.",
+                  wraplength=320, justify="left").grid(row=6, column=0, columnspan=2, sticky="w")
         ttk.Label(form, textvariable=self.error, foreground="#b03030", wraplength=320).grid(
-            row=5, column=0, columnspan=2, sticky="w", pady=4)
+            row=7, column=0, columnspan=2, sticky="w", pady=4)
         self.save_button = ttk.Button(form, text="Save button", command=self.save)
-        self.save_button.grid(row=6, column=1, sticky="e")
-        ttk.Button(form, text="Cancel", command=self.destroy).grid(row=6, column=0, sticky="w")
+        self.save_button.grid(row=8, column=1, sticky="e")
+        ttk.Button(form, text="Cancel", command=self.destroy).grid(row=8, column=0, sticky="w")
         owner = parent.winfo_toplevel()
         self.geometry(f"+{owner.winfo_rootx() + 40}+{owner.winfo_rooty() + 70}")
         self.grab_set()
@@ -63,11 +69,15 @@ class BindingDialog(tk.Toplevel):
             self.error.set("This button is already assigned. Edit its existing row.")
             return
         rule = (name, self.press.get(), self.hold.get())
+        kept = set(self.panel.settings.keep_after_release)
         if self.index is None:
             rows.append(rule)
         else:
+            kept.discard(rows[self.index][0])
             rows[self.index] = rule
-        self.panel.change(replace(self.panel.settings, bindings=tuple(rows)))
+        if self.keep.get():
+            kept.add(name)
+        self.panel.save_rows(rows, kept, self.index if self.index is not None else len(rows) - 1)
         self.destroy()
 
 
@@ -102,12 +112,12 @@ class FeedbackPanel(ttk.Frame):
         self.remove_button = ttk.Button(tools, text="Remove", width=9, command=self.remove)
         for button in (self.add_button, self.edit_button, self.remove_button):
             button.pack(fill="x", pady=1)
-        self.rules = ttk.Treeview(row, columns=("buttons", "press", "hold"), show="headings",
+        self.rules = ttk.Treeview(row, columns=("buttons", "press", "hold", "keep"), show="headings",
                                   height=3, selectmode="browse")
-        for key, title, size in (("buttons", "Xbox input", 112), ("press", "On press", 122),
-                                  ("hold", "Hold 0.38 s", 122)):
+        for key, title, size in (("buttons", "Xbox input", 94), ("press", "On press", 110),
+                                  ("hold", "Hold 0.38 s", 110), ("keep", "Keep", 42)):
             self.rules.heading(key, text=title, anchor="w")
-            self.rules.column(key, width=size, minwidth=70)
+            self.rules.column(key, width=size, minwidth=min(size, 70))
         scroll = ttk.Scrollbar(row, command=self.rules.yview)
         scroll.pack(side="right", fill="y")
         self.rules.configure(yscrollcommand=scroll.set)
@@ -150,7 +160,8 @@ class FeedbackPanel(ttk.Frame):
         self.hud.set(bool(pack and pack.uses_icons))
         self.rules.delete(*self.rules.get_children())
         for i, binding in enumerate(settings.bindings):
-            self.rules.insert("", "end", iid=str(i), values=binding)
+            kept = "Yes" if binding[0] in settings.keep_after_release else "No"
+            self.rules.insert("", "end", iid=str(i), values=(*binding, kept))
         if settings.bindings:
             self.rules.selection_set("0")
         for widget in (self.controller_check, self.driving_check, self.icons_button, self.defaults_button):
@@ -171,8 +182,9 @@ class FeedbackPanel(ttk.Frame):
         bindings = self.settings.bindings
         if self.controller.get() and not bindings:
             bindings = (DEFAULT_BINDING,)
-        self.change(Feedback(controller=self.controller.get(), bindings=bindings, block_lt=self.block_lt.get(),
-                             driving=self.driving.get(), drive_preset=self.drive_preset.get(), hud=self.hud.get()))
+        self.change(replace(self.settings, controller=self.controller.get(), bindings=bindings,
+                            block_lt=self.block_lt.get(), driving=self.driving.get(),
+                            drive_preset=self.drive_preset.get(), hud=self.hud.get()))
 
     def restore(self):
         """Restore the game's sources without clearing personal icon images."""
@@ -185,8 +197,19 @@ class FeedbackPanel(ttk.Frame):
         if self.controller.get() and self.rules.selection():
             self.edit_binding(int(self.rules.selection()[0]))
 
+    def save_rows(self, rows, kept, index):
+        """Save the displayed order and keep the edited row in view after reloading."""
+        selected = tuple(name for name, _, _ in rows if name in kept)
+        self.change(replace(self.settings, bindings=tuple(rows), keep_after_release=selected,
+                            controller=bool(rows)))
+        row = str(min(index, len(rows) - 1))
+        if self.rules.exists(row):
+            self.rules.selection_set(row)
+            self.rules.see(row)
+
     def remove(self):
         if self.rules.selection():
             rows = list(self.settings.bindings)
-            rows.pop(int(self.rules.selection()[0]))
-            self.change(replace(self.settings, bindings=tuple(rows), controller=bool(rows)))
+            index = int(self.rules.selection()[0])
+            rows.pop(index)
+            self.save_rows(rows, self.settings.keep_after_release, index)

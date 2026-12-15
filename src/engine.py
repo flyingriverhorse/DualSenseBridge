@@ -125,9 +125,12 @@ class Engine(threading.Thread):
                 self._actions = actions
                 self._melee = actions[0].effects if actions else None
 
-    def set_item(self, effects):
-        """Temporary HUD override, independent of the saved game profile."""
-        self._item = effects
+    def set_item(self, effects, *, idle=False):
+        """A confirmed visual match replaces a selected slot. An idle fallback leaves it alone."""
+        with self._lock:
+            if effects is not None and not idle:
+                self._slot = None
+            self._item = effects
 
     def set_profile(self, name, l2, r2):
         with self._lock:
@@ -336,7 +339,7 @@ class Engine(threading.Thread):
             melee = self._melee
             if melee and now < self._strike_until:
                 return (*melee[int(self._charged)], "")
-            item = self._item
+            item = self._slot or self._item
             if item is not None:
                 return item[0], item[1], ""
             if self.profile_name:
@@ -356,7 +359,10 @@ class Engine(threading.Thread):
             self._kick_until = now + KICK_SECONDS
         self._last_rumble = level
 
-    def _reset_melee(self):
+    def _reset_melee(self, *, clear_slot=True):
+        if clear_slot:
+            self._slot = None
+            self._pair_buttons = 0
         self._active_mask = 0
         self._strike_start = None
         self._charged = False
@@ -380,18 +386,25 @@ class Engine(threading.Thread):
             buttons |= LT
         if getattr(report, "bRightTrigger", 0) >= 30:
             buttons |= RT
+        # Releasing one half of a pair is not a new press of the remaining button.
+        self._pair_buttons &= buttons
         action = next((a for a in self._actions if buttons & a.mask == a.mask
+                       and not (self._pair_buttons & a.mask and a.mask.bit_count() == 1)
                        and not (a.block_lt and buttons & LT and not a.mask & LT)), None)
         if action:
             if self._strike_start is None or self._active_mask != action.mask:
                 self._active_mask = action.mask
+                if action.mask.bit_count() == 2:
+                    self._pair_buttons |= action.mask
                 self._melee = action.effects
                 self._strike_start = now
                 self._pulse_until = now + .075
             self._charged = now - self._strike_start >= CHARGE_SECONDS
             self._strike_until = now + .16
+            if action.keep:
+                self._slot = action.effects[int(self._charged)]
         elif buttons & LT and self._actions[0].block_lt and not self._active_mask & LT:
-            self._reset_melee()
+            self._reset_melee(clear_slot=False)
             return 0, 0
         elif self._strike_start is not None:
             if self._charged:

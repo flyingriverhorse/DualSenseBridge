@@ -57,6 +57,7 @@ class Action:
     mask: int
     effects: tuple
     block_lt: bool = False
+    keep: bool = False
 
 
 @dataclass(frozen=True)
@@ -65,6 +66,7 @@ class Feedback:
 
     controller: bool = False
     bindings: tuple = ()
+    keep_after_release: tuple = ()
     block_lt: bool = False
     driving: bool = False
     drive_preset: str = "racing"
@@ -100,9 +102,15 @@ class Feedback:
         rules = _bindings(controller["bindings"]) if "bindings" in controller else self.bindings
         if enabled and not rules:
             raise ValueError("Assign a button before enabling controller input.")
+        buttons = {name for name, _, _ in rules}
+        keep = controller.get("keep_after_release", [b for b in self.keep_after_release if b in buttons])
+        if (not isinstance(keep, list) or not all(isinstance(b, str) and b in buttons for b in keep)
+                or len(set(keep)) != len(keep)):
+            raise ValueError("Keep after release needs a list of distinct assigned buttons.")
         return Feedback(
             controller=enabled,
             bindings=rules,
+            keep_after_release=tuple(keep),
             block_lt=_flag(controller, "block_lt", self.block_lt),
             driving=_flag(driving, "enabled", self.driving),
             drive_preset=_preset(driving.get("preset", self.drive_preset)),
@@ -117,7 +125,8 @@ class Feedback:
             if hold != press:
                 values[button + "_hold"] = hold
         return {
-            "controller": {"enabled": self.controller, "bindings": values, "block_lt": self.block_lt},
+            "controller": {"enabled": self.controller, "bindings": values, "block_lt": self.block_lt,
+                           "keep_after_release": list(self.keep_after_release)},
             "driving": {"enabled": self.driving, "preset": self.drive_preset},
             "hud": {"enabled": self.hud},
         }
@@ -135,6 +144,7 @@ class Feedback:
         """Prefer a combination over a single button. Preserve profile order for ties."""
         if not self.controller:
             return ()
-        rules = (Action(button_mask(name), (effects[press], effects[hold]), self.block_lt)
+        rules = (Action(button_mask(name), (effects[press], effects[hold]), self.block_lt,
+                        keep=name in self.keep_after_release)
                  for name, press, hold in self.bindings)
         return tuple(sorted(rules, key=lambda rule: rule.mask.bit_count(), reverse=True))

@@ -442,7 +442,8 @@ class DynamicTab(ttk.Frame):
             return
         item, status = self.monitor.result
         hud = pack.hud if self.monitor.detector and pack.hud else {}
-        if not item and hud.get("idle") in self.effects:
+        idle = not item and hud.get("idle") in self.effects
+        if idle:
             item = {"preset": hud["idle"]}
             if status.startswith("Base profile"):
                 status = "On foot · " + ("normal triggers" if hud["idle"] == "off" else hud["idle"])
@@ -453,4 +454,4 @@ class DynamicTab(ttk.Frame):
         effects = self.effects.get(item["preset"]) if item else None
         if item and effects is None:
             self.live.set(f"Unknown preset: {item['preset']}")
-        self.engine.set_item(effects)
+        self.engine.set_item(effects, idle=idle)
