@@ -25,6 +25,14 @@ The HUD image processor looks for one bright, isolated shape in a predictable pa
 
 The examples use the placeholder `my_game` and two illustrative actions, **Inspect** and **Charge**. Replace them with your own game's process, region, labels and existing controller presets. You can use more than two presets. The program adds a final `unknown` output for shapes that should trigger no change.
 
+## How the app recognizes a HUD icon
+
+The desktop checks each enabled HUD region in the foreground game. A single screenshot supplies at most one vote, even when two regions show the same icon. Two consecutive matching votes activate an effect. See the [007 example](../examples/007_first_light/README.md#one-example-connects-all-seven-steps) for the pixel measurements behind one vote.
+
+[![HUD regions, CNN input, confidence, conflicting votes and trigger activation](../diagrams/hud-inference.svg)](../diagrams/hud-inference.svg)
+
+[Edit the HUD diagram in draw.io](../diagrams/hud-inference.drawio)
+
 ## What stays on your computer
 
 The [starter](../starter/new_project.py) creates a workspace with empty data tables. The HUD project includes a standalone trainer and a copy of the app's image processor. The [first-person project](../first-person/README.md) uses the trainer in this repository. Screenshots, labels, weights and results stay local. Each game gets a separate folder and its own model.

@@ -50,6 +50,10 @@ The default capture is the largest centered square inside the window. For an off
 
 For a 480-pixel square with a centered wheel, a colored band 216 pixels from the center gives `radius = 216 / 480 = 0.45`. An icon 162 pixels from the center gives `icon_radius = 162 / 216 = 0.75`.
 
+[![Measure the wheel and compare two icons and an unknown shape in the same sector](../../diagrams/wheel-calibration.svg)](../../diagrams/wheel-calibration.svg)
+
+[Edit the wheel setup diagram in draw.io](../../diagrams/wheel-calibration.drawio)
+
 First try just the marker and omit `samples`. Confirm that only one direction is reported. The geometry check needs a clear rim and at least four distinct dividers. For three sectors, use a reference or menu model. If the menu is missed, try [a reference or visibility model](../../radial/README.md#use-a-game-specific-menu-model).
 
 ## 4. Add icon examples and verify

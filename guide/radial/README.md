@@ -96,6 +96,8 @@ The [RDR2 wheel replay](../../training/games/red_dead_redemption_2/cnn/README.md
 
 ### Track a highlighted direction
 
+See the [wheel measurement diagram](../diagrams/wheel-calibration.svg) for a profile with equal sectors and the [RDR2 comparison](../diagrams/rdr2-wheel-example.svg) for a game with a mode symbol.
+
 For an evenly divided wheel, start with the [colored wheel example](../examples/colored_wheel/README.md). Set `detection.radial.marker` to an object containing the highlight color and clockwise direction names. The same reader supports 3 to 16 sectors, a rotated first sector and a configurable ring radius. It runs after the ordinary geometry check, a reference match or a menu model.
 
 With just a marker, the app reports the last stable direction. Add `samples` to the radial settings to identify icons and switch effects. The app extracts templates from full game-window screenshots on startup of the detector. No separate application build or icon training run is required. Test unfamiliar icons and menu tabs before enabling automatic switching.

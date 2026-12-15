@@ -38,6 +38,12 @@ This is a hands-on guide to the 0.4.0 model. You will rebuild all **435** inputs
 | What does the selected model predict? | `gun_auto`, with a highest known preset score of about 0.99984. |
 | Does that prove it works on new images? | This example was in training. Step 6 uses other publishers to answer that question. |
 
+The diagram traces the two rectangles in the screenshot. The first is relative to the game window. The second is relative to the HUD crop. Adding their origins gives the position of the bright shape in the original frame.
+
+[![Trace qd03-106 from a 1024 by 576 screenshot to the Automatic preset](../../diagrams/007-hud-example.svg)](../../diagrams/007-hud-example.svg)
+
+[Edit the 007 example in draw.io](../../diagrams/007-hud-example.drawio) · [See how the app combines consecutive frames](../../hud/README.md#how-the-app-recognizes-a-hud-icon)
+
 The CNN covers the active icon in the heads-up display (HUD). The [separate game profile](../../../profiles/007_first_light/README.md) explains the controller features outside this model.
 
 [Start the practice run →](01-setup.md)

@@ -16,9 +16,21 @@ Connect a DualSense, turn on **Xbox mode** and choose the game in **Dynamic trig
 
 [![Shared effects, game folders and personal settings feed the active controller profile](diagrams/profile-loading.svg)](diagrams/profile-loading.svg)
 
-Open the [editable draw.io file](diagrams/profile-loading.drawio). The other two diagrams cover [model training](hud/README.md#from-a-hud-screenshot-to-a-game-profile) and [wheel selection](radial/README.md#how-visibility-pauses-item-recognition).
-
 [profiles/profiles.json](../profiles/profiles.json) defines shared L2 and R2 presets. To add a game, put its executable names, detector settings and preset references in `profiles/<game>/profile.json`. The app discovers these folders at startup. See [how local and bundled files interact](../profiles/README.md#where-the-settings-come-from).
+
+## Diagram index
+
+Open an SVG to read it at full size. Download the matching source to edit shapes, text and connectors in draw.io.
+
+| Question | View | Edit |
+| --- | --- | --- |
+| 01 · Which settings reach the controller? | [Profile loading](diagrams/profile-loading.svg) | [draw.io](diagrams/profile-loading.drawio) |
+| 02 · How do screenshots become a model? | [Training and export](diagrams/model-training.svg) | [draw.io](diagrams/model-training.drawio) |
+| 03 · When does a HUD match change the effect? | [HUD inference](diagrams/hud-inference.svg) | [draw.io](diagrams/hud-inference.drawio) |
+| 04 · Which pixels did the 007 model see? | [007 HUD example](diagrams/007-hud-example.svg) | [draw.io](diagrams/007-hud-example.drawio) |
+| 05 · What happens when a wheel closes? | [Radial menu decisions](diagrams/radial-menu.svg) | [draw.io](diagrams/radial-menu.drawio) |
+| 06 · How do I measure a wheel and label its icons? | [Colored wheel setup](diagrams/wheel-calibration.svg) | [draw.io](diagrams/wheel-calibration.drawio) |
+| 07 · Why can a direction have no effect? | [RDR2 wheel example](diagrams/rdr2-wheel-example.svg) | [draw.io](diagrams/rdr2-wheel-example.drawio) |
 
 ## Add a game
 

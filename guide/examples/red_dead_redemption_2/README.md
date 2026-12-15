@@ -21,6 +21,10 @@ Compare the [single icon in the top slot](../../../training/games/red_dead_redem
 
 ## 3. Follow a change through four frames
 
+[![Three RDR2 selections produce two item presets and one mode with no item preset](../../diagrams/rdr2-wheel-example.svg)](../../diagrams/rdr2-wheel-example.svg)
+
+[Edit the RDR2 example in draw.io](../../diagrams/rdr2-wheel-example.drawio) · [See the shared timing rules](../../radial/README.md#how-visibility-pauses-item-recognition)
+
 Open [wheel-i001](../../../training/games/red_dead_redemption_2/cnn/gallery/index.html#wheel-i001). Under **DualSense replay**, click steps 1 through 4.
 
 | Capture | Observation | Active effect in this replay |

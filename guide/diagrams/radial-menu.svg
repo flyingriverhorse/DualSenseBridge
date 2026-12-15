@@ -5,10 +5,14 @@
 <rect x="0" y="0" width="1120" height="110" rx="0" fill="#102F2A" stroke="none" stroke-width="1.5"/>
 <text x="40" y="30.475" data-bound="880" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="700" fill="#B7EECF" xml:space="preserve">DUALSENSEBRIDGE     /     RADIAL MENU</text>
 <text x="40" y="69.625" data-bound="915" text-anchor="start" dominant-baseline="central" font-size="35" font-weight="700" fill="#FFFFFF" xml:space="preserve">When does a wheel selection take effect?</text>
-<rect x="973" y="68" width="31" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
-<rect x="1012" y="68" width="31" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
-<rect x="1051" y="68" width="31" height="5" rx="0" fill="#B7EECF" stroke="none" stroke-width="1.5"/>
-<text x="1082" y="39.85" data-bound="122" text-anchor="end" dominant-baseline="central" font-size="22" font-weight="700" fill="#FFFFFF" xml:space="preserve">03  /  03</text>
+<rect x="954" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="973" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="992" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1011" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1030" y="68" width="13" height="5" rx="0" fill="#B7EECF" stroke="none" stroke-width="1.5"/>
+<rect x="1049" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1068" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<text x="1082" y="39.85" data-bound="122" text-anchor="end" dominant-baseline="central" font-size="22" font-weight="700" fill="#FFFFFF" xml:space="preserve">05  /  07</text>
 <rect x="40" y="140" width="318" height="143" rx="13" fill="#FFFFFF" stroke="#BFCFC8" stroke-width="1.5"/>
 <text x="61" y="164.8" data-bound="276" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="700" fill="#126449" xml:space="preserve">01    /    WHEEL OPEN</text>
 <text x="61" y="198.2" data-bound="276" text-anchor="start" dominant-baseline="central" font-size="24" font-weight="700" fill="#102F2A" xml:space="preserve">Hold the effect</text>
