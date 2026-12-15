@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from src.games.red_dead_redemption_2 import locate_arc, sector_pixels
+from src.games.red_dead_redemption_2 import DUAL_WIELD, locate_arc, sector_pixels
 
 ROOT = Path(__file__).resolve().parents[1]
 # Group game UI texture IDs by the controller response. Several variants use identical art.
@@ -21,8 +21,8 @@ GROUPS = {
         pistol_volcanic repeater_carbine repeater_henry repeater_lancaster
         revolver_cattleman revolver_cattleman_john revolver_cattleman_mexican revolver_cattleman_pig
         revolver_schofield revolver_schofield_calloway revolver_schofield_golden
-        rifle_boltaction rifle_springfield sniperrifle_rollingblock sniperrifle_rollingblock_exotic
-        dualwield""",
+        rifle_boltaction rifle_springfield sniperrifle_rollingblock sniperrifle_rollingblock_exotic""",
+    DUAL_WIELD: DUAL_WIELD,
     "gun_semi": """
         pistol_mauser pistol_mauser_drunk pistol_semiauto revolver_doubleaction
         revolver_doubleaction_exotic revolver_doubleaction_micah rifle_varmint""",

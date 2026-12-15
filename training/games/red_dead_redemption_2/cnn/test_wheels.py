@@ -40,7 +40,8 @@ def test_partial_views_keep_the_original_and_stay_inside_the_frame():
 def test_reviewed_directions_do_not_leak_into_other_tabs_or_closed_frames():
     assert measure_cursor(load()) == {
         "correct_direction": 22,
-        "correct_preset": 22,
+        "correct_preset": 21,
+        "direction_only": 1,
         "other_tab_ignored": 28,
         "closed_ignored": 491,
     }
@@ -95,5 +96,9 @@ def test_offline_gallery_covers_all_inputs_and_shows_the_confirmed_preset():
         assert row["trace"] == ["off", "off", "off", row["expected_preset"] or "off"]
     example = next(row for row in items if row["id"] == "wheel-i001")
     assert example["calibration"] and example["trace"][-1] == "gun_semi"
+    arrows = next(row for row in items if row["id"] == "wheel-l022")
+    assert arrows["menu_text"] == "Dual Wield" and arrows["trace"] == ["off"] * 4
+    left = next(row for row in items if row["id"] == "wheel-l036")
+    assert left["menu_text"] == "Carbine Repeater" and left["preset"] == "gun_old"
     with Image.open(ROOT / "images" / example["input"]) as image:
         assert image.mode == "RGB" and image.size == (64, 64)

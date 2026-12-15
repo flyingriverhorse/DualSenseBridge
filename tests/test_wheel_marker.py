@@ -114,6 +114,21 @@ def test_final_highlight_needs_stability_and_two_closed_frames(pack):
     assert step(left, 7).wheel_selection is None
 
 
+def test_dual_wield_arrows_are_a_mode_not_an_item(pack):
+    manager = DetectionManager(pack)
+    closed = square("ppr003-005.jpg")
+    top = square("wheel-l018.jpg")
+    arrows = square("wheel-l022.jpg")
+    for frame in (top, top, closed, closed):
+        manager.process(lambda **kwargs: frame, 0)
+    assert manager.output().item["preset"] == "gun_old"
+    for frame in (arrows, arrows, closed, closed):
+        manager.process(lambda **kwargs: frame, 0)
+    result = manager.output()
+    assert result.wheel_selection == "top"
+    assert result.item is None
+
+
 def test_same_direction_requires_two_votes_for_the_final_icon(pack):
     manager = DetectionManager(pack)
     first = square("wheel-l036.jpg")

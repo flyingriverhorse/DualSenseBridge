@@ -78,6 +78,8 @@ def measure_cursor(frames: list[Frame]) -> Counter[str]:
             result["wrong_preset" if reading.preset else "missed_preset"] += 1
         elif preset:
             result["correct_preset"] += 1
+        elif target:
+            result["direction_only"] += 1
         if (reading.highlight or "") != target:
             result["wrong_direction" if reading.highlight else "missed_direction"] += 1
         elif target:

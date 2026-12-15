@@ -87,6 +87,7 @@ def collect(frames, model, manager, destination: Path) -> list[dict]:
                         "score": round(result.similarity, 8),
                         "tab": label.get("tab", ""),
                         "heading": label.get("active_heading", ""),
+                        "menu_text": label.get("menu_text", ""),
                         "expected": label.get("selected_direction", ""),
                         "expected_preset": label.get("preset", ""),
                         "highlight": (reading.highlight or "") if full else "",

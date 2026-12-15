@@ -100,6 +100,8 @@ function showReading(row) {
   const full = row.view === "full";
   $("marker").hidden = !full;
   $("heading").textContent = row.heading || "No tab";
+  $("menuText").hidden = !row.menu_text;
+  $("menuText").textContent = "Reviewed menu text · " + row.menu_text;
   $("expected").textContent = title(row.expected);
   $("highlight").textContent = title(row.highlight);
   $("highlight").classList.toggle("error", row.highlight !== row.expected);
@@ -110,6 +112,8 @@ function showReading(row) {
     $("note").textContent = "Only visibility is tested on partial views. Select Full frame to check the marker.";
   } else if (!row.desktop_visible) {
     $("note").textContent = "The desktop detector found no open wheel. It skipped the marker check.";
+  } else if (row.expected && !row.expected_preset) {
+    $("note").textContent = "The paired arrows mark a mode. The direction is recorded without assigning an item preset.";
   } else {
     $("note").textContent = row.tab === "weapons"
       ? (row.calibration ? "This frame supplied an icon template. " : "") +
@@ -148,7 +152,8 @@ function filter(preferred) {
   const label = $("group").value;
   rows = modes[mode].filter(row =>
     (!split || split === row.split) &&
-    (!label || label === row.label || label === row.tab || label === row.expected_preset)
+    (!label || label === row.label || label === row.tab || label === row.expected_preset ||
+      label === row.menu_text)
   );
   $("blank").hidden = rows.length > 0;
   $("viewer").hidden = rows.length === 0;
@@ -196,6 +201,12 @@ for (const name of [...new Set(modes.full.map(row => row.expected_preset).filter
   presets.append(new Option(name, name));
 }
 $("group").append(presets);
+const labels = document.createElement("optgroup");
+labels.label = "Reviewed menu text";
+for (const name of [...new Set(modes.full.map(row => row.menu_text).filter(Boolean))].sort()) {
+  labels.append(new Option(name, name));
+}
+$("group").append(labels);
 for (const button of $("modes").children) {
   const key = button.dataset.mode;
   button.querySelector("small").textContent = modes[key].length;

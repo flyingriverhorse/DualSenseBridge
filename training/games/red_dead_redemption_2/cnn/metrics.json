@@ -29,7 +29,8 @@
   "desktop": {
     "closed_ignored": 491,
     "other_tab_ignored": 28,
-    "correct_preset": 22,
-    "correct_direction": 22
+    "correct_preset": 21,
+    "correct_direction": 22,
+    "direction_only": 1
   }
 }

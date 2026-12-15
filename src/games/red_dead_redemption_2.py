@@ -13,6 +13,9 @@ from src.detection.wheel_marker import WheelIcons
 
 
 SIZE = 432
+# The paired arrows indicate a menu mode. They can beat an item template
+# without assigning either of the two neighboring items' effects.
+DUAL_WIELD = "dualwield"
 DIRECTIONS = ("top", "upper right", "right", "lower right",
               "bottom", "lower left", "left", "upper left")
 
@@ -110,4 +113,4 @@ class WheelReader:
             return None, None
         slot = arc[3]
         preset = self.icons.match(slot, sector_pixels(*arc)) if self.icons else None
-        return DIRECTIONS[slot], preset
+        return DIRECTIONS[slot], None if preset == DUAL_WIELD else preset
