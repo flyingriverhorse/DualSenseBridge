@@ -73,10 +73,13 @@ def capture_once(exe, region):
 
 
 class Monitor(threading.Thread):
+    """Sample only the visual sources enabled for this game."""
+
     def __init__(self, pack):
         super().__init__(daemon=True)
         self.exe, self.region = pack.exe, pack.region
-        self.detector = Detector(pack)
+        self.detector = Detector(pack) if pack.uses_icons else None
+        self.check_driving = pack.feedback.driving
         self.done = threading.Event()
         self.result = (None, "Waiting for game…")
         self.last_match = ""
@@ -86,10 +89,14 @@ class Monitor(threading.Thread):
         self.driving_error = ""
 
     def sample(self, screen, now):
-        frame = grab_game(screen, self.exe, self.region)
-        hud = self.detector.hud
-        if (frame is not None and hud and hud.get("driving")
-                and not self.driving_error and self.driving.due(now, self.pedal)):
+        """A driving-only game never requests a full frame or an icon crop."""
+        frame = None
+        if self.detector:
+            frame = grab_game(screen, self.exe, self.region)
+            if frame is None:
+                self.observe(None, now)
+                return
+        if self.check_driving and not self.driving_error and self.driving.due(now, self.pedal):
             scene = grab_game(screen, self.exe, center=True)
             if scene is None:
                 self.observe(None, now)
@@ -102,13 +109,20 @@ class Monitor(threading.Thread):
                 # Model initialization/inference can fail independently of HUD matching.
                 self.driving.reset()
                 self.driving_error = " · Driving unavailable"
-        self.observe(frame, now)
+        if self.detector:
+            self.observe(frame, now)
+        else:
+            self.result = (None, "Driving ready · use L2 or R2 in chase view" if not self.driving_error
+                           else self.driving_error.lstrip(" ·"))
 
     def observe(self, frame, now):
         if frame is None:
-            self.detector.reset()
+            if self.detector:
+                self.detector.reset()
             self.driving.reset()
             self.result = (None, "Paused · game is in the background" + self.last_match)
+            return
+        if not self.detector:
             return
         item, score = self.detector.update(frame, now)
         name = f"{item['name']} · {item['preset']}" if item else "Base profile"

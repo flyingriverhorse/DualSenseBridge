@@ -1,4 +1,4 @@
-"""Learn one HUD region per game and bind its icons to shared trigger presets."""
+"""Configure and run feedback from controller actions, driving and optional HUD icons."""
 
 import ctypes
 from pathlib import Path
@@ -28,6 +28,8 @@ class DynamicTab(ttk.Frame):
             for exe in profiles.get(key, {}).get("_exe", []):
                 self.sources[exe.lower()] = path
         self.pack_data = self.crop = self.monitor = self.running = None
+        self.active_pack = None
+        self.actions = ()
         self.last_game = self.pending = None
         self.f8_down = False
         self.enabled, self.hotkey = tk.BooleanVar(), tk.BooleanVar()
@@ -314,15 +316,24 @@ class DynamicTab(ttk.Frame):
             self.pack_data.items.pop(int(self.items.selection()[0]))
             if not self.pack_data.items and not self.pack_data.hud:
                 self.pack_data.region = None
-                self.pack_data.enabled = False
-                self.enabled.set(False)
-            self.persist("Removed." if self.pack_data.hud else "Removed. Remove all items to select a new HUD area.")
+                if not self.pack_data.can_switch:
+                    self.pack_data.enabled = False
+                    self.enabled.set(False)
+            self.persist("Removed." if not self.pack_data.items or self.pack_data.hud
+                         else "Removed. Remove all items to select a new HUD area.")
 
     def toggle(self):
-        if not self.pack_data or not (self.pack_data.items or self.pack_data.hud):
+        if not self.pack_data or (self.enabled.get() and not self.pack_data.can_switch):
             self.enabled.set(False)
-            self.note.set("Save an item first.")
+            self.note.set("Choose controller input, driving detection or a HUD icon first.")
             return
+        if self.enabled.get():
+            try:
+                self.pack_data.feedback.validate_presets(self.effects)
+            except ValueError as exc:
+                self.enabled.set(False)
+                self.note.set(str(exc))
+                return
         self.pack_data.enabled = self.enabled.get()
         self.persist("Automatic switching enabled." if self.enabled.get() else "Automatic switching off.")
 
@@ -330,9 +341,27 @@ class DynamicTab(ttk.Frame):
         if self.monitor:
             self.monitor.done.set()
             self.monitor = None
-            self.engine.set_item(None)
-            self.engine.set_melee(None)
+        self.engine.set_item(None)
+        self.engine.set_actions(())
+        self.actions = ()
+        self.active_pack = None
         self.running = None
+
+    def _start_game(self, exe):
+        """Enable inputs without starting a screen reader unless a visual source needs it."""
+        try:
+            pack = self.load(exe)
+            if not pack.enabled or not pack.can_switch:
+                self.live.set(f"{exe} · automatic switching off")
+                return
+            pack.feedback.validate_presets(self.effects)
+            self.actions = pack.feedback.actions(self.effects)
+            if pack.needs_capture:
+                self.monitor = Monitor(pack)
+                self.monitor.start()
+            self.active_pack = pack
+        except (ValueError, OSError, TypeError) as exc:
+            self.live.set(f"Cannot load {exe} · {exc}")
 
     def tick(self, exe, xbox, pedal=False):
         self.last_game = exe
@@ -346,43 +375,43 @@ class DynamicTab(ttk.Frame):
             self.stop()
             self.running = target
             if target:
-                try:
-                    pack = self.load(target)
-                    if pack.enabled and (pack.items or pack.hud) and pack.region:
-                        self.monitor = Monitor(pack)
-                        self.monitor.start()
-                    else:
-                        self.live.set(f"{target} · automatic switching off")
-                except (ValueError, OSError, TypeError) as exc:
-                    self.live.set(f"Cannot load {target} · {exc}")
+                self._start_game(target)
         if not target:
             self.live.set("Waiting for a game in Xbox mode.")
+        pack = self.active_pack
+        if not pack:
+            return
+        # Windows can keep reporting the last game while another window is in front.
+        if (self.actions or pack.feedback.driving or pack.hud) and foreground_exe() != target:
+            if self.monitor:
+                self.monitor.pedal = False
+                self.monitor.observe(None, 0)
+            self.engine.set_actions(())
+            self.engine.set_item(None)
+            self.live.set(f"{target} · paused in the background")
+            return
         if self.monitor:
             self.monitor.pedal = pedal
-            item, status = self.monitor.result
-            hud = self.monitor.detector.hud or {}
-            if hud and foreground_exe() != target:
-                self.engine.set_melee(None)
-                self.engine.set_item(None)
-                self.live.set(f"{target} · {status}")
-                return
-            if hud.get("driving") in self.effects and self.monitor.driving.active:
-                self.engine.set_melee(None)
-                self.engine.set_item(self.effects[hud["driving"]])
+            if pack.feedback.driving and self.monitor.driving.active:
+                self.engine.set_actions(())
+                self.engine.set_item(self.effects[pack.feedback.drive_preset])
                 self.live.set(f"{target} · Driving · automatic")
                 return
-            melee = hud.get("melee")
-            if melee and len(melee) == 2 and all(key in self.effects for key in melee):
-                self.engine.set_melee(tuple(self.effects[key] for key in melee))
-            if not item and hud.get("idle") in self.effects:
-                item = {"preset": hud["idle"]}
-                if status.startswith("Base profile"):
-                    status = "On foot · normal triggers"
-                    if hud.get("melee"):
-                        status += " · Square / X for melee"
-                    status += self.monitor.driving_error + self.monitor.detector.model_error
-            self.live.set(f"{target} · {status}")
-            effects = self.effects.get(item["preset"]) if item else None
-            if item and effects is None:
-                self.live.set(f"Unknown preset: {item['preset']}")
-            self.engine.set_item(effects)
+        self.engine.set_actions(self.actions)
+        if not self.monitor:
+            self.live.set(f"{target} · Controller input · no screen capture")
+            return
+        item, status = self.monitor.result
+        hud = pack.hud if pack.uses_icons and pack.hud else {}
+        if not item and hud.get("idle") in self.effects:
+            item = {"preset": hud["idle"]}
+            if status.startswith("Base profile"):
+                status = "On foot · " + ("normal triggers" if hud["idle"] == "off" else hud["idle"])
+                status += self.monitor.driving_error + self.monitor.detector.model_error
+        if self.actions:
+            status += " · Controller input"
+        self.live.set(f"{target} · {status}")
+        effects = self.effects.get(item["preset"]) if item else None
+        if item and effects is None:
+            self.live.set(f"Unknown preset: {item['preset']}")
+        self.engine.set_item(effects)
