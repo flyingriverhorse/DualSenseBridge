@@ -1,0 +1,294 @@
+{
+  "augmentation": {
+    "model_sha256": "487cfcb5c07c3e1e98ed941c43a67aa6db07002a95c0d599fbf7b0d99fcb710e",
+    "best_epoch": 24,
+    "errors": [
+      {
+        "file": "gsc04-007.pgm",
+        "expected": "gun_semi",
+        "predicted": "unknown"
+      },
+      {
+        "file": "gsc04-017.pgm",
+        "expected": "gun_semi",
+        "predicted": "unknown"
+      },
+      {
+        "file": "gsc04-031.pgm",
+        "expected": "gun_auto",
+        "predicted": "gun_semi"
+      },
+      {
+        "file": "gsc09-012.pgm",
+        "expected": "gun_semi",
+        "predicted": "unknown"
+      }
+    ],
+    "original": {
+      "count": 90,
+      "correct": 86,
+      "accuracy": 0.955556,
+      "macro_f1": 0.962521,
+      "known_rejected": 3,
+      "unknown_activated": 0,
+      "confusion": [
+        [
+          50,
+          0,
+          0,
+          3
+        ],
+        [
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          27
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 53,
+          "precision": 0.980392,
+          "recall": 0.943396,
+          "f1": 0.961538
+        },
+        "gun_auto": {
+          "support": 9,
+          "precision": 1.0,
+          "recall": 0.888889,
+          "f1": 0.941176
+        },
+        "gun_heavy": {
+          "support": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unknown": {
+          "support": 27,
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.947368
+        }
+      }
+    },
+    "translations": {
+      "count": 360,
+      "correct": 343,
+      "accuracy": 0.952778,
+      "macro_f1": 0.959882,
+      "known_rejected": 14,
+      "unknown_activated": 1,
+      "confusion": [
+        [
+          200,
+          0,
+          0,
+          12
+        ],
+        [
+          2,
+          32,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          107
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 212,
+          "precision": 0.985222,
+          "recall": 0.943396,
+          "f1": 0.963855
+        },
+        "gun_auto": {
+          "support": 36,
+          "precision": 1.0,
+          "recall": 0.888889,
+          "f1": 0.941176
+        },
+        "gun_heavy": {
+          "support": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unknown": {
+          "support": 108,
+          "precision": 0.884298,
+          "recall": 0.990741,
+          "f1": 0.934498
+        }
+      }
+    }
+  },
+  "no_augmentation": {
+    "model_sha256": "e5677d1e439fa88d846423cf5943cf55c45dc066c0691d33653caec8df37b5e6",
+    "best_epoch": 15,
+    "errors": [
+      {
+        "file": "gsc04-007.pgm",
+        "expected": "gun_semi",
+        "predicted": "unknown"
+      },
+      {
+        "file": "gsc04-017.pgm",
+        "expected": "gun_semi",
+        "predicted": "unknown"
+      },
+      {
+        "file": "gsc04-031.pgm",
+        "expected": "gun_auto",
+        "predicted": "gun_semi"
+      },
+      {
+        "file": "gsc09-012.pgm",
+        "expected": "gun_semi",
+        "predicted": "unknown"
+      }
+    ],
+    "original": {
+      "count": 90,
+      "correct": 86,
+      "accuracy": 0.955556,
+      "macro_f1": 0.962521,
+      "known_rejected": 3,
+      "unknown_activated": 0,
+      "confusion": [
+        [
+          50,
+          0,
+          0,
+          3
+        ],
+        [
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          27
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 53,
+          "precision": 0.980392,
+          "recall": 0.943396,
+          "f1": 0.961538
+        },
+        "gun_auto": {
+          "support": 9,
+          "precision": 1.0,
+          "recall": 0.888889,
+          "f1": 0.941176
+        },
+        "gun_heavy": {
+          "support": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unknown": {
+          "support": 27,
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.947368
+        }
+      }
+    },
+    "translations": {
+      "count": 360,
+      "correct": 317,
+      "accuracy": 0.880556,
+      "macro_f1": 0.78235,
+      "known_rejected": 39,
+      "unknown_activated": 2,
+      "confusion": [
+        [
+          181,
+          0,
+          0,
+          31
+        ],
+        [
+          2,
+          28,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          0,
+          2,
+          106
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 212,
+          "precision": 0.989071,
+          "recall": 0.853774,
+          "f1": 0.916456
+        },
+        "gun_auto": {
+          "support": 36,
+          "precision": 1.0,
+          "recall": 0.777778,
+          "f1": 0.875
+        },
+        "gun_heavy": {
+          "support": 4,
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5
+        },
+        "unknown": {
+          "support": 108,
+          "precision": 0.731034,
+          "recall": 0.981481,
+          "f1": 0.837945
+        }
+      }
+    }
+  }
+}
