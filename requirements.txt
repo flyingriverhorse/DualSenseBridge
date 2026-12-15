@@ -4,3 +4,5 @@ pystray
 pillow
 numpy
 pyaudiowpatch
+opencv-python-headless
+mss>=10.2

@@ -249,6 +249,9 @@ class App:
         self.gyro = GyroTab(nb, self.settings.get("gyro"), self.apply_gyro, engine.calibrate_gyro)
         nb.add(self.gyro, text="Gyro")
         engine.set_gyro(self.settings.get("gyro"))
+        from dynamic_tab import DynamicTab
+        self.dynamic = DynamicTab(nb, engine, self.profiles, os.path.join(SETTINGS_DIR, "profiles"))
+        nb.add(self.dynamic, text="Dynamic triggers")
         nb.add(opts, text="Settings")
         nb.bind("<<NotebookTabChanged>>", self.tab_changed)
         self.build_settings(opts, pad)
@@ -644,6 +647,7 @@ class App:
         self.root.focus_force()
 
     def quit(self):
+        self.dynamic.stop()
         self.watcher.stop()
         self.engine.shutdown()
         self.engine.join(timeout=3)
@@ -672,6 +676,7 @@ class App:
                 return
 
         s = self.engine.snapshot()
+        self.dynamic.tick(self.game, self.engine.want_xbox and s["model"] != "ds4")
         if s["connected"]:
             self.lbl_conn.config(text=f"● {s['name']} · {s['mode'] or '…'}", foreground="#1f7a3f")
             if s["battery"] is not None:

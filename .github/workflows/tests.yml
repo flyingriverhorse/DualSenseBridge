@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest numpy   # numpy: Bluetooth haptics tests
+      - run: pip install pytest numpy pillow opencv-python-headless
       - run: python -m pytest tests -q

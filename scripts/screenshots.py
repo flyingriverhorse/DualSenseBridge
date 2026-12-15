@@ -56,6 +56,7 @@ class DemoEngine:
 
     def set_xbox(self, on): self.want_xbox = on
     def set_profile(self, *a): pass
+    def set_item(self, *a): pass
     def set_light(self, *a): pass
     def set_react(self, on): pass
     def set_audio(self, *a): pass

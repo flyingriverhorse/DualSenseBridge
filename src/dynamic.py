@@ -1,0 +1,220 @@
+"""Game-specific HUD templates and stable, temporary trigger selection."""
+
+import json
+import os
+import re
+from pathlib import Path
+from uuid import uuid4
+
+import cv2
+import numpy as np
+from PIL import Image
+
+
+def bounds(client, region):
+    """Normalized x, y, width, height to desktop pixels for this game window."""
+    left, top, w, h = client
+    x, y, rw, rh = region
+    if not (0 <= x < x + rw <= 1.000001 and 0 <= y < y + rh <= 1.000001):
+        raise ValueError("Select an area inside the game window.")
+    width, height = round(w * rw), round(h * rh)
+    if min(width, height) < 8:
+        raise ValueError("Select an icon at least 8 pixels across.")
+    return left + round(w * x), top + round(h * y), width, height
+
+
+def signature(image):
+    # A fixed box allows different client sizes. Ignore HUD tint and overall brightness.
+    gray = cv2.resize(np.asarray(image.convert("L")), (80, 48), interpolation=cv2.INTER_AREA)
+    if gray.std() < 5:
+        raise ValueError("Too little contrast. Select the visible icon more closely.")
+    return gray
+
+
+class Pack:
+    """An editable per-executable pack, optionally seeded by the game's shipped folder."""
+
+    def __init__(self, root, exe, source=None):
+        exe = exe.strip().lower()
+        if (not re.fullmatch(r'[^<>:"/\\|?*\x00-\x1f]+\.exe', exe)
+                or exe.startswith(".") or (os.path.isreserved(exe) if hasattr(os.path, "isreserved")
+                                            else Path(exe).is_reserved())):
+            raise ValueError("Choose a game .exe file.")
+        self.exe = exe
+        self.folder = Path(root) / exe
+        self.path = self.folder / "profile.json"
+        path = self.path if self.path.is_file() else source
+        self.origin = path.parent if path else self.folder
+        data = json.loads(path.read_text(encoding="utf-8")) if path else {}
+        if not isinstance(data, dict):
+            raise ValueError("Invalid game profile.")
+        defaults = json.loads(source.read_text(encoding="utf-8")) if source and path != source else data
+        if not isinstance(defaults, dict):
+            raise ValueError("Invalid built-in profile.")
+        self.choices = defaults.get("choices", {})
+        self.hud = defaults.get("hud")
+        if not isinstance(self.choices, dict):
+            raise ValueError("Invalid preset suggestions.")
+        if self.hud is not None:
+            if (not isinstance(self.hud, dict) or not self.hud.get("region")
+                    or not isinstance(self.hud.get("shapes"), list) or not self.hud["shapes"]):
+                raise ValueError("Incomplete HUD settings.")
+            for shape in self.hud["shapes"]:
+                if (not isinstance(shape, dict) or not isinstance(shape.get("name"), str)
+                        or not isinstance(shape.get("preset"), str)
+                        or not isinstance(shape.get("aspect"), (float, int)) or not shape["aspect"] > 0
+                        or not re.fullmatch("[0-9]{24}", str(shape.get("density", "")))):
+                    raise ValueError("Invalid HUD shape.")
+        detection = data.get("detection", {})
+        if not isinstance(detection, dict):
+            raise ValueError("Invalid detection settings.")
+        self.region = detection.get("region") or (self.hud and self.hud["region"])
+        if self.hud and self.region != self.hud["region"]:
+            self.hud = None  # preserve an existing manually selected region
+        if self.region is not None:
+            bounds((0, 0, 10000, 10000), self.region)
+        self.enabled = path == self.path and detection.get("enabled") is True
+        self.items = data.get("items", [])
+        if not isinstance(self.items, list) or not all(
+                isinstance(i, dict) and all(isinstance(i.get(k), str) for k in ("name", "preset", "icon"))
+                for i in self.items):
+            raise ValueError("Invalid item list.")
+        if self.items and not self.region:
+            raise ValueError("Missing HUD region.")
+        self.local_icons = {i["icon"] for i in self.items} if path == self.path else set()
+
+    def image(self, item):
+        name = item["icon"]
+        if not re.fullmatch(r"icons/[\w.-]+\.png", name):
+            raise ValueError("Expected an icon inside icons/.")
+        path = (self.origin / name).resolve()
+        if self.origin.resolve() not in path.parents:
+            raise ValueError("Icon outside game folder.")
+        with Image.open(path) as image:
+            return image.convert("RGB")
+
+    def _localize(self):
+        if self.origin != self.folder:
+            for item in self.items:
+                self._write_icon(item, self.image(item))
+            self.origin = self.folder
+
+    def _write_icon(self, item, image):
+        (self.folder / "icons").mkdir(exist_ok=True, parents=True)
+        item["icon"] = f"icons/{uuid4().hex}.png"
+        image.save(self.folder / item["icon"])
+
+    def learn(self, name, preset, image):
+        name = name.strip()
+        if not name or not self.region:
+            raise ValueError("Select an icon and enter an item name.")
+        signature(image)
+        self._localize()
+        entry = {"name": name, "preset": preset}
+        self._write_icon(entry, image)
+        for index, old in enumerate(self.items):
+            if old["name"].casefold() == name.casefold():
+                self.items[index] = entry
+                break
+        else:
+            self.items.append(entry)
+
+    def save(self):
+        self._localize()
+        self.folder.mkdir(exist_ok=True, parents=True)
+        data = {"_exe": [self.exe], "detection": {"region": self.region, "enabled": self.enabled},
+                "items": self.items}
+        temp = self.path.with_suffix(".tmp")
+        temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        temp.replace(self.path)
+        # Retire only our own formerly referenced crops, after the new JSON is durable.
+        icons = {i["icon"] for i in self.items}
+        for old in self.local_icons - icons:
+            path = self.folder / old
+            if re.fullmatch(r"icons/[0-9a-f]{32}\.png", old) and self.folder.resolve() in path.resolve().parents:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        self.local_icons = icons
+
+
+def hud_icon(image):
+    """Find a bright HUD glyph independently of the changing background and counters."""
+    pixels = np.asarray(image.convert("RGB"))
+    h, w = pixels.shape[:2]
+    mask = (pixels.min(axis=2) >= 190).astype("uint8")
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    candidates = []
+    for i, (x, y, width, height, area) in enumerate(stats[1:], 1):
+        if (.08 * w <= width <= .51 * w and .11 * h < height < .37 * h
+                and 1.07 < width / height < 5 and .13 < area / (width * height) < .71
+                and .46 * w < x + width < .96 * w and y > 0 and y + height < h):
+            part = labels[y:y + height, x:x + width] == i
+            candidates.append(Image.fromarray(part.astype("uint8") * 255))
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def shape_match(icon, shapes):
+    # Compare coarse cell occupancy, not the original screenshot pixels.
+    grid = cv2.resize(np.asarray(icon), (6, 4), interpolation=cv2.INTER_AREA).flatten() / 255.
+    aspect = icon.width / icon.height
+    by_preset = {}
+    for shape in shapes:
+        ratio = aspect / shape["aspect"]
+        if not .82 <= ratio <= 1.22:
+            continue
+        density = np.array(list(shape["density"]), dtype=float) / 9
+        score = 1 - float(np.mean(np.abs(grid - density))) - .35 * abs(ratio - 1)
+        key = shape["preset"]
+        if key not in by_preset or score > by_preset[key][0]:
+            by_preset[key] = (score, shape)
+    ranked = sorted(by_preset.values(), key=lambda pair: pair[0], reverse=True)
+    if not ranked:
+        return None, 0.
+    score, shape = ranked[0]
+    if score < .83 or (len(ranked) > 1 and score - ranked[1][0] < .05):
+        return None, score
+    return shape, score
+
+
+class Detector:
+    def __init__(self, pack):
+        self.templates = [(item, signature(pack.image(item))) for item in pack.items]
+        self.hud = pack.hud
+        self.reset()
+
+    def reset(self):
+        self.active = self.previous = None
+        self.last_seen = 0
+
+    def match(self, image):
+        if self.hud:
+            image = hud_icon(image)
+            if image is None:
+                return None, 0.
+        try:
+            frame = signature(image)
+        except ValueError:
+            return None, 0.
+        scores = [(float(cv2.matchTemplate(frame, template, cv2.TM_CCOEFF_NORMED)[0, 0]), item)
+                  for item, template in self.templates]
+        if not scores or max(s for s, _ in scores) < .85:
+            if self.hud:
+                return shape_match(image, self.hud["shapes"])
+            return None, max([0.] + [s for s, _ in scores])
+        scores.sort(key=lambda pair: pair[0], reverse=True)
+        best, item = scores[0]
+        if len(scores) > 1 and best - scores[1][0] < .04:
+            return None, max(0., best)
+        return item, best
+
+    def update(self, image, now):
+        candidate, score = self.match(image)
+        if candidate and candidate == self.previous:
+            self.active = candidate
+            self.last_seen = now
+        elif now - self.last_seen >= 1:
+            self.active = None
+        self.previous = candidate
+        return self.active, score

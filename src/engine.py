@@ -55,6 +55,7 @@ class Engine(threading.Thread):
         # wishes set by the UI
         self.want_xbox = False
         self.profile_name = None
+        self._item = None
         self.l2_effect = None
         self.r2_effect = None
         self.light_mode = "auto"          # auto | custom | off
@@ -103,6 +104,12 @@ class Engine(threading.Thread):
 
     def set_xbox(self, on):
         self.want_xbox = bool(on)
+        if not on:
+            self.set_item(None)
+
+    def set_item(self, effects):
+        """Temporary HUD override, independent of the saved game profile."""
+        self._item = effects
 
     def set_profile(self, name, l2, r2):
         with self._lock:
@@ -307,6 +314,9 @@ class Engine(threading.Thread):
         if self._pad is not None:
             if now < self._kick_until:
                 return self._kick[0], self._kick[1], ""
+            item = self._item
+            if item is not None:
+                return item[0], item[1], ""
             if self.profile_name:
                 return self.l2_effect, self.r2_effect, ""
             return effect_off(), effect_off(), ""

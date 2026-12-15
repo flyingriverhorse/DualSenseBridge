@@ -4,7 +4,7 @@ Automatic game detection — watches which program is in the foreground.
 Every 2 seconds it asks Windows for the foreground window's process and reports
 its .exe name when it changes. The app then looks the name up:
   1. games the user set up with "Remember for this game" (settings.json), then
-  2. the "_exe" lists in profiles.json,
+  2. the "_exe" lists in the game folders,
 and switches the trigger profile and Xbox mode. Desktop, the app itself, launchers
 and other non-game programs are ignored, so alt-tabbing does not undo anything.
 """
@@ -29,11 +29,12 @@ IGNORE = {
 }
 
 
-def foreground_exe():
+def foreground_exe(hwnd=None):
     """Lower-case .exe name of the program owning the foreground window, or None."""
     try:
         user32, k32 = ctypes.windll.user32, ctypes.windll.kernel32
-        hwnd = user32.GetForegroundWindow()
+        if hwnd is None:
+            hwnd = user32.GetForegroundWindow()
         if not hwnd:
             return None
         pid = ctypes.c_ulong()
@@ -79,7 +80,7 @@ class GameWatcher(threading.Thread):
 
 
 def known_games(profiles):
-    """{exe: profile key} from the "_exe" lists in profiles.json."""
+    """{exe: profile key} from the game's "_exe" list."""
     table = {}
     for key, entry in profiles.items():
         if key.startswith("_") or not isinstance(entry, dict):

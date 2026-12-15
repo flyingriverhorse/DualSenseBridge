@@ -1,0 +1,354 @@
+"""Learn one HUD region per game and bind its icons to shared trigger presets."""
+
+import ctypes
+from pathlib import Path
+import tkinter as tk
+from tkinter import filedialog, ttk
+
+from PIL import Image, ImageTk
+
+from bridge_profiles import game_folders
+from dynamic import Pack, Detector, bounds, hud_icon
+from game_watch import foreground_exe, known_games
+from hud_capture import Monitor, capture_once, capture_status
+from output import effect_from_dict
+
+
+class DynamicTab(ttk.Frame):
+    def __init__(self, parent, engine, profiles, root):
+        super().__init__(parent, padding=10)
+        self.engine, self.root = engine, Path(root)
+        self.presets = profiles["_presets"]
+        self.effects = {name: tuple(effect_from_dict(p.get(k)) for k in ("L2", "R2"))
+                        for name, p in self.presets.items()}
+        folders = game_folders()
+        self.sources = {exe: folders.get(key) for exe, key in known_games(profiles).items()}
+        self.pack_data = self.crop = self.monitor = self.running = None
+        self.last_game = self.pending = None
+        self.f8_down = False
+        self.enabled, self.hotkey = tk.BooleanVar(), tk.BooleanVar()
+        self.name, self.preset = tk.StringVar(), tk.StringVar(value="gun_semi")
+        self.note = tk.StringVar(value="Pick a game executable to start.")
+        self.live = tk.StringVar(value="No active game.")
+        box = ttk.LabelFrame(self, text="1   Game", padding=8)
+        box.pack(fill="x")
+        row = ttk.Frame(box)
+        row.pack(fill="x")
+        saved = {p.parent.name for p in self.root.glob("*.exe/profile.json")}
+        self.games = ttk.Combobox(row, values=sorted(saved | set(self.sources)), width=28, state="readonly")
+        self.games.pack(side="left", fill="x", expand=True)
+        self.games.bind("<<ComboboxSelected>>", lambda _: self.open_game(self.games.get()))
+        ttk.Button(row, text="Browse…", command=self.browse).pack(side="left", padx=4)
+        ttk.Button(row, text="Last game", command=lambda: self.open_game(self.last_game)).pack(side="left")
+        ttk.Checkbutton(box, text="Switch triggers automatically for this game in Xbox mode",
+                        variable=self.enabled, command=self.toggle).pack(anchor="w", pady=(6, 0))
+
+        box = ttk.LabelFrame(self, text="2   Learn an item", padding=8)
+        box.pack(fill="x", pady=6)
+        self.instructions = ("Switch to the game during the countdown. On the first image, "
+                             "drag around the active icon. Leave out changing text and numbers.")
+        self.guide = ttk.Label(box, text=self.instructions, wraplength=410, justify="left")
+        self.guide.pack(anchor="w")
+        row = ttk.Frame(box)
+        row.pack(fill="x", pady=6)
+        self.timer = ttk.Button(row, text="Capture in 5 s", command=self.countdown)
+        self.timer.pack(side="left")
+        ttk.Button(row, text="Open screenshot…", command=self.open_image).pack(side="left", padx=5)
+        ttk.Checkbutton(row, text="F8 in game", variable=self.hotkey).pack(side="left")
+        row = ttk.Frame(box)
+        row.pack(fill="x")
+        self.preview = tk.Label(row, bg="#202833", fg="white", text="No icon", width=12, height=4)
+        self.preview.pack(side="left", padx=(0, 8))
+        fields = ttk.Frame(row)
+        fields.pack(side="left", fill="x", expand=True)
+        ttk.Label(fields, text="Item name").grid(row=0, column=0, sticky="w")
+        self.names = ttk.Combobox(fields, textvariable=self.name, width=21)
+        self.names.grid(row=0, column=1, sticky="ew", padx=5)
+        self.names.bind("<<ComboboxSelected>>", self.suggest_preset)
+        ttk.Label(fields, text="Preset").grid(row=1, column=0, sticky="w")
+        ttk.Combobox(fields, textvariable=self.preset, values=sorted(self.presets), width=18,
+                     state="readonly").grid(row=1, column=1, sticky="ew", padx=5, pady=4)
+        fields.columnconfigure(1, weight=1)
+        ttk.Button(fields, text="Save item", command=self.learn).grid(row=2, column=1, sticky="ew", padx=5)
+        ttk.Label(box, textvariable=self.note, wraplength=410, justify="left",
+                  foreground="#245995").pack(anchor="w", pady=(6, 0))
+
+        box = ttk.LabelFrame(self, text="3   Saved items", padding=8)
+        box.pack(fill="both", expand=True)
+        self.items = ttk.Treeview(box, columns=("name", "preset"), show="headings", height=5,
+                                  selectmode="browse")
+        for key in ("name", "preset"):
+            self.items.heading(key, text=key.title())
+            self.items.column(key, width=160)
+        scroll = ttk.Scrollbar(box, command=self.items.yview)
+        self.items.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.items.pack(fill="both", expand=True)
+        self.items.bind("<<TreeviewSelect>>", self.select)
+        row = ttk.Frame(box)
+        row.pack(fill="x", pady=(5, 0))
+        ttk.Button(row, text="Remove selected", command=self.remove).pack(side="left")
+        ttk.Button(row, text="Open folder", command=self.folder).pack(side="right")
+        ttk.Label(self, textvariable=self.live, wraplength=410, justify="left").pack(anchor="w", pady=6)
+
+    def load(self, exe):
+        return Pack(self.root, exe, self.sources.get(exe))
+
+    def suggest_preset(self, event=None):
+        if self.pack_data and self.name.get() in self.pack_data.choices:
+            self.preset.set(self.pack_data.choices[self.name.get()])
+
+    def browse(self):
+        path = filedialog.askopenfilename(filetypes=[("Game executable", "*.exe")])
+        if path:
+            self.open_game(Path(path).name.lower())
+
+    def open_game(self, exe):
+        if not exe:
+            self.note.set("Start the game first or use Browse.")
+            return
+        self.cancel()
+        self.hotkey.set(False)
+        self.guide.config(text=self.instructions)
+        try:
+            self.pack_data = self.load(exe)
+            self.names["values"] = list(self.pack_data.choices)
+            self.games.set(exe)
+            self.games["values"] = sorted(set(self.games["values"]) | {exe})
+            self.enabled.set(self.pack_data.enabled)
+            self.refresh()
+            self.note.set("Capture another item in the same HUD area." if self.pack_data.items
+                          else "Capture the game or open a screenshot to choose the icon area.")
+            if self.pack_data.hud:
+                self.guide.config(text="Automatic HUD detection · Pistol, Automatic and Heavy. "
+                                  "No capture required. To teach an override, capture a visible icon "
+                                  "and choose an item from the list.")
+                self.note.set("Built-in HUD detection ready. Enable switching above. "
+                              "Capture only to test or teach an extra icon.")
+        except (OSError, ValueError, TypeError) as exc:
+            self.games.set("")
+            self.pack_data = None
+            self.enabled.set(False)
+            self.refresh()
+            self.note.set(str(exc))
+
+    def refresh(self):
+        self.items.delete(*self.items.get_children())
+        if self.pack_data:
+            for i, item in enumerate(self.pack_data.items):
+                self.items.insert("", "end", iid=str(i), values=(item["name"], item["preset"]))
+        self.name.set("")
+        self.crop = None
+        self.preview.configure(image="", text="No icon", width=12, height=4)
+
+    def folder(self):
+        import os
+        if self.pack_data and self.pack_data.path.exists():
+            os.startfile(self.pack_data.folder)
+        else:
+            self.note.set("Save an item or enable built-in detection to create a local folder.")
+
+    def show_icon(self, image):
+        self.crop = image
+        thumbnail = image.copy()
+        thumbnail.thumbnail((88, 72))
+        self.photo = ImageTk.PhotoImage(thumbnail)
+        self.preview.configure(image=self.photo, width=90, height=74)
+
+    def select(self, event):
+        if self.items.selection():
+            item = self.pack_data.items[int(self.items.selection()[0])]
+            try:
+                self.show_icon(self.pack_data.image(item))
+                self.name.set(item["name"])
+                self.preset.set(item["preset"])
+                self.note.set("Save with the same name to update this item.")
+            except (OSError, ValueError) as exc:
+                self.note.set(str(exc))
+
+    def cancel(self):
+        if self.pending is not None:
+            self.after_cancel(self.pending)
+            self.pending = None
+        self.timer.config(text="Capture in 5 s", command=self.countdown)
+
+    def countdown(self, seconds=5, retries=100):
+        if not self.pack_data:
+            self.note.set("Choose a game first.")
+        elif seconds:
+            self.timer.config(text=f"Cancel ({seconds})", command=self.cancel)
+            self.pending = self.after(1000, self.countdown, seconds - 1)
+        elif (current := foreground_exe()) != self.pack_data.exe:
+            if retries:
+                self.note.set(capture_status(self.pack_data.exe, current))
+                self.timer.config(text="Cancel", command=self.cancel)
+                self.pending = self.after(250, self.countdown, 0, retries - 1)
+            else:
+                self.cancel()
+                self.note.set(f"Could not find {self.pack_data.exe} in front. "
+                              "Start the game, use Last game, or open a screenshot.")
+        else:
+            self.pending = None
+            self.cancel()
+            self.capture()
+
+    def capture(self):
+        pack = self.pack_data
+        try:
+            region = pack.region if pack.items or pack.hud else None
+            image = capture_once(pack.exe, region)
+            if region:
+                self.use_crop(image)
+            else:
+                self.pick_area(image)
+        except Exception as exc:
+            self.note.set(f"Capture failed · {type(exc).__name__} · {exc}")
+        self.winfo_toplevel().deiconify()
+        self.winfo_toplevel().lift()
+
+    def open_image(self):
+        if not self.pack_data:
+            self.note.set("Choose a game first.")
+            return
+        self.cancel()
+        path = filedialog.askopenfilename(filetypes=[("Screenshot", "*.png *.jpg *.jpeg *.bmp")])
+        if path:
+            try:
+                with Image.open(path) as source:
+                    image = source.convert("RGB")
+                if self.pack_data.items or self.pack_data.hud:
+                    self.use_frame(image, self.pack_data.region)
+                else:
+                    self.pick_area(image)
+            except (OSError, ValueError, TypeError) as exc:
+                self.note.set(str(exc))
+
+    def pick_area(self, image):
+        dialog = tk.Toplevel(self)
+        dialog.title("Drag around the active icon · Esc to cancel")
+        dialog.transient(self.winfo_toplevel())
+        scaled = image.copy()
+        scaled.thumbnail((int(self.winfo_screenwidth() * .85), int(self.winfo_screenheight() * .8)))
+        w, h = scaled.size
+        canvas = tk.Canvas(dialog, width=w, height=h, highlightthickness=0, cursor="crosshair")
+        canvas.pack()
+        canvas.photo = ImageTk.PhotoImage(scaled)
+        canvas.create_image(0, 0, image=canvas.photo, anchor="nw")
+        outline = canvas.create_rectangle(0, 0, 0, 0, outline="#1cfaac", width=2)
+        start = [0, 0]
+
+        def finish(event):
+            x, right = sorted((start[0], min(w, max(0, event.x))))
+            y, bottom = sorted((start[1], min(h, max(0, event.y))))
+            try:
+                self.use_frame(image, (x / w, y / h, (right - x) / w, (bottom - y) / h))
+            except ValueError as exc:
+                dialog.title(str(exc))
+                return
+            dialog.destroy()
+
+        def begin(event):
+            start[:] = event.x, event.y
+
+        canvas.bind("<Button-1>", begin)
+        canvas.bind("<B1-Motion>", lambda e: canvas.coords(outline, *start, e.x, e.y))
+        canvas.bind("<ButtonRelease-1>", finish)
+        dialog.bind("<Escape>", lambda _: dialog.destroy())
+        dialog.grab_set()
+        dialog.focus_force()
+
+    def use_frame(self, image, region):
+        x, y, w, h = bounds((0, 0, *image.size), region)
+        self.pack_data.region = region
+        self.use_crop(image.crop((x, y, x + w, y + h)))
+
+    def use_crop(self, image):
+        self.items.selection_remove(*self.items.selection())
+        self.name.set("")
+        match, score = Detector(self.pack_data).match(image)
+        if self.pack_data.hud:
+            image = hud_icon(image)
+            if image is None:
+                self.refresh()
+                self.note.set("No clear item icon in the lower right. Try again with the HUD visible.")
+                return
+            if match:
+                self.preset.set(match["preset"])
+        self.show_icon(image)
+        name = match["name"] if match else "No match"
+        self.note.set(f"{name} ({score:.0%}) · Enter an item name and choose its preset.")
+
+    def persist(self, message):
+        try:
+            self.pack_data.save()
+            self.stop()
+            self.refresh()
+            self.note.set(message)
+        except (OSError, ValueError) as exc:
+            self.open_game(self.pack_data.exe)
+            self.note.set(f"Could not save · {exc}")
+
+    def learn(self):
+        if self.crop is None or not self.name.get().strip():
+            self.note.set("Capture an icon and enter an item name first.")
+            return
+        try:
+            self.pack_data.learn(self.name.get(), self.preset.get(), self.crop)
+            self.persist("Saved. Capture another item or enable automatic switching above.")
+        except (ValueError, OSError) as exc:
+            self.note.set(str(exc))
+
+    def remove(self):
+        if self.items.selection():
+            self.pack_data.items.pop(int(self.items.selection()[0]))
+            if not self.pack_data.items and not self.pack_data.hud:
+                self.pack_data.region = None
+                self.pack_data.enabled = False
+                self.enabled.set(False)
+            self.persist("Removed." if self.pack_data.hud else "Removed. Remove all items to select a new HUD area.")
+
+    def toggle(self):
+        if not self.pack_data or not (self.pack_data.items or self.pack_data.hud):
+            self.enabled.set(False)
+            self.note.set("Save an item first.")
+            return
+        self.pack_data.enabled = self.enabled.get()
+        self.persist("Automatic switching enabled." if self.enabled.get() else "Automatic switching off.")
+
+    def stop(self):
+        if self.monitor:
+            self.monitor.done.set()
+            self.monitor = None
+            self.engine.set_item(None)
+        self.running = None
+
+    def tick(self, exe, xbox):
+        self.last_game = exe
+        if self.hotkey.get() and self.pack_data and self.pending is None:
+            down = bool(ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8000)
+            if down and not self.f8_down and foreground_exe() == self.pack_data.exe:
+                self.capture()
+            self.f8_down = down
+        target = exe if xbox else None
+        if target != self.running:
+            self.stop()
+            self.running = target
+            if target:
+                try:
+                    pack = self.load(target)
+                    if pack.enabled and (pack.items or pack.hud) and pack.region:
+                        self.monitor = Monitor(pack)
+                        self.monitor.start()
+                    else:
+                        self.live.set(f"{target} · automatic switching off")
+                except (ValueError, OSError, TypeError) as exc:
+                    self.live.set(f"Cannot load {target} · {exc}")
+        if not target:
+            self.live.set("Waiting for a game in Xbox mode.")
+        if self.monitor:
+            item, status = self.monitor.result
+            self.live.set(f"{target} · {status}")
+            effects = self.effects.get(item["preset"]) if item else None
+            if item and effects is None:
+                self.live.set(f"Unknown preset: {item['preset']}")
+            self.engine.set_item(effects)

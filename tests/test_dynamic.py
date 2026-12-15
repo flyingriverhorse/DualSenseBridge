@@ -1,0 +1,174 @@
+"""Game folders, HUD recognition and temporary effects. No hardware needed."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+import bridge_profiles
+from engine import Engine
+
+
+def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
+    catalog = tmp_path / "profiles.json"
+    catalog.write_text('{"legacy": {"preset": "off"}}')
+    monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
+    folder = tmp_path / "profiles" / "example"
+    folder.mkdir(parents=True)
+    (folder / "profile.json").write_text(json.dumps({
+        "preset": "bow", "_variants": {"example_soft": {"preset": "light_all"}}}))
+    assert bridge_profiles.read_profiles() == {
+        "legacy": {"preset": "off"}, "example": {"preset": "bow"},
+        "example_soft": {"preset": "light_all"}}
+
+
+def test_shipped_catalog():
+    assert (Path(bridge_profiles.profiles_path()).parent / "profiles/atomic_heart/profile.json").exists()
+    p = bridge_profiles.read_profiles()
+    assert p["atomic_heart_auto"]["preset"] == "gun_auto"
+    assert p["atomic_heart"]["preset"] == "gun_semi"
+
+
+def icon(vertical=False):
+    data = np.zeros((24, 32), dtype=np.uint8)
+    data[2:22, 12:20] = 220
+    if not vertical:
+        data = np.rot90(data).copy()
+    return Image.fromarray(data).resize((32, 24))
+
+
+def test_bounds():
+    from dynamic import bounds
+    assert bounds((-100, 50, 200, 80), (.5, .25, .4, .5)) == (0, 70, 80, 40)
+    for bad in [(0, 0, 0, .2), (-.1, 0, .1, .2), (.9, 0, .2, .2)]:
+        with pytest.raises(ValueError):
+            bounds((0, 0, 200, 100), bad)
+
+
+def test_save_learn_switch_and_reset(tmp_path):
+    from dynamic import Pack, Detector
+    pack = Pack(tmp_path, "Example.exe")
+    pack.region = (.3, .4, .1, .2)
+    pack.learn("First", "bow", icon())
+    pack.learn("Second", "light_all", icon(True))
+    pack.enabled = True
+    pack.save()
+    other = Pack(tmp_path, "other.exe")
+    assert not other.items and not other.enabled
+    loaded = Pack(tmp_path, "example.exe")
+    assert loaded.enabled and tuple(loaded.region) == pack.region
+    detector = Detector(loaded)
+    assert detector.update(icon(), 0)[0] is None
+    assert detector.update(icon().resize((64, 48)), .15)[0]["preset"] == "bow"
+    assert detector.update(icon(True), .3)[0]["name"] == "First"
+    assert detector.update(icon(True), .45)[0]["name"] == "Second"
+    blank = Image.new("L", (32, 24), 100)
+    assert detector.update(blank, .6)[0]["name"] == "Second"
+    assert detector.update(blank, 2)[0] is None
+    loaded.learn("Second", "bow", icon(True))
+    assert len(loaded.items) == 2
+    assert loaded.items[1]["preset"] == "bow"
+    loaded.save()
+    assert len(list((loaded.folder / "icons").glob("*.png"))) == 2
+    loaded.items.clear()
+    loaded.save()
+    assert not list((loaded.folder / "icons").glob("*.png"))
+
+
+def test_reject_blank_ambiguous_and_unsafe(tmp_path):
+    from dynamic import Pack, Detector
+    with pytest.raises(ValueError):
+        Pack(tmp_path, "../bad.exe")
+    pack = Pack(tmp_path, "test.exe")
+    pack.region = (0, 0, .1, .1)
+    with pytest.raises(ValueError):
+        pack.learn("blank", "off", Image.new("L", (12, 12)))
+    pack.learn("one", "bow", icon())
+    pack.learn("two", "light_all", icon())
+    d = Detector(pack)
+    d.update(icon(), 0)
+    assert d.update(icon(), .2)[0] is None
+    pack.items[0]["icon"] = "../outside.png"
+    with pytest.raises(ValueError):
+        Detector(pack)
+
+
+def test_engine_item_is_temporary():
+    e = Engine()
+    e._pad = object()
+    e.set_profile("original", b"a", b"b")
+    e.set_item((b"x", b"y"))
+    assert e._triggers(1)[:2] == (b"x", b"y")
+    assert e.profile_name == "original"
+    e._preview = (b"p", b"q")
+    assert e._triggers(1)[:2] == (b"p", b"q")
+    e._preview = None
+    e.set_item(None)
+    assert e._triggers(1)[:2] == (b"a", b"b")
+    e.set_item((b"x", b"y"))
+    e._pad = None
+    assert e._triggers(1)[:2] == (None, None)
+    e.set_xbox(False)
+    e._pad = object()
+    assert e._triggers(1)[:2] == (b"a", b"b")
+
+
+def test_monitor_loses_focus_and_recovers(tmp_path):
+    from dynamic import Pack
+    from hud_capture import Monitor
+    pack = Pack(tmp_path, "example.exe")
+    pack.region = (.3, .4, .1, .2)
+    pack.learn("First", "bow", icon())
+    pack.learn("Second", "light_all", icon(True))
+    monitor = Monitor(pack)
+    monitor.observe(icon(), 0)
+    monitor.observe(icon(), .15)
+    assert monitor.result[0]["preset"] == "bow"
+    monitor.observe(None, .16)
+    assert monitor.result[0] is None
+    monitor.observe(icon(), .2)
+    assert monitor.result[0] is None
+    monitor.observe(icon(True), .35)
+    monitor.observe(icon(True), .5)
+    assert monitor.result[0]["preset"] == "light_all"
+
+
+def test_imported_templates_stay_local(tmp_path):
+    from dynamic import Pack, Detector
+    original = Pack(tmp_path / "source", "test.exe")
+    original.region = (.3, .4, .1, .2)
+    original.learn("First", "bow", icon())
+    original.enabled = True
+    original.save()
+    copied = Pack(tmp_path / "dest", "test.exe", original.path)
+    assert not copied.enabled
+    copied.save()
+    reloaded = Pack(tmp_path / "dest", "test.exe")
+    assert Detector(reloaded).match(icon())[0]["preset"] == "bow"
+    assert reloaded.origin != original.origin
+
+
+def test_capture_waits_and_never_grabs_wrong_window(monkeypatch):
+    import hud_capture
+    from types import SimpleNamespace
+    calls = []
+    user = SimpleNamespace(GetForegroundWindow=lambda: 1, IsIconic=lambda _: False)
+    monkeypatch.setattr(hud_capture.ctypes, "windll", SimpleNamespace(user32=user), raising=False)
+    monkeypatch.setattr(hud_capture, "foreground_exe", lambda hwnd: "other.exe")
+    assert hud_capture.grab_game(SimpleNamespace(grab=calls.append), "game.exe") is None
+    assert not calls
+    assert hud_capture.capture_status("game.exe", "other.exe") == "Waiting for game.exe · in front: other.exe"
+
+
+def test_capture_fallback_skips_black_frame(monkeypatch):
+    import hud_capture
+    from types import SimpleNamespace
+    from PIL import ImageGrab
+    screen = SimpleNamespace(grab=lambda box: SimpleNamespace(size=(32, 24), bgra=bytes(32 * 24 * 4)))
+    monkeypatch.setattr(ImageGrab, "grab", lambda bbox, all_screens: icon())
+    assert hud_capture.read_frame(screen, (10, 20, 32, 24)).getbbox()
+    monkeypatch.setattr(ImageGrab, "grab", lambda bbox, all_screens: Image.new("RGB", (32, 24)))
+    with pytest.raises(ValueError, match="borderless"):
+        hud_capture.read_frame(screen, (10, 20, 32, 24))

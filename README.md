@@ -10,6 +10,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **One click to switch back**: turn Xbox mode off and the DualSense is a normal DualSense again, with full native support in games like Silent Hill 2 or Sony's PC ports
 - **Trigger profiles (experimental)**: adaptive-trigger feel (resistance, weapon click, buzz) for 50+ games, with several feel presets
 - **Profile editor**: build your own L2 / R2 effects with sliders and feel every change on the controller live; save them for any game, including games that are not on the list
+- **Dynamic triggers** can switch effects when the active item icon changes. Teach the app the icons for your game and HUD layout.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
 - **Controls**: stick and trigger deadzones (stick drift), and remap any button (e.g. Touchpad → Back)
 - **Sound to vibration (experimental)**: feel the game's audio.
@@ -90,14 +91,28 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 **Rule of thumb:** game expects an Xbox controller → Xbox mode **on**. Game supports DualSense natively → Xbox mode **off**, and play over USB.
 
+## Dynamic triggers (experimental)
+
+Use a DualSense in Xbox mode and a game that shows a distinct active item icon. The included game profiles provide base effects. Teach the icons for your own HUD before turning on detection.
+
+1. Start the game, then select **Dynamic triggers → Last game** or browse to its actual game executable. Use the same HUD scale for all items.
+2. Click **Capture in 5 s** and switch back to the game. If the game is still in the background after five seconds, capture waits up to 25 more seconds for it. Alternatively, check **F8 in game** and press F8 with the game in front, or open a screenshot of the entire game client.
+3. On the first image, drag tightly around the active icon. Exclude counters, changing text and other slots. Name the item, pick a preset and **Save item**.
+4. Change items and capture again. Later captures reuse the same area. Try `gun_semi` and `gun_auto` for two distinct R2 effects. Open another screenshot to check the match without a controller.
+5. Check **Switch triggers automatically for this game in Xbox mode**. For an unlisted game, choose a base profile on the Controller tab and use **Remember for this game**. Return to the game. The tab shows the last match when you switch back.
+
+The app samples only the selected rectangle about every 150 ms while the game is in front. Two consecutive matches select an effect. Ambiguous matches are ignored. After one second without confirmation the base effect returns. Switching away pauses detection and clears the override. If capture is blank, try borderless windowed mode. Hidden or moving icons, different HUD scales and changing backgrounds can prevent recognition.
+
+Calibration uses a full game image in memory for the initial selection. Only saved icon crops and their mappings go to `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. **Open folder** shows the local pack. Select an item and save under the same name to update its preset. Removing every item lets you select a new region. The F8 option lasts for the current editing session and does not block the game's own F8 action.
+
 ## Trigger profiles (experimental)
 
 > **These profiles are first guesses.** They are based on each game's default controls and have not been tested in every game. If a profile feels wrong, tune it in the **Profile editor**, then **Copy JSON** and send it in an issue or a pull request.
 
-Profiles live in [`profiles.json`](profiles.json). Each game points to a shared **preset** and can override L2 or R2:
+Shared presets live in [`profiles.json`](profiles.json). Each game has a [folder](profiles) with its own `profile.json`, optional `_variants` and L2 or R2 overrides. The loader also accepts older single-file profiles. For example, [Dead Space](profiles/dead_space/profile.json) uses this entry.
 
 ```json
-"dead_space": {"_controls": "L2 Aim, R2 Fire", "preset": "shooter_heavy"}
+{"_controls": "L2 Aim, R2 Fire", "preset": "gun_heavy"}
 ```
 
 | Preset | Feel | Games |
@@ -204,7 +219,8 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ```
 DualSenseBridge/
-├── profiles.json          trigger profiles (edit me)
+├── profiles.json          shared presets and native games
+├── profiles/              one folder per game with profile.json
 ├── requirements.txt
 ├── src/
 │   ├── app.py             window + tray icon (entry point)
@@ -213,7 +229,10 @@ DualSenseBridge/
 │   ├── bridge.py          DualSense → Xbox mapping, command-line bridge
 │   ├── output.py          rumble, trigger effects, Bluetooth CRC32
 │   ├── hiding.py          HidHide control
-│   ├── bridge_profiles.py reads profiles.json
+│   ├── bridge_profiles.py reads shared presets and game folders
+│   ├── dynamic.py         per-game icons and OpenCV matching
+│   ├── hud_capture.py     foreground game capture worker
+│   ├── dynamic_tab.py     item calibration and automatic switching
 │   ├── audio_haptics.py   sound to vibration (WASAPI loopback → motors / HD haptics)
 │   ├── bt_haptics.py      HD haptics over Bluetooth (report 0x32, experimental)
 │   ├── mapping.py         button remapping, stick and trigger deadzones
