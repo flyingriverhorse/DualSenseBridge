@@ -26,3 +26,11 @@ PowerPyx supplies the training articles. Validation uses Interface In Game, Gosu
 | Timing | 25 of 30 steps matched. All five differences came from the sequence using the [small video preview](images/ytr05-002.jpg). |
 
 The small preview is a real case where item checks resumed too soon. Menu accuracy alone would hide this problem because most frames have no wheel. Confirm more layouts on new recordings before considering a release.
+
+## Shifted overlay experiment
+
+The [revised profile](layout_jitter/models/profile.json) keeps the hybrid map model and uses the new RGB wheel model. See the [training comparison](layout_jitter/models/csv/selection.csv) and [training record](layout_jitter/models/training.json).
+
+- The [first test repeated](layout_jitter/evaluation/summary.json) found all three open wheels and passed 30 of 30 timing steps. That test had already been used to diagnose the original failure.
+- The [54 new images](csv/confirmation.csv) include two open wheels and one held map. Both the [first run](confirmation/summary.json) and the [second run](layout_jitter/confirmation/summary.json) found these. A [satchel screen](images/rvid08-000.jpg) caused a false pause and a [catalogue](images/rmenu01-001.jpg) was mistaken for a held map.
+- Inspect the [individual predictions](layout_jitter/confirmation/csv/predictions.csv) and [two timing sequences](layout_jitter/confirmation/csv/sequences.csv). The latter matched 20 of 20 expected steps.

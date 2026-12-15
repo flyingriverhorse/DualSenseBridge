@@ -94,7 +94,12 @@ def output_state(manager: DetectionManager) -> tuple[str, bool]:
 def run_sequence(game: str, frames: list[Frame], manager: DetectionManager) -> list[dict]:
     """Build controlled sequences from stills. Repeated observations only test timing."""
     keyed = {frame.path.stem: frame for frame in frames}
-    idle, held = (keyed[name] for name in SCENES[game])
+    extra = {
+        "metro_exodus": ("et-m-002", "mvt04-001"),
+        "red_dead_redemption_2": ("rvid05-001", "rxt01-001"),
+    }
+    fixtures = extra if frames[0].split == "confirmation" else SCENES
+    idle, held = (keyed[name] for name in fixtures[game])
     if idle.equipment != "unknown" or held.equipment != "map":
         raise ValueError("Check sequence labels.")
     log = []
@@ -179,14 +184,15 @@ def observe(
 
 
 def replay(
-    game: str, models: Path, rows: list[Frame] | None = None
+    game: str, models: Path, *, confirmation: bool = False
 ) -> tuple[dict, list[dict], list[dict]]:
     """Evaluate the test split and the timing fixtures without accessing real settings."""
     frames = load(game)
-    audit(frames)
+    rows = (
+        load(game, confirmation=True) if confirmation else [f for f in frames if f.split == "test"]
+    )
+    audit(frames + rows if confirmation else frames)
     jobs = selected(game, models)
-    if rows is None:
-        rows = [f for f in frames if f.split == "test"]
     profile = create_profile(game, jobs)
     if json.loads((models / "profile.json").read_text(encoding="utf-8")) != profile:
         raise ValueError(f"{game} profile does not match the recorded training settings.")
@@ -194,11 +200,7 @@ def replay(
         pack = Pack(Path(temp), "offline.exe", models / "profile.json")
         manager = DetectionManager(pack)
         records = observe(game, frames, rows, models, jobs, manager)
-        steps = (
-            run_sequence(game, rows, manager)
-            if set(SCENES[game]) <= {f.path.stem for f in rows}
-            else []
-        )
+        steps = run_sequence(game, rows, manager)
     measurements = {job.name: (job.name, job.labels) for job in jobs}
     measurements.update(
         geometry=measurements["menu"],
@@ -235,8 +237,10 @@ def save(folder: Path, report: dict, records: list[dict], steps: list[dict]) -> 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--models", type=Path, help="Directory holding custom game runs")
+    parser.add_argument("--layout-jitter", action="store_true", help="Select the second experiment")
     parser.add_argument(
-        "--models", type=Path, default=ROOT, help="Directory holding the game subdirectories"
+        "--confirmation", action="store_true", help="Use the fresh set of screenshots"
     )
     parser.add_argument(
         "--output", type=Path, help="Write per-frame predictions under a fresh folder"
@@ -247,14 +251,19 @@ if __name__ == "__main__":
     args = parser.parse_args()
     cv2.setNumThreads(1)
     for game in GAMES:
-        report, records, steps = replay(game, args.models / game / "models")
+        base = ROOT / game
+        if args.layout_jitter:
+            base = base / "layout_jitter"
+        result = "confirmation" if args.confirmation else "evaluation"
+        run = args.models / game if args.models else base
+        report, records, steps = replay(game, run / "models", confirmation=args.confirmation)
         print(game)
         for key, metrics in report.items():
             total = metrics.get("total", metrics.get("steps"))
             print(f"  {key}: {metrics['correct']}/{total}", metrics.get("confusion", ""))
         if args.output:
-            save(args.output / game / "evaluation", report, records, steps)
+            save(args.output / game / result, report, records, steps)
         if args.check:
-            path = ROOT / game / "evaluation/summary.json"
+            path = base / result / "summary.json"
             if report != json.loads(path.read_text(encoding="utf-8")):
                 raise SystemExit(f"New {game} results differ from {path}.")

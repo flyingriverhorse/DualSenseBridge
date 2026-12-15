@@ -63,3 +63,20 @@ def test_candidate_ranking_refuses_any_test_image(tmp_path):
         rank(
             job, SceneModel.__new__(SceneModel), [replace(reserved, path=tmp_path / "missing.jpg")]
         )
+
+
+def test_layout_jitter_keeps_maps_fixed_and_adds_shifted_validation_crops():
+    from .selection import views
+
+    frame = next(row for row in load(GAMES[0]) if row.split == "validation" and row.hud == "book")
+    base = tasks(GAMES[0])
+    revised = tasks(GAMES[0], layout_jitter=True)
+    assert base[0] == revised[0]
+    for job in revised[1:]:
+        image = job.crop(frame)
+        checks = views(image, job.layout_jitter)
+        assert len(checks) == 8
+        assert checks[0].tobytes() == image.tobytes()
+        assert all(im.size == image.size for im in checks[4:])
+        assert len({im.tobytes() for im in checks[4:]}) == 4
+        assert len(views(image)) == 4

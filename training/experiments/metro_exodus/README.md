@@ -27,3 +27,11 @@ Training uses PowerPyx walkthroughs. Validation uses a different PowerPyx chapte
 | Timing | 10 of 10 steps matched the fixture with [the one open selector](images/psu-196.jpg). |
 
 Several source images have a different aspect ratio. Compare the book in [this training frame](images/ppmv-006.jpg) and [this missed test frame](images/psu-000.jpg). It shifts vertically within the fixed input box. These tests cover individual screenshots and cannot establish reliability in a live game.
+
+## Shifted overlay experiment
+
+The [revised profile](layout_jitter/models/profile.json) uses the same RGB map model, a hybrid RGB and edge menu classifier and a separate edge model for prompt measurements. See the [training comparison](layout_jitter/models/csv/selection.csv) and [training record](layout_jitter/models/training.json).
+
+- On the [original test repeated](layout_jitter/evaluation/summary.json), HUD results improved from 175/212 to 211/212. Incorrect menu pauses fell from eight to one. The [full-screen map](images/iig-m-033.jpg) is still a false pause.
+- On the [85 new images](csv/confirmation.csv), the [first run](confirmation/summary.json) found the open selector and made seven false pauses. The [second run](layout_jitter/confirmation/summary.json) found it without a false pause. It misread [another prompt](images/et-d-011.jpg) as a book and [this scene](images/et-y-006.jpg) as a map. All 11 books were found. There were no bag prompts in this set.
+- Inspect [each new prediction](layout_jitter/confirmation/csv/predictions.csv) and the [ten-step trace](layout_jitter/confirmation/csv/sequences.csv). The [open selector](images/mvt04-000.jpg) comes from a small video preview.

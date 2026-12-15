@@ -23,6 +23,7 @@ class Task:
     labels: tuple[str, ...]
     confidence: float = 0.85
     features: str = "rgb"
+    layout_jitter: bool = False
 
     def crop(self, frame: Frame) -> Image.Image:
         """Apply the exact same coordinate rounding as desktop capture."""
@@ -44,18 +45,36 @@ class Task:
         return self.labels[-1 if index is None else index], score
 
 
-def tasks(game: str) -> list[Task]:
+def tasks(game: str, *, layout_jitter: bool = False) -> list[Task]:
     """The game controls the framing. Prompts never select controller presets."""
     if game == "metro_exodus":
         return [
             Task("equipment", (0.045, 0.065, 0.91, 0.79), (96, 64), ("map", "unknown")),
-            Task("menu", (0.0195, 0.7019, 0.161, 0.2862), (48, 48), ("open", "closed")),
-            Task("hud", (0.505, 0.65, 0.065, 0.11), (48, 48), ("book", "bag", "unknown")),
+            Task(
+                "menu",
+                (0.0195, 0.7019, 0.161, 0.2862),
+                (48, 48),
+                ("open", "closed"),
+                layout_jitter=layout_jitter,
+            ),
+            Task(
+                "hud",
+                (0.505, 0.65, 0.065, 0.11),
+                (48, 48),
+                ("book", "bag", "unknown"),
+                layout_jitter=layout_jitter,
+            ),
         ]
     if game == "red_dead_redemption_2":
         return [
             Task("equipment", (0.005, 0.11, 0.99, 0.745), (96, 64), ("map", "unknown")),
-            Task("menu", (0.29, 0.155, 0.42, 0.75), (64, 64), ("open", "closed")),
+            Task(
+                "menu",
+                (0.29, 0.155, 0.42, 0.75),
+                (64, 64),
+                ("open", "closed"),
+                layout_jitter=layout_jitter,
+            ),
         ]
     raise ValueError(f"No visual tasks for {game}")
 
@@ -69,9 +88,14 @@ def selected(game: str, folder: Path) -> list[Task]:
     for base in tasks(game):
         details = report["results"][base.name]
         params = details["task"]
+        params.setdefault("layout_jitter", False)
         width, height = params["size"]
         job = replace(
-            base, size=(width, height), features=params["features"], confidence=params["confidence"]
+            base,
+            size=(width, height),
+            features=params["features"],
+            confidence=params["confidence"],
+            layout_jitter=params["layout_jitter"],
         )
         if json.loads(json.dumps(asdict(job))) != params:
             raise ValueError(f"Region or labels changed for {base.name}")

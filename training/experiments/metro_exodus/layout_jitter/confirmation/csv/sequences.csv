@@ -1,0 +1,11 @@
+case,seconds,frame,paused,expected_pause,held,expected_item,passed
+mvt04-000.jpg,0.0,et-m-002.jpg,False,False,unknown,unknown,True
+mvt04-000.jpg,0.1,et-m-002.jpg,False,False,unknown,unknown,True
+mvt04-000.jpg,0.2,mvt04-000.jpg,True,True,unknown,unknown,True
+mvt04-000.jpg,0.3,mvt04-001.jpg,True,True,unknown,unknown,True
+mvt04-000.jpg,0.4,mvt04-001.jpg,False,False,unknown,unknown,True
+mvt04-000.jpg,0.5,mvt04-001.jpg,False,False,map,map,True
+mvt04-000.jpg,0.6,mvt04-000.jpg,True,True,map,map,True
+mvt04-000.jpg,0.7,et-m-002.jpg,True,True,map,map,True
+mvt04-000.jpg,0.8,et-m-002.jpg,False,False,map,map,True
+mvt04-000.jpg,1.9,et-m-002.jpg,False,False,unknown,unknown,True

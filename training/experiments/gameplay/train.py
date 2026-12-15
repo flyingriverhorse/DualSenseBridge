@@ -85,11 +85,26 @@ def inputs(job: Task, frames: list[Frame], device: str) -> tuple[torch.Tensor, t
     return torch.from_numpy(np.stack(images)).to(device), labels
 
 
-def augment(x: torch.Tensor, hybrid: bool) -> torch.Tensor:
+def flat_negatives(x: torch.Tensor, fallback: torch.Tensor) -> torch.Tensor:
+    """Include blank panels and thin dividers as counterexamples for pause overlays."""
+    n, _, height, width = x.shape
+    r = torch.rand(n, 6, 1, 1, device=x.device)
+    background = r[:, 0:1].square()
+    u = torch.arange(width, device=x.device) / width
+    v = torch.arange(height, device=x.device).view(height, 1) / height
+    stripe = ((u - r[:, 1:2]).abs() < 0.018) | ((v - r[:, 2:3]).abs() < 0.02)
+    panel = torch.where(stripe & (r[:, 3:4] < 0.6), r[:, 4:5], background)
+    use = fallback.view(-1, 1, 1, 1) & (r[:, 5:6] < 0.22)
+    return torch.where(use, panel, x)
+
+
+def augment(x: torch.Tensor, job: Task, labels: torch.Tensor) -> torch.Tensor:
     """Jitter exposure and framing on the training batch only. Never mirror the HUD."""
     n = len(x)
     device = x.device
-    if hybrid:
+    if job.layout_jitter:
+        x = flat_negatives(x, labels == len(job.labels) - 1)
+    if job.features == "hybrid":
         x = x.clamp(1e-5, 1) ** (0.55 + 1.30 * torch.rand(n, 1, 1, 1, device=device))
     params = torch.rand(n, 5, device=device)
     zoom = 0.94 + 0.12 * params[:, 0]
@@ -97,8 +112,20 @@ def augment(x: torch.Tensor, hybrid: bool) -> torch.Tensor:
     transform[:, 0, 0] = zoom
     transform[:, 1, 1] = zoom
     transform[:, :, 2] = 0.12 * (params[:, 1:3] - 0.5)
+    if job.layout_jitter:
+        scale = 0.82 + 0.36 * params[:, 0]
+        transform[:, 0, 0] = scale
+        transform[:, 1, 1] = scale
+        # Affine grid coordinates span -1 to 1. Cover 10% horizontal and up
+        # to 20% vertical movement while preserving the original orientation.
+        transform[:, 0, 2] = 0.40 * (params[:, 1] - 0.5)
+        transform[:, 1, 2] = (0.80 if job.name == "hud" else 0.48) * (params[:, 2] - 0.5)
     grid = F.affine_grid(transform, list(x.size()), align_corners=False)
     moved = F.grid_sample(x, grid, padding_mode="border", align_corners=False)
+    if job.layout_jitter:
+        low = F.avg_pool2d(moved, 2)
+        soft = F.interpolate(low, size=list(x.shape[-2:]), mode="bilinear", align_corners=False)
+        moved = torch.where(torch.rand(n, 1, 1, 1, device=device) < 0.2, soft, moved)
     gain = (0.68 + 0.64 * params[:, 3]).view(-1, 1, 1, 1)
     offset = (0.13 * (params[:, 4] - 0.5)).view(-1, 1, 1, 1)
     return (gain * moved + offset).clamp(0, 1)
@@ -157,7 +184,7 @@ def fit(job: Task, frames: list[Frame], folder: Path, device: str, epochs: int) 
             chosen = torch.multinomial(weights[y], 4 * len(y), replacement=True)
             for batch in chosen.split(BATCH):
                 optimizer.zero_grad(set_to_none=True)
-                output = model(augment(x[batch], job.features == "hybrid"))
+                output = model(augment(x[batch], job, y[batch]))
                 loss = F.cross_entropy(output, y[batch])
                 loss.backward()
                 optimizer.step()
@@ -215,7 +242,9 @@ def compare(base: Task, rows: list[Frame], folder: Path, device: str, epochs: in
     return best
 
 
-def train(game: str, output: Path, device: str, epochs: int) -> None:
+def train(
+    game: str, output: Path, device: str, epochs: int, *, layout_jitter: bool = False
+) -> None:
     """Produce a fresh run without overwriting a staged model or personal profile."""
     if output.exists():
         raise FileExistsError(f"Choose a fresh location: {output}")
@@ -233,7 +262,7 @@ def train(game: str, output: Path, device: str, epochs: int) -> None:
         run = Path(temp) / "models"
         run.mkdir()
         results = {}
-        for job in tasks(game):
+        for job in tasks(game, layout_jitter=layout_jitter):
             report = compare(job, rows, run, device, epochs)
             results[job.name] = report
             print(game, job.name, report["selected_epoch"], report["validation"], flush=True)
@@ -261,8 +290,17 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=EPOCHS)
     parser.add_argument("--output", type=Path, required=True, help="Fresh directory under build/")
     parser.add_argument("--game", choices=GAMES)
+    parser.add_argument(
+        "--layout-jitter", action="store_true", help="Stress prompt and menu positions"
+    )
     args = parser.parse_args()
     cv2.setNumThreads(1)
     torch.set_num_threads(2)
     for game in [args.game] if args.game else GAMES:
-        train(game, args.output / game / "models", args.device, args.epochs)
+        train(
+            game,
+            args.output / game / "models",
+            args.device,
+            args.epochs,
+            layout_jitter=args.layout_jitter,
+        )

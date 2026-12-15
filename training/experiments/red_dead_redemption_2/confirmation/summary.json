@@ -1,0 +1,82 @@
+{
+  "equipment": {
+    "total": 54,
+    "correct": 53,
+    "false_activations": 1,
+    "confusion": {
+      "map": {
+        "map": 1,
+        "unknown": 0
+      },
+      "unknown": {
+        "map": 1,
+        "unknown": 52
+      }
+    }
+  },
+  "menu": {
+    "total": 54,
+    "correct": 53,
+    "false_activations": 1,
+    "confusion": {
+      "open": {
+        "open": 2,
+        "closed": 0
+      },
+      "closed": {
+        "open": 1,
+        "closed": 51
+      }
+    }
+  },
+  "geometry": {
+    "total": 54,
+    "correct": 52,
+    "false_activations": 0,
+    "confusion": {
+      "open": {
+        "open": 0,
+        "closed": 2
+      },
+      "closed": {
+        "open": 0,
+        "closed": 52
+      }
+    }
+  },
+  "reference": {
+    "total": 54,
+    "correct": 53,
+    "false_activations": 0,
+    "confusion": {
+      "open": {
+        "open": 1,
+        "closed": 1
+      },
+      "closed": {
+        "open": 0,
+        "closed": 52
+      }
+    }
+  },
+  "runtime": {
+    "total": 54,
+    "correct": 53,
+    "false_activations": 1,
+    "confusion": {
+      "map": {
+        "map": 1,
+        "unknown": 0
+      },
+      "unknown": {
+        "map": 1,
+        "unknown": 52
+      }
+    }
+  },
+  "sequences": {
+    "cases": 2,
+    "steps": 20,
+    "correct": 20
+  }
+}

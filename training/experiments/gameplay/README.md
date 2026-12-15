@@ -113,3 +113,33 @@ $python = "build/cnn/Scripts/python.exe"
 - **Timing.** For every real open test menu, run ten observations using an ordinary scene, the menu and a held map. The trace checks entering the menu, waiting for two closed frames, confirming the new item, keeping it during the next menu and returning to the base profile after the grace period. See `evaluation/csv/sequences.csv`. The order and timestamps are constructed. They do not measure capture latency, live frame rate or hardware behavior.
 
 [Replay tests](test_replay.py) check the actual loaders and timing fixtures. The `--check` option verifies the recorded counts, including known failures. A matching report does not mean every prediction was correct.
+
+## Second experiment with shifted overlays
+
+The first evaluation exposed problems with the framing of the Metro prompt, sparse settings screens and a small RDR2 wheel. This motivated a second training run. Keep both versions when comparing results. **The first test set informed this change.** Treat a second pass over that set as a regression check. The additional 139 images give a separate check from previously unused pages.
+
+- `--layout-jitter` keeps the same train and validation files, seed, classes and regions. The two exported map models were byte-identical across the two runs.
+- For menu and prompt tasks, the second run varies position by up to 10% horizontally, 12% vertically for menus and 20% vertically for prompts. It varies scale, softens some views through downsampling and includes blank panels and thin lines as synthetic negatives. They are never counted as screenshots.
+- Selection also checks four shifted versions of each validation crop. The original still carries half the weight. The other half is divided among the seven variations. `shift_errors` counts errors across the four shifted views.
+- For each game, `layout_jitter/models/` contains the revised exports and profile. `layout_jitter/evaluation/` is the first test repeated with those weights. `confirmation/` and `layout_jitter/confirmation/` are the two versions on the 139 fresh frames.
+
+```powershell
+$python = "build/cnn/Scripts/python.exe"
+& $python -m training.experiments.gameplay.replay --layout-jitter --check
+& $python -m training.experiments.gameplay.replay --confirmation --check
+& $python -m training.experiments.gameplay.replay --layout-jitter --confirmation --check
+
+# Optional GPU reproduction in a new folder
+build/cnn-cuda/Scripts/python.exe -m training.experiments.gameplay.train --layout-jitter --device cuda --output build/lab-shifts
+& $python -m training.experiments.gameplay.replay --models build/lab-shifts --confirmation
+```
+
+| Observation on fresh frames | First run | Shifted training | What to look for |
+| --- | ---: | ---: | --- |
+| Metro held map | 84/85 | 84/85 | 9 true maps, one false activation |
+| Metro menu | 78/85 | 85/85 | One open selector and 84 other views |
+| Metro HUD | 85/85 | 84/85 | 11 books, no bag prompts, one new false activation |
+| RDR2 held map | 53/54 | 53/54 | One true map, one catalogue mistaken for a map |
+| RDR2 menu | 53/54 | 53/54 | Two open wheels, one other inventory screen incorrectly paused |
+
+The revised timing fixtures matched all 30 steps on the fresh set. Only three of the new images show an open choice menu. The remaining uncertainty is high. More full-length recordings at different aspect ratios and UI scales are needed before enabling these profiles for players.
