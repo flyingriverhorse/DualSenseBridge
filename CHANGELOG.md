@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **New trigger profiles:** Atomfall (+ bow and melee variants), Nobody Wants to Die (+ revolver variant), Silent Hill 2 for Xbox mode / Bluetooth (+ melee variant), Atomic Heart automatic-gun and melee variants. New presets `gun_old` (heavy break for bolt-action rifles and revolvers) and `investigate` (soft, growing resistance).
+- **Automatic switching** now also knows Atomic Heart, Atomfall, Call of Cthulhu and Nobody Wants to Die (.exe names taken from the Steam installs). Call of Cthulhu's R2 gets a light click for its few gun scenes.
+
 ## 0.3.0
 
 - **Profile editor** (new tab): build L2 / R2 effects with sliders, see them on a 10-zone strip with your trigger's position, and feel every change on the controller live (Xbox mode on or off; it stops when you leave the tab). Save them as your own profiles (★), kept in your user folder (`my_profiles.json` under AppData) so updates never overwrite them. **Copy JSON** to share one.

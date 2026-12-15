@@ -102,23 +102,25 @@ Profiles live in [`profiles.json`](profiles.json). Each game points to a shared 
 
 | Preset | Feel | Games |
 | --- | --- | --- |
-| `gun_semi` | L2 aim: light tension. R2: short pull, crisp click right when the shot fires | Atomic Heart, Control, Red Dead Redemption, Red Dead Redemption 2, Resident Evil 2, Resident Evil 3, Resident Evil 4, Resident Evil 7, Resident Evil Requiem, Resident Evil Village |
+| `gun_semi` | L2 aim: light tension. R2: short pull, crisp click right when the shot fires | Atomic Heart, Control, Red Dead Redemption, Red Dead Redemption 2, Resident Evil 2, Resident Evil 3, Resident Evil 4, Resident Evil 7, Resident Evil Requiem, Resident Evil Village, Silent Hill 2 |
 | `gun_heavy` | L2 aim: firm. R2: longer, heavy pull, then a hard break (shotgun, plasma cutter) | Dead Space |
-| `gun_auto` | L2 aim: light. R2: light resistance with a rapid-fire rattle | Apex Legends, Fortnite, Metro 2033 Redux, Metro Exodus, Metro Last Light Redux, Stalker 2, Titanfall 2 |
+| `gun_auto` | L2 aim: light. R2: light resistance with a rapid-fire rattle | Apex Legends, Atomic Heart Auto, Fortnite, Metro 2033 Redux, Metro Exodus, Metro Last Light Redux, Stalker 2, Titanfall 2 |
 | `gun_heavy_auto` | R2: heavy machine gun, slow strong pulses | Doom Eternal |
-| `melee_swing` | R2 heavy attack: tension builds early, then snaps back like committing to a swing | Control Resonant, Dark Souls 3, Elden Ring, Kingdom Come Deliverance, Kingdom Come Deliverance 2, Sekiro, Silent Hill f |
+| `melee_swing` | R2 heavy attack: tension builds early, then snaps back like committing to a swing | Control Resonant, Dark Souls 3, Elden Ring, Kingdom Come Deliverance, Kingdom Come Deliverance 2, Sekiro, Silent Hill 2 Melee, Silent Hill f |
 | `melee_light` | R2 attack: short, light tap of resistance that releases quickly | Silent Hill f Soft |
-| `melee_hits` | R2 attack: quick, solid click (blunt weapons, kicks) | Dying Light, Dying Light 2, Dying Light The Beast |
-| `charge_hold` | R2 held to charge: resistance grows the deeper you press | Black Myth Wukong, Silent Hill f Charge |
-| `bow` | L2 aim: light. R2: string tension rising to the end | Skyrim |
+| `melee_hits` | R2 attack: quick, solid click (blunt weapons, kicks) | Atomfall Melee, Dying Light, Dying Light 2, Dying Light The Beast |
+| `charge_hold` | R2 held to charge: resistance grows the deeper you press | Atomic Heart Melee, Black Myth Wukong, Silent Hill f Charge |
+| `bow` | L2 aim: light. R2: string tension rising to the end | Atomfall Bow, Skyrim |
 | `force_powers` | Both triggers: smooth resistance that grows, like pushing against a force | Star Wars Jedi Fallen Order, Star Wars Jedi Survivor |
 | `power_and_gun` | L2 power hand: crackling buzz. R2 gun: crisp click | BioShock, BioShock 2, BioShock Infinite |
 | `flashlight_and_gun` | L2 aim / flashlight: steady tension. R2 gun: crisp click | Alan Wake 2, Alan Wake Remastered |
 | `racing` | L2 brake: progressive, gets firm. R2 throttle: light, even spring | Assetto Corsa Competizione, Forza Motorsport |
 | `driving_rough` | Racing feel plus a light rumble in the throttle (off-road, trucks) | Euro Truck Simulator 2 |
+| `gun_old` | L2 aim: firm. R2: firm, longer pull with a heavy break (bolt-action rifles, revolvers, old shotguns) | Atomfall, Nobody Wants to Die Revolver |
+| `investigate` | Both triggers: soft, smooth resistance that grows a little (scanning, scrubbing time); never fights you | Nobody Wants to Die |
 | `light_all` | Both triggers a little heavier, works in any game | Call of Cthulhu, EA Sports FC, Final Fantasy 7 Rebirth, Final Fantasy 7 Remake, GTA V, Monster Hunter Wilds, Split Fiction |
 
-Some of these games support the DualSense natively on PC (marked `"_native_dualsense": true`, e.g. Star Wars Jedi: Survivor, Final Fantasy VII Remake, Metro Exodus). For those, the game's own effects are better: turn Xbox mode off and play over USB.
+Some of these games support the DualSense natively on PC (marked `"_native_dualsense": true`, e.g. Silent Hill 2, Star Wars Jedi: Survivor, Final Fantasy VII Remake, Metro Exodus). For those, the game's own effects are better: turn Xbox mode off and play over USB.
 
 **Why clicks sit early:** most Xbox games treat a trigger as pressed at about 12 % of its travel ([XInput threshold 30/255](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad)), which is zone 1. A click or snap placed deep in the travel lands *after* the game has already reacted and feels disconnected, so the presets put them in zones 1–4.
 
