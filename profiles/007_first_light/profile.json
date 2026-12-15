@@ -29,6 +29,7 @@
     "Squire Marksman Rifle": "gun_old"
   },
   "hud": {
+    "classifier": "cnn",
     "melee": ["melee_hits", "melee_swing"],
     "driving": "racing",
     "idle": "off",

@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from hud_cnn import CnnModel, candidate
 from hud_model import HudModel
 
 
@@ -62,7 +63,12 @@ class Pack:
             if (not isinstance(self.hud, dict) or not self.hud.get("region")
                     or not (self.hud.get("classes") or self.hud.get("shapes"))):
                 raise ValueError("Incomplete HUD settings.")
+            classifier = self.hud.get("classifier", "kernel_ridge")
+            if classifier not in ("kernel_ridge", "cnn"):
+                raise ValueError("Unsupported HUD classifier.")
             classes = self.hud.get("classes")
+            if classifier == "cnn" and not classes:
+                raise ValueError("CNN requires ordered HUD classes.")
             if classes is not None:
                 if (not isinstance(classes, list) or len(classes) < 2
                         or not all(isinstance(item, dict) and isinstance(item.get("name"), str)
@@ -151,9 +157,12 @@ class Pack:
         self.local_icons = icons
 
 
-def hud_icon(image):
+def hud_icon(image, hud=None):
     """Find a bright HUD glyph independently of the changing background and counters."""
     pixels = np.asarray(image.convert("RGB"))
+    if hud and hud.get("classifier") == "cnn":
+        component = candidate(pixels)
+        return Image.fromarray(component.mask) if component else None
     h, w = pixels.shape[:2]
     mask = (pixels.min(axis=2) >= 190).astype("uint8")
     _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
@@ -198,7 +207,8 @@ class Detector:
         self.model_error = ""
         if self.hud and self.hud.get("classes") and pack.model_path:
             try:
-                self.model = HudModel(pack.model_path, self.hud["classes"])
+                classifier = CnnModel if self.hud.get("classifier") == "cnn" else HudModel
+                self.model = classifier(pack.model_path, self.hud["classes"])
             except (OSError, cv2.error):
                 self.model_error = " · HUD model unavailable"
         self.reset()
@@ -209,7 +219,7 @@ class Detector:
 
     def match(self, image):
         if self.hud:
-            image = hud_icon(image)
+            image = hud_icon(image, self.hud)
             if image is None:
                 return None, 0.
         try:

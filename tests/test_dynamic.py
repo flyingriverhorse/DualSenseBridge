@@ -1,6 +1,7 @@
 """Game folders, HUD recognition and temporary effects. No hardware needed."""
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -60,9 +61,7 @@ def test_second_game_loads_its_own_classifier_and_output_mapping(tmp_path):
     (game / "model.onnx").write_bytes(source.with_name("model.onnx").read_bytes())
     model = Detector(pack).model
     assert model is not None
-    grid = np.array(list("899993013994000196000077"), dtype=float).reshape(4, 6)
-    glyph = Image.fromarray((grid * (255 / 9)).astype("uint8"))
-    result, _ = model.predict(glyph.resize((162, 120), Image.Resampling.NEAREST))
+    result, _ = Detector(pack).match(game_crop("qd01-049.jpg",pack.region))
     assert result == {"name": "First", "preset": "light_all"}
 
 
@@ -322,7 +321,7 @@ def test_007_manual_override_then_model_abstention_and_load_failure(tmp_path, mo
     import cv2
     pack = dynamic.Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     glyph = icon()
-    monkeypatch.setattr(dynamic, "hud_icon", lambda image: glyph)
+    monkeypatch.setattr(dynamic, "hud_icon", lambda image, hud: glyph)
     monkeypatch.setattr(dynamic, "shape_match", lambda *args: ({"preset": "fallback"}, .99))
     detector = dynamic.Detector(pack)
     monkeypatch.setattr(detector.model, "predict", lambda image: (None, .1))
@@ -331,11 +330,11 @@ def test_007_manual_override_then_model_abstention_and_load_failure(tmp_path, mo
     def missing(*args):
         raise cv2.error("missing model")
 
-    monkeypatch.setattr(dynamic, "HudModel", missing)
+    monkeypatch.setattr(dynamic, "CnnModel", missing)
     assert dynamic.Detector(pack).match(glyph)[0]["preset"] == "fallback"
     pack.learn("Personal", "light_all", glyph)
     monkeypatch.undo()
-    monkeypatch.setattr(dynamic, "hud_icon", lambda image: glyph)
+    monkeypatch.setattr(dynamic, "hud_icon", lambda image, hud: glyph)
     assert dynamic.Detector(pack).match(glyph)[0]["preset"] == "light_all"
 
 
@@ -345,3 +344,47 @@ def test_bad_hud_does_not_break_refresh(tmp_path):
     source.write_text('{"hud": {"shapes": [{}]}}')
     with pytest.raises(ValueError):
         Pack(tmp_path, "broken.exe", source)
+
+
+def game_crop(filename, region):
+    """Use a real screenshot cropped at the same bounds as the Windows capture."""
+    from dynamic import bounds
+    root = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
+    with Image.open(root / filename) as frame:
+        x, y, w, h = bounds((0, 0, *frame.size), region)
+        return frame.crop((x, y, x + w, y + h)).convert("RGB")
+
+
+def test_007_replays_real_frames_and_releases_after_unknown(tmp_path):
+    """Verify end-to-end template-free switching and the one-second timeout."""
+    from dynamic import Pack, Detector
+    from hud_cnn import CnnModel
+
+    pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
+    detector = Detector(pack)
+    assert isinstance(detector.model, CnnModel)
+    for t, filename, preset in [(0, "qd01-049.jpg", "gun_semi"),
+                                (.4, "qd03-106.jpg", "gun_auto"),
+                                (.8, "qd05-047.jpg", "gun_heavy")]:
+        frame = game_crop(filename, pack.region)
+        prior = detector.active
+        assert detector.update(frame, t)[0] == prior
+        assert detector.update(frame, t + .15)[0]["preset"] == preset
+    unknown = game_crop("qd00-021.jpg", pack.region)
+    assert detector.update(unknown, 1.1)[0]["preset"] == "gun_heavy"
+    assert detector.update(unknown, 2.1)[0] is None
+
+
+def test_pre_cnn_profile_still_uses_its_legacy_classifier(tmp_path):
+    """A profile without the CNN flag keeps the original descriptor and weights."""
+    from dynamic import Pack, Detector
+    from hud_model import HudModel
+
+    archive = Path(__file__).resolve().parents[1] / "training/experiments/kernel_ridge/007_first_light"
+    pack = Pack(tmp_path, "old.exe", archive / "profile.json")
+    model = Detector(pack).model
+    assert isinstance(model, HudModel)
+    grid = np.array(list("899993013994000196000077"), dtype=float).reshape(4, 6)
+    glyph = Image.fromarray((grid * (255 / 9)).astype("uint8"))
+    item, _ = model.predict(glyph.resize((162, 120), Image.Resampling.NEAREST))
+    assert item["preset"] == "gun_semi"

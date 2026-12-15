@@ -278,7 +278,7 @@ class DynamicTab(ttk.Frame):
         self.name.set("")
         match, score = Detector(self.pack_data).match(image)
         if self.pack_data.hud:
-            image = hud_icon(image)
+            image = hud_icon(image, self.pack_data.hud)
             if image is None:
                 self.refresh()
                 self.note.set("No clear item icon in the lower right. Try again with the HUD visible.")
