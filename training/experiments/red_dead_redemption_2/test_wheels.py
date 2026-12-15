@@ -1,0 +1,62 @@
+"""Protect the reviewed split and the archived binary menu results."""
+
+import csv
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from .data import ROOT, audit, load
+from .replay import measure, partial_views
+
+
+def test_archived_screenshots_and_menu_labels() -> None:
+    rows = load()
+    assert audit(rows) == {
+        "train": 226,
+        "validation": 66,
+        "test": 72,
+        "confirmation": 54,
+        "additional": 123,
+    }
+    assert {row.path for row in rows} == set((ROOT / "images").glob("*.jpg"))
+    assert sum(r.menu == "open" and r.split == "train" for r in rows) == 15
+    assert sum(r.menu == "open" and r.split == "validation" for r in rows) == 4
+    with (ROOT / "csv/wheel_tabs.csv").open(newline="", encoding="utf-8") as file:
+        headings = [row["file"] for row in csv.DictReader(file)]
+    assert sorted(headings) == sorted(row.path.name for row in rows if row.menu == "open")
+
+
+def test_partial_views_keep_the_original_and_stay_inside_the_frame():
+    for x, y, w, h in partial_views().values():
+        assert 0 < w < 1 and 0 < h < 1
+        assert 0 <= x and x + w <= 1
+        assert 0 <= y and y + h <= 1
+
+
+def test_one_epoch_can_train_without_opening_a_test_file(tmp_path: Path):
+    torch = pytest.importorskip("torch")
+    torch.set_num_threads(1)
+    from .train import train
+
+    rows = load()
+    sample = [
+        next(r for r in rows if r.split == part and r.menu == label)
+        for part in ("train", "validation")
+        for label in ("open", "closed")
+    ]
+    sample.append(replace(sample[0], split="test", path=Path("never-open-this.jpg")))
+    out = tmp_path / "run"
+    result = train(sample, out, "cpu", epochs=1)
+    assert result["examples"] == {"train": 2, "validation": 2}
+    assert (out / "models/menu.onnx").is_file()
+    with pytest.raises(FileExistsError):
+        train(sample, out, "cpu", epochs=1)
+
+
+def test_desktop_replay_matches_archived_visibility_counts() -> None:
+    results = measure(load())
+    assert results["test"] == {"open": 3, "closed": 69}
+    assert results["confirmation"] == {"open": 2, "closed": 52}
+    assert results["additional"] == {"open": 26, "closed": 97}
+    assert results["crops"] == {"open": 124, "closed": 872, "missed": 12, "false_open": 5}
