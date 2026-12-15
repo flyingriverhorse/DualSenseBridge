@@ -114,8 +114,8 @@ A supported game can include its own model, images and detection areas. The app 
 | What you see | Profile source | What happens in play |
 | --- | --- | --- |
 | A small HUD icon, sometimes on the left and sometimes on the right | [HUD icons](profiles/README.md#hud-icons) | All configured locations share one icon library and one vote per frame. |
-| A selection wheel that disappears | [Radial menu](guide/radial-menu.md) | The current effect stays active while browsing. The item equipped after the menu closes determines the effect. |
-| A visible item with no useful icon | [Held item view](guide/first-person.md) | The app compares packaged images or runs the game's RGB model. |
+| A selection wheel that disappears | [Radial menu](guide/radial/README.md) | The effect stays active while browsing. After closure the profile can use a fresh gameplay match or a stable icon as in [RDR2](guide/examples/red_dead_redemption_2/README.md). |
+| A visible item with no useful icon | [Held item view](guide/first-person/README.md) | The app compares packaged images or runs the game's RGB model. |
 | A chase camera | [Driving detection](profiles/README.md#driving-detection) | Two matching views start driving feedback. A similar camera or parked vehicle can be misleading. |
 
 | Optional HUD locations | Automatic sources in a demonstration profile |
@@ -220,7 +220,7 @@ For scripting or debugging, everything also works without the window (run as adm
 ## Developing
 
 - [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
-- [Train a visual model for your game](guide/README.md). Choose a HUD icon or a [first-person RGB model](guide/first-person.md), label screenshots and test the exported model with OpenCV.
+- [Train a visual model for your game](guide/README.md). Choose a HUD icon or a [first-person RGB model](guide/first-person/README.md), label screenshots and test the exported model with OpenCV.
 - [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.
 - [Run the CI checks](.github/CI.md) locally or through the reusable Backend workflow.
 - `scripts\setup.bat` once, then `scripts\build.bat` to build.

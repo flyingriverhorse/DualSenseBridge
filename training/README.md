@@ -11,9 +11,9 @@ DualSenseBridge loads packaged ONNX models from [game profile folders](../profil
 
 ## Train a model for your own game
 
-For games without a stable HUD icon, follow the [first-person RGB guide](../guide/first-person.md). Its [trainer and file reference](experiments/first_person/README.md) use the same session labels as the HUD project and keep color and texture. Both trainers use the [shared ONNX graph builder](onnx_graph.py).
+For games without a stable HUD icon, follow the [first-person RGB guide](../guide/first-person/README.md). Its [trainer and file reference](experiments/first_person/README.md) use the same session labels as the HUD project and keep color and texture. Both trainers use the [shared ONNX graph builder](onnx_graph.py).
 
-Follow the [step-by-step guide](../guide/README.md) to create a separate project, label local screenshots, split by session, prepare grayscale inputs and export a profile for your game. [Preview the extracted shapes](../guide/03-prepare-images.md) before collecting a large dataset.
+Follow the [step-by-step HUD guide](../guide/hud/README.md) to create a separate project, label local screenshots, split by session, prepare grayscale inputs and export a profile for your game. [Preview the extracted shapes](../guide/hud/03-prepare-images.md) before collecting a large dataset.
 
 The [starter tests](test_guide.py) use simple geometric shapes and a different HUD region to check the workflow independently of the bundled game's data. With the CPU training environment and pytest installed, run `python -m pytest -q training/test_guide.py` from the repository root.
 

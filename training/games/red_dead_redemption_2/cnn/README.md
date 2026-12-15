@@ -45,17 +45,19 @@ The second part of the replay runs the shipped profile on all 541 original scree
 
 | Screen state | Expected result | Observed |
 | --- | --- | ---: |
-| Weapons tab active | Reviewed direction and trigger group | 22 of 22 |
+| Weapons tab active | Reviewed direction | 22 of 22 |
+| Individual icon highlighted | Reviewed trigger group | 21 of 21 |
+| Dual Wield arrows highlighted | Top direction without an item preset | 1 of 1 |
 | Items, Horse or Fishing tab active | No direction | 28 of 28 |
 | Menu closed | No direction | 491 of 491 |
 
-For example, the [left marker](screenshots/rmenu04-001.jpg) and [top marker](screenshots/wheel-l018.jpg) have different directions. The [Horse tab](screenshots/wheel-a056.jpg) also has a red arc, but the first tab is dim. The reader ignores it.
+Compare the [paired arrows](gallery/index.html#wheel-l022) with the [single icon in the same position](gallery/index.html#wheel-l018). The [left entry](gallery/index.html#wheel-l036) reads **Carbine Repeater** and maps to the shared effect `gun_old`. The [Horse tab](screenshots/wheel-a056.jpg) also has a red arc, but the first tab is dim. The reader ignores it.
 
 The [desktop tests](../../../../tests/test_wheel_marker.py) check all eight directions with drawn markers. They also cover darkened screenshots, interrupted captures, competing highlights and changes just before closing. A hidden tab heading, a changed interface scale or a very quick selection can still prevent a reading. A replay of still images cannot verify a live game session.
 
 ## Wheel icon references
 
-The [builder](../../../../scripts/rdr2_wheel_icons.py) reads 61 transparent 256 × 128 PNGs from the `multiwheel_weapons` section of the [RDR2 texture index](https://github.com/femga/rdr3_discoveries/tree/master/useful_info_from_rpfs/textures/inventory_items). It groups the artwork into nine trigger presets and accounts for rotation, mirroring and size. Seven small examples from the 22 reviewed frames help with overlapping prompts and low resolution. The replay is a regression check on those same scenes. It does not validate every texture independently.
+The [builder](../../../../scripts/rdr2_wheel_icons.py) reads 61 transparent 256 × 128 PNGs from the `multiwheel_weapons` section of the [RDR2 texture index](https://github.com/femga/rdr3_discoveries/tree/master/useful_info_from_rpfs/textures/inventory_items). It groups the artwork into nine trigger presets and a separate mode symbol, accounting for rotation, mirroring and size. Seven small examples from the 22 reviewed frames help with overlapping prompts and low resolution. The replay is a regression check on those same scenes. It does not validate every texture independently.
 
 The desktop reads [wheel_icons.npz](../../../../profiles/red_dead_redemption_2/wheel_icons.npz) offline. Each key records sector, left, top, sample number and preset. The reader normalizes the highlighted area to 64 × 64, then uses normalized correlation. The best group needs a score of at least 0.70 and a lead of at least 0.035 over another group. These scores are separate from the CNN's visibility threshold.
 
@@ -65,7 +67,7 @@ To rebuild the archive, place the transparent wheel PNGs listed in `GROUPS` unde
 
 - [screenshots/](screenshots/) contains 541 screenshots. The closed examples include ordinary gameplay and other menus that could resemble a wheel.
 - [csv/frames.csv](csv/frames.csv) records the split, visibility, source page, original URL and checksums for each image. `trim` counts pixels removed from both the top and bottom before resizing. The saved JPEGs keep the original proportions and are at most 768 pixels wide.
-- [csv/wheel_tabs.csv](csv/wheel_tabs.csv) records the manually reviewed headings of the 50 visible menus. The `selected_direction` and `preset` columns are blank on other tabs. The CNN trainer reads only the visibility label.
+- [csv/wheel_tabs.csv](csv/wheel_tabs.csv) records the manually reviewed headings of the 50 visible menus. The `selected_direction` and `preset` columns are blank on other tabs. A mode can have a direction and no preset. Optional `menu_text` transcriptions distinguish example labels from controller effects. The CNN trainer reads only the visibility label.
 - [data.py](data.py) loads the manifest and checks for missing or changed files, similar images and test publishers shared with training or validation.
 - [models/menu.onnx](models/menu.onnx) is the retained model. [models/training.json](models/training.json) records the crop, input size, threshold, device, model checksum and validation results. [csv/menu.csv](csv/menu.csv) lists the training and validation losses for each epoch.
 - [test_wheels.py](test_wheels.py) checks the dataset, the training split, a short CPU training run and the recorded desktop results.
@@ -88,4 +90,4 @@ build/cnn-cuda/Scripts/python.exe -m training.games.red_dead_redemption_2.cnn.tr
 
 Both commands write `models/menu.onnx`, `models/training.json` and `csv/menu.csv` inside the chosen output folder. Training verifies the exported ONNX outputs in OpenCV on the validation images. Different devices or library versions can change the weights. The app reads [profiles/red_dead_redemption_2/menu.onnx](../../../../profiles/red_dead_redemption_2/menu.onnx). A new run never overwrites that file.
 
-See the [radial menu guide](../../../../guide/radial-menu.md) for how the app handles an open or closing wheel.
+See the [radial menu guide](../../../../guide/radial/README.md) for how the app handles an open or closing wheel.

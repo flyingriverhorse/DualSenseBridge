@@ -1,6 +1,6 @@
 # First-person RGB training
 
-Use the [step-by-step guide](../../../guide/first-person.md) for workspace setup, CSV examples, training and installation. This folder contains reusable code. Put your screenshots in your own training project. The desktop app loads the finished game folder automatically. For a game with a centered selection wheel, the project creator accepts [`--radial-menu`](../../../guide/radial-menu.md#for-game-profile-authors). The resulting profile pauses item recognition while the menu is visible.
+Use the [step-by-step guide](../../../guide/first-person/README.md) for workspace setup, CSV examples, training and installation. This folder contains reusable code. Put your screenshots in your own training project. The desktop app loads the finished game folder automatically. For a game with a centered selection wheel, the project creator accepts [`--radial-menu`](../../../guide/radial/README.md#for-game-profile-authors). The resulting profile pauses item recognition while the menu is visible.
 
 ## Files
 

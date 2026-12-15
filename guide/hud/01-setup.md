@@ -11,7 +11,7 @@ Start from a local checkout of DualSenseBridge. This chapter uses Windows PowerS
 | Folder ID | A unique name starting with a lowercase letter or digit. Use only lowercase letters, digits and underscores. | `my_game` |
 | Game process | The executable that owns the actual game window. You can check **Dynamic triggers → Last game** while the game is running. | `my_game.exe` |
 | Actions | States you can distinguish by the active icon's shape | Inspect, Charge |
-| Feedback | One distinct preset ID per action from [profiles.json](../profiles.json) | `investigate`, `charge_hold` |
+| Feedback | One distinct preset ID per action from [profiles.json](../../profiles.json) | `investigate`, `charge_hold` |
 | Base preset | The normal profile setting for the game | `light_all` |
 
 Pick a unique folder ID and executable mapping. An existing catalog key or a remembered game choice can take priority when the app loads profiles.
@@ -44,7 +44,7 @@ Set-Location -LiteralPath $project
 Get-Content presets.json
 ```
 
-If the game uses a centered selection wheel, append `--radial-menu` to the `new_project.py` command above. Keep `"radial_menu": true` in the generated configuration. The [automatic wheel check](radial-menu.md#for-game-profile-authors) needs no additional labels.
+If the game uses a centered selection wheel, append `--radial-menu` to the `new_project.py` command above. Keep `"radial_menu": true` in the generated configuration. The [automatic wheel check](../radial/README.md#for-game-profile-authors) needs no additional labels.
 
 The starter refuses to replace an existing directory. If you are returning to a project, use [Resume later](#resume-later). Keep this PowerShell window open for the other chapters. From this point, run the exercise commands in **your project folder**.
 

@@ -60,9 +60,9 @@ test-app/
       model.onnx
 ```
 
-The [profile loader](../src/games/bridge_profiles.py) discovers `profiles/*/profile.json` on startup. A matching external folder takes precedence over an embedded folder. An older entry in `profiles.json` can still claim the same key. Give each game its own ID and executable mapping. You can add another sibling folder for a second game without rebuilding the executable.
+The [profile loader](../../src/games/bridge_profiles.py) discovers `profiles/*/profile.json` on startup. A matching external folder takes precedence over an embedded folder. An older entry in `profiles.json` can still claim the same key. Give each game its own ID and executable mapping. You can add another sibling folder for a second game without rebuilding the executable.
 
-If you run the app from source, the corresponding location is `profiles/<game>/` at the repository root. See [game folders](../profiles/README.md) for the application layout. Keep the two files out of the personal settings folder.
+If you run the app from source, the corresponding location is `profiles/<game>/` at the repository root. See [game folders](../../profiles/README.md) for the application layout. Keep the two files out of the personal settings folder.
 
 ## Try it in the game
 
@@ -85,7 +85,7 @@ flowchart TD
     E --> G["Expire temporary effect after about 1 s"]
 ```
 
-The [detector](../src/detection/dynamic.py) checks personal templates first. A different personal capture region disables the built-in HUD path for that executable. **Save item** writes a personal template and leaves CNN weights unchanged. Use **Open folder** to inspect personal settings under `%APPDATA%/DualSenseBridge/profiles/<game.exe>/`. Portable copies on one Windows account can share those settings.
+The [detector](../../src/detection/dynamic.py) checks personal templates first. A different personal capture region disables the built-in HUD path for that executable. **Save item** writes a personal template and leaves CNN weights unchanged. Use **Open folder** to inspect personal settings under `%APPDATA%/DualSenseBridge/profiles/<game.exe>/`. Portable copies on one Windows account can share those settings.
 
 ## Troubleshooting
 

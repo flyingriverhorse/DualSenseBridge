@@ -1,6 +1,6 @@
 # First-person detection
 
-[All guides](README.md) · [Radial menu detection](radial-menu.md) · [Complete game profile](../profiles/README.md#a-portable-game-folder)
+[All guides](../README.md) · [Radial menu detection](../radial/README.md) · [Complete game profile](../../profiles/README.md#a-portable-game-folder)
 
 **Held item view** lets the app recognize what the character holds, even if the game has no HUD icon. A supported profile supplies the game-specific model or matching images and tells the app where to look. There is no interactive setup for this method.
 
@@ -10,7 +10,7 @@ Connect the DualSense, turn on **Xbox mode** and enable **Switch triggers automa
 
 For example, the character puts away a scanner and takes out a lantern. If the game profile recognizes both, the effect changes from `investigate` to `charge_hold` after two matching frames. The app can also recognize a distinct melee state such as raised gloves if the profile includes it.
 
-![A demonstration profile with automatic held item and menu detection](../docs/screenshot-feedback-auto.png)
+![A demonstration profile with automatic held item and menu detection](../../docs/screenshot-feedback-auto.png)
 
 If **Held item view** is missing from **Automatic feedback**, the profile does not supply that detector. Other sources, including HUD icons, can still work independently.
 
@@ -41,11 +41,11 @@ flowchart TD
 
 Two consecutive matches activate the effect. A short gap of up to one second allows for movement or animation. After that, another active source or the profile fallback takes over. The app keeps the screen crops in memory. Running the model does not train it or store new examples.
 
-When [a radial menu](radial-menu.md) is open, recognition pauses. After it closes, a fresh held item match takes priority over an outdated HUD icon. With wheel detection off, a confirmed HUD icon has priority.
+When [a radial menu](../radial/README.md) is open, recognition pauses. After it closes, a fresh held item match takes priority over an outdated HUD icon. With wheel detection off, a confirmed HUD icon has priority.
 
 **Limits.** An item can move outside the crop or disappear during an animation. If two states look identical, a single image cannot distinguish them. An empty HUD alone cannot establish that the character switched to melee. The app reads the picture and has no access to the game's internal inventory.
 
-[Example matcher](../src/detection/equipment.py) · [RGB model](../src/detection/scene_cnn.py) · [Decision order](../profiles/README.md#how-sources-work-together)
+[Example matcher](../../src/detection/equipment.py) · [RGB model](../../src/detection/scene_cnn.py) · [Decision order](../../profiles/README.md#how-sources-work-together)
 
 ## Train a first-person model for your game
 
@@ -78,7 +78,7 @@ flowchart LR
 
 ### 1. Create a separate workspace
 
-Use the [Python 3.12 environment](01-setup.md#set-up-python-once). Stay in the **repository root** for all commands on this page. The CPU requirements file is shared with the icon trainer. PyTorch is only needed on the training computer.
+Use the [Python 3.12 environment](../hud/01-setup.md#set-up-python-once). Stay in the **repository root** for all commands on this page. The CPU requirements file is shared with the icon trainer. PyTorch is only needed on the training computer.
 
 ```powershell
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
@@ -88,9 +88,9 @@ $project = Join-Path $projects "my_game"
 & $python guide/starter/new_project.py $project --first-person
 ```
 
-For a game with a centered selection wheel, append `--radial-menu` to the project creation command. Both the HUD and first-person starters support this option. It enables the [automatic menu check](radial-menu.md#for-game-profile-authors) when packaging.
+For a game with a centered selection wheel, append `--radial-menu` to the project creation command. Both the HUD and first-person starters support this option. It enables the [automatic menu check](../radial/README.md#for-game-profile-authors) when packaging.
 
-Pick a fresh folder name for each project. Save a separate run for each training attempt. For an NVIDIA training environment use the [CUDA setup](../training/games/007_first_light/cnn/README.md#train-on-an-nvidia-gpu), set `$python` to that environment's Python, and use `--device cuda` below.
+Pick a fresh folder name for each project. Save a separate run for each training attempt. For an NVIDIA training environment use the [CUDA setup](../../training/games/007_first_light/cnn/README.md#train-on-an-nvidia-gpu), set `$python` to that environment's Python, and use `--device cuda` below.
 
 ### 2. Choose the visible area and feedback
 
@@ -122,7 +122,7 @@ Edit `$project/cnn/config.json`. Keep `game` equal to the folder name. Set `exe`
 
 Put full game screenshots in `$project/screenshots/`. Use lowercase names with letters, digits, underscores or dashes and the extension `.png`, `.jpg`, `.jpeg` or `.webp`. Use a unique filename stem. Keep different backgrounds, lighting, camera positions and animation phases for every class. Include empty hands, unrelated items, menus and unclear frames as `unknown`.
 
-Use the same [labeling rules](02-gather-and-label.md) as the icon guide. The label is the preset ID. Assign whole recording sessions to one split each. Include every label in every split. These nine rows illustrate the file format. Real evaluation needs many varied examples.
+Use the same [labeling rules](../hud/02-gather-and-label.md) as the icon guide. The label is the preset ID. Assign whole recording sessions to one split each. Include every label in every split. These nine rows illustrate the file format. Real evaluation needs many varied examples.
 
 ```csv
 file,session,label
@@ -164,6 +164,6 @@ Inspect `test.mistakes` and `test.false_activations`. Each row of `confusion` na
 
 Check `$run/my_game/`. It should contain `profile.json` and `equipment.onnx`. Keep the CSV files, metrics and screenshots in the training workspace. An existing game folder may already contain a HUD model or wheel settings. In that case copy `equipment.onnx` and merge `detection.equipment` into the existing profile. Include `detection.radial` when the game uses the automatic wheel check. Preserve the existing HUD model and other settings.
 
-For a new game, copy the folder to `profiles/my_game/` next to the executable or to the repository's `profiles/` when running from source. Use a unique game ID and executable mapping. Restart the app. Check that the profile loads **Held item view** automatically. With the game in front, try the [playback checks](radial-menu.md#during-play) if the game has a wheel. Also try unseen items and empty views to check for false activations.
+For a new game, copy the folder to `profiles/my_game/` next to the executable or to the repository's `profiles/` when running from source. Use a unique game ID and executable mapping. Restart the app. Check that the profile loads **Held item view** automatically. With the game in front, try the [playback checks](../radial/README.md#during-play) if the game has a wheel. Also try unseen items and empty views to check for false activations.
 
-[Training files and outputs](../training/experiments/first_person/README.md) · [Automatic feedback](../profiles/README.md) · [Training guide](README.md)
+[Training files and outputs](../../training/experiments/first_person/README.md) · [Automatic feedback](../../profiles/README.md) · [Training guide](../README.md)

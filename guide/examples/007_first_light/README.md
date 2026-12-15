@@ -1,6 +1,6 @@
 # Worked example · Reproduce the 007 First Light model
 
-[Train a model for your own game](../../README.md)
+[Train a HUD model for your own game](../../hud/README.md)
 
 Start with a game screenshot and finish with an ONNX file that DualSenseBridge can use. The model learns to choose a controller preset from a small icon. It can also return **unknown** when none of the presets fits.
 

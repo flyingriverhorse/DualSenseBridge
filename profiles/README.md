@@ -4,7 +4,7 @@ DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First 
 
 The `choices` table pairs game menu names with DualSense presets in the HUD editor. Personal items take priority. Set `_auto_apply` to `false` to list a game without automatically applying its base profile or changing Xbox mode when it opens. The default is `true`. Your own saved game rules still work.
 
-Game models and settings live in each profile. Shared detection code in [src/detection](../src/detection/) handles HUD recognition, wheel visibility, template matching and timing. When a layout needs custom code, [src/games/vision.py](../src/games/vision.py) selects a reader by its registered marker. The [RDR2 reader](../src/games/red_dead_redemption_2.py) handles its tab, arc and icon positions. 007 uses the shared HUD reader with its own model.
+Game models and settings live in each profile. Shared detection code in [src/detection](../src/detection/) handles HUD recognition, wheel visibility, template matching and timing. When a layout needs custom code, [src/games/vision.py](../src/games/vision.py) selects a reader by its registered marker. The [RDR2 reader](../src/games/red_dead_redemption_2.py) handles its tab, arc and icon positions. 007 uses the shared CNN reader with its own model. The [original 007 extractor](../src/games/first_light_007.py) supports pre-CNN profiles and historical comparisons.
 
 ## Automatic feedback for any game
 
@@ -35,7 +35,7 @@ All areas share one icon library. They contribute **one observation per capture 
 
 - `detection.hud.enabled` turns icon recognition on or off. `detection.hud.regions` contains names and rectangles. A game model may also supply default `hud.regions` or the original single `hud.region`.
 - `hud.classifier` selects the input format. Use `cnn` for a centered 40 × 20 mask and a final unknown output. Omitting the field preserves the kernel ridge format.
-- `hud.classes` lists the ordered names and preset IDs for `model.onnx` beside the game profile. [Train a HUD model](../guide/README.md) with your own screenshots. Personal templates are checked first. Older `shapes` entries still work.
+- `hud.classes` lists the ordered names and preset IDs for `model.onnx` beside the game profile. [Train a HUD model](../guide/hud/README.md) with your own screenshots. Personal templates are checked first. Older `shapes` entries still work.
 - `hud.idle` supplies a fallback when the icon detector is active and there is no recognized item. Use `off` for normal trigger travel. Without a configured fallback, the base profile applies.
 
 ## Radial menu
@@ -44,7 +44,7 @@ When an item wheel opens, the app holds the current effect and pauses item detec
 
 A centered wheel is recognized by its rim and dividing lines. The game profile can also supply a different area, a reference image or a binary ONNX menu model. Older slot presets and highlight settings are ignored.
 
-Ordinary wheels pause an existing item detector. [RDR2](red_dead_redemption_2/README.md) also uses the marker to locate an icon and match its shape against `wheel_icons.npz`. Two different icons in the same position can produce different effects. See the [automatic menu guide](../guide/radial-menu.md).
+Ordinary wheels pause an existing item detector. [RDR2](red_dead_redemption_2/README.md) also uses the marker to locate an icon and match its shape against `wheel_icons.npz`. Two different icons in the same position can produce different effects. See the [automatic menu guide](../guide/radial/README.md).
 
 ## First-person view
 
@@ -52,7 +52,7 @@ Ordinary wheels pause an existing item detector. [RDR2](red_dead_redemption_2/RE
 
 ![An example game profile supplies both held item and menu detection](../docs/screenshot-feedback-auto.png)
 
-For developers, the [first-person guide](../guide/first-person.md) explains how to train and export `equipment.onnx`. Keep the model beside its profile. The app uses OpenCV to run it locally. Only install models you trust.
+For developers, the [first-person guide](../guide/first-person/README.md) explains how to train and export `equipment.onnx`. Keep the model beside its profile. The app uses OpenCV to run it locally. Only install models you trust.
 
 ## Driving detection
 

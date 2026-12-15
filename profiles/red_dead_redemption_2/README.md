@@ -8,7 +8,9 @@
 
 The [menu model](menu.onnx) checks visibility. The red arc locates the selected icon on the first tab. The [icon matcher](wheel_icons.npz) compares its shape with saved examples. The previous effect stays active while browsing. Two consecutive matches of direction and preset, then two closed captures, switch L2 and R2 together. No controller button rule or network connection is required.
 
-For example, the same left position can produce `bow`, `gun_old` or `gun_heavy`. Similar icons can share an effect. The dual-wield symbol uses `gun_old` as a common preset. The reader cannot confirm the equipped item. Cancelling after highlighting an icon can switch effects, and changing items outside the wheel can leave the last effect active.
+The same left position can produce `bow`, `gun_old` or `gun_heavy`. For example, the menu label **Carbine Repeater** maps to the shared effect `gun_old`. The two **Dual Wield** arrows mark a mode. They report the top position without assigning an item preset, so the base effect resumes on closure. [Compare both examples](../../guide/examples/red_dead_redemption_2/README.md#2-compare-two-positions).
+
+The reader cannot confirm the equipped item. Cancelling after highlighting an icon can switch effects, and changing items outside the wheel can leave the last effect active.
 
 An unrecognized or unstable marked choice returns to the base profile. An unrelated tab alone leaves the previous choice in place. Switching windows, a capture failure or leaving Xbox mode clears the temporary effect. Reopen the wheel to select again. To keep only direction tracking, turn off **Switch triggers from highlighted wheel icons**.
 

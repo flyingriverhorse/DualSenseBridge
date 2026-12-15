@@ -53,7 +53,7 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
 
 
 def test_wheel_guide_uses_the_same_automatic_settings_as_the_portable_profile():
-    path = Path(__file__).resolve().parents[1] / "guide" / "radial-menu.md"
+    path = Path(__file__).resolve().parents[1] / "guide" / "radial" / "README.md"
     section, classifier = re.findall(r"```json\n(.*?)\n```", path.read_text(encoding="utf-8"), flags=re.DOTALL)
     wheel = json.loads(section)
     assert wheel == {"enabled": True}
@@ -73,3 +73,12 @@ def test_documented_alternate_hud_areas_and_button_rules():
     rules.validate_presets(read_profiles()["_presets"])
     assert rules.controller and not rules.driving and not rules.hud
     assert rules.keep_after_release == ("D-pad Left", "D-pad Right")
+
+
+def test_rdr2_guide_matches_the_installed_wheel_settings():
+    root = Path(__file__).resolve().parents[1]
+    guide = root / "guide/examples/red_dead_redemption_2/README.md"
+    block, = re.findall(r"```json\n(.*?)\n```", guide.read_text(encoding="utf-8"), flags=re.DOTALL)
+    profile = json.loads((root / "profiles/red_dead_redemption_2/profile.json").read_text(encoding="utf-8"))
+    assert json.loads(block) == profile["detection"]["radial"]
+    assert profile["choices"]["Carbine Repeater"] == "gun_old"

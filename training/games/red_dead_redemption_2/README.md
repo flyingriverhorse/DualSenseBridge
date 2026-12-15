@@ -4,6 +4,7 @@ This folder contains the training data, model and offline checks for the [RDR2 p
 
 | What you want to do | Where to start |
 | --- | --- |
+| Follow an example from menu text to controller output | [RDR2 walkthrough](../../../guide/examples/red_dead_redemption_2/README.md) |
 | Step through a wheel selection and see both trigger effects | [Offline gallery](cnn/gallery/index.html) · [Preview](cnn/gallery/preview.png) |
 | Reproduce training or run the checks | [CNN guide](cnn/README.md) |
 | Browse the 541 original game frames | [Screenshots](cnn/screenshots/) |
@@ -37,4 +38,4 @@ From the repository root, use the [training environment](../../README.md#check-t
 build/cnn/Scripts/python.exe -m training.games.red_dead_redemption_2.cnn.replay
 ```
 
-The [marker results](cnn/README.md#marker-results) describe the checks on the reviewed screenshots. For another game, start with the [radial menu guide](../../../guide/radial-menu.md). Check its menu layout, active tab and highlight before reusing a reader. The shared [geometry stress test](../../experiments/radial_menu/README.md) uses synthetic wheels.
+The [marker results](cnn/README.md#marker-results) describe the checks on the reviewed screenshots. For another game, start with the [radial menu guide](../../../guide/radial/README.md). Check its menu layout, active tab and highlight before reusing a reader. The shared [geometry stress test](../../experiments/radial_menu/README.md) uses synthetic wheels.

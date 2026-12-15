@@ -1,58 +1,29 @@
-# Visual detection and model training for your game
+# Visual detection and model training
 
-**Playing a supported game?** The profile supplies its detectors automatically. Turn on [automatic switching](../profiles/README.md#automatic-feedback-for-any-game) once. You can read about [radial menus](radial-menu.md#during-play) and [held items](first-person.md#during-play) without training or setting up anything else.
+## Play a supported game
 
-**Adding support for a new game?** The following guides are for profile authors. Choose a method based on what appears on screen.
+Connect a DualSense, turn on **Xbox mode** and choose the game in **Dynamic triggers**. Enable **Switch triggers automatically for this game in Xbox mode**. Bring the game to the foreground. The [game profile](../profiles/README.md#automatic-feedback-for-any-game) supplies the detection settings.
 
-## Choose a detection method
+| What changes on screen | Guide | Worked example |
+| --- | --- | --- |
+| A bright icon changes shape in a fixed HUD slot | [HUD icons](hud/README.md) | [007 First Light](examples/007_first_light/README.md) |
+| A selection wheel opens, changes highlight and closes | [Radial menus](radial/README.md) | [Red Dead Redemption 2](examples/red_dead_redemption_2/README.md) |
+| The item held by the character changes | [First-person view](first-person/README.md) | [Portable profile with sample images](../profiles/README.md#a-portable-game-folder) |
+| The camera follows a car | [Driving detection](../profiles/README.md#driving-detection) | [007 driving settings](../profiles/007_first_light/profile.json) |
 
-| What you see in the game | Where to start |
-| --- | --- |
-| A bright icon changes shape in a fixed slot | Follow the seven steps below. |
-| The icon is in another corner or the interface has a different scale | Measure your own region and check several frames in [step 3](03-prepare-images.md). |
-| States differ only by color, text or animation | Check their grayscale masks first. If two states produce the same pixels, this model cannot separate them. |
-| The item in the character’s hand is visible without a useful icon | [Package example images](../profiles/README.md#a-portable-game-folder) or [train an RGB model](first-person.md#train-a-first-person-model-for-your-game). |
-| An item wheel appears only during selection | Include the [automatic wheel check](radial-menu.md#for-game-profile-authors). The equipped item determines the effect. |
-| You drive in third-person chase view | Try [driving detection](../profiles/README.md#driving-detection). The shared car model works independently of the HUD model. |
-| You need to recognize another scene or character animation | The HUD model uses a small icon crop. Whole scenes require a different detector. |
+## Add a game
 
-## From a HUD screenshot to a game profile
+Start with a few screenshots. Look for an area that changes consistently when the controller effect should change.
 
-The HUD image processor looks for one bright, isolated shape in a predictable part of the heads-up display. The seven steps below show how to train a small convolutional neural network (CNN) for those icons and export a game profile.
+- **HUD** works when an isolated icon remains readable after the menu closes. [Measure the crop](hud/03-prepare-images.md) and check the grayscale shape before collecting a large dataset. Color-only changes may disappear.
+- **Radial** can pause HUD or held-item recognition while browsing. Add [a custom marker and icon reader](radial/README.md#track-a-highlighted-direction) if the wheel itself is the only reliable clue.
+- **First-person** uses RGB crops when color and texture matter. [Train from gameplay captures](first-person/README.md#train-a-first-person-model-for-your-game) or supply example images.
 
-```mermaid
-flowchart TD
-    A["Screenshots"] --> D["Prepare and audit PGM grids"]
-    B["Labels and sessions"] --> D
-    C["Game settings"] --> D
-    D -->|Train and validation| E["Train and export"]
-    D -->|Test| F["Evaluate in OpenCV"]
-    E --> F
-    F -->|After review| G["Package the game profile"]
-    C --> G
-    G --> H["profile.json"]
-    G --> I["model.onnx"]
-```
+The [project starter](starter/new_project.py) creates a separate workspace for each game. Keep screenshots, labels and training runs there. Only package the files required by the desktop profile.
 
-| Step | What you will make |
-| --- | --- |
-| [1. Create a project](01-setup.md) | A new workspace, game process name and ordered preset list |
-| [2. Gather and label images](02-gather-and-label.md) | Full screenshots and a `labels.csv` worksheet |
-| [3. Prepare one image](03-prepare-images.md) | A 40 × 20 grayscale file and a check that it captures the right shape |
-| [4. Split and prepare the dataset](04-split-and-rebuild.md) | A session plan, audited PGM images and a sample table |
-| [5. Train and export](05-train-and-export.md) | A PyTorch training history and an ONNX model |
-| [6. Evaluate](06-evaluate.md) | A report with the mistakes to investigate |
-| [7. Use the model](07-use-the-model.md) | A new game folder containing `profile.json` and `model.onnx` |
-| [File reference](files.md) | The purpose, inputs and outputs of each file in the project |
+## Inspect a saved result
 
-**A quick way to start** is to follow steps 1 to 3 with a few frames. Check whether each action produces a distinct shape before collecting a large dataset.
+Open a local gallery in your browser. The galleries run offline and do not send commands to a controller.
 
-The examples use the placeholder `my_game` and two illustrative actions, **Inspect** and **Charge**. Replace them with your own game's process, region, labels and existing controller presets. You can use more than two presets. The program adds a final `unknown` output for shapes that should trigger no change.
-
-## What stays on your computer
-
-The [starter](starter/new_project.py) creates a workspace with empty data tables. The HUD project includes a standalone trainer and a copy of the app's image processor. The [first-person project](first-person.md) uses the trainer in this repository. Screenshots, labels, weights and results stay local. Each game gets a separate folder and its own model.
-
-**If you want to practice before collecting images**, the [optional worked example](examples/007_first_light/README.md) rebuilds a fixed dataset that ships with the repository. It has its own instructions and source records. You can skip it entirely when training your game.
-
-[Start with your own game →](01-setup.md)
+- [007 HUD gallery](../training/games/007_first_light/cnn/gallery/index.html) shows how the game frame becomes a grayscale input and a prediction.
+- [RDR2 wheel gallery](../training/games/red_dead_redemption_2/cnn/gallery/index.html) separates menu visibility, highlighted direction and trigger output. Step through the four captures to see when the effect changes.
