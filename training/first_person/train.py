@@ -173,10 +173,13 @@ def train(project: Path, destination: Path, *, epochs: int, device: str) -> dict
             "validation": evaluate(live, data, "validation"),
             "test": evaluate(live, data, "test"),
         }
+        detection = {"hud": {"enabled": False}, "equipment": data.equipment.as_dict()}
+        if data.config.get("radial_menu"):
+            detection["radial"] = {"enabled": True}
         profile = {
             "_exe": [data.config["exe"]],
             "preset": data.config["preset"],
-            "detection": {"hud": {"enabled": False}, "equipment": data.equipment.as_dict()},
+            "detection": detection,
         }
         for file, payload in ((game / "profile.json", profile), (run / "metrics.json", report)):
             file.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

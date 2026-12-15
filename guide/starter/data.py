@@ -47,6 +47,8 @@ def configuration(directory: Path, project: Path = PROJECT) -> tuple[dict, list[
     presets = json.loads((project / "presets.json").read_text(encoding="utf-8"))
     if cfg["game"] != project.name or not re.fullmatch(r"[a-z0-9][a-z0-9_]*", cfg["game"]):
         raise ValueError("The game ID must match the project folder.")
+    if not isinstance(cfg.get("radial_menu", False), bool):
+        raise ValueError("Use true or false for radial_menu.")
     exe = cfg["exe"]
     if (
         not isinstance(exe, str)

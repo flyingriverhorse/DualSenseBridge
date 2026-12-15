@@ -114,6 +114,8 @@ def stage_profile(path: Path) -> None:
             "classes": settings["classes"],
         },
     }
+    if settings.get("radial_menu"):
+        profile["detection"] = {"radial": {"enabled": True}}
     output.mkdir(parents=True)
     copyfile(path, output / "model.onnx")
     (output / "profile.json").write_text(

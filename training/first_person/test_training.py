@@ -14,7 +14,7 @@ from guide.starter.new_project import create
 def project(tmp_path: Path) -> Path:
     """Generate three recording sessions with a moving shape and an unrelated outer frame."""
     folder = tmp_path / "scanning_game"
-    create(folder, first_person=True)
+    create(folder, first_person=True, radial_menu=True)
     config = folder / "cnn/config.json"
     settings = json.loads(config.read_text())
     settings.update(region=[0.25, 0.25, 0.5, 0.5], input_size=[48, 40], confidence=0.8)
@@ -78,6 +78,8 @@ def test_export_and_replay_through_the_app(tmp_path: Path, project: Path) -> Non
     pytest.importorskip("torch")
     from src.detection.dynamic import Pack, bounds
     from src.detection.equipment import EquipmentDetector
+    from src.detection.manager import DetectionManager
+    from scripts.demo_visuals import open_wheel
     from training.first_person.train import train
 
     destination = tmp_path / "practice_run"
@@ -93,7 +95,9 @@ def test_export_and_replay_through_the_app(tmp_path: Path, project: Path) -> Non
     assert len((destination / "samples.csv").read_text().splitlines()) == 28
     pack = Pack(tmp_path / "personal", "scanning_game.exe", game / "profile.json")
     assert not pack.enabled and pack.needs_capture and not pack.uses_icons
-    assert not pack.feedback.controller
+    assert not pack.feedback.controller and pack.feedback.radial.enabled
+    assert not pack.feedback.radial.reference and not pack.feedback.radial.region
+    assert not pack.path.exists()
     live = EquipmentDetector(pack)
     assert live.available and live.model is not None
     for i, expected in enumerate(("investigate", "charge_hold", None)):
@@ -104,5 +108,28 @@ def test_export_and_replay_through_the_app(tmp_path: Path, project: Path) -> Non
         assert live.update(crop, 0)[0] is None
         found = live.update(crop, 0.2)[0]
         assert (found["preset"] if found else None) == expected
+    # Replay an open wheel and two different hand views with the exported model.
+    manager = DetectionManager(pack)
+    blank = Image.new("RGB", (240, 240))
+    assert manager.available and manager.wheel and not manager.warnings
+    previous = None
+    for i, effect in enumerate(("investigate", "charge_hold")):
+        menu = iter([open_wheel(), open_wheel(), blank, blank, blank])
+        with Image.open(project / f"screenshots/view_2_{i}_0.png") as original:
+            view = original.convert("RGB")
+
+        def grab(region=None, *, center=False):
+            if center:
+                return next(menu)
+            x, y, w, h = bounds((0, 0, *view.size), region)
+            return view.crop((x, y, x + w, y + h))
+
+        for frame in range(5):
+            manager.process(grab, i + frame * 0.1)
+            if frame < 4:
+                assert manager.output().item == previous
+        previous = manager.output().item
+        assert previous and previous["preset"] == effect
+    assert not pack.path.exists()
     with pytest.raises(FileExistsError):
         train(project, destination, epochs=1, device="cpu")

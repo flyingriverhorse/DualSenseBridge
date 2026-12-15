@@ -12,7 +12,7 @@ REPO = HERE.parents[1]
 REFERENCE = REPO / "training" / "007_first_light" / "cnn"
 
 
-def create(folder: Path, *, first_person: bool = False) -> None:
+def create(folder: Path, *, first_person: bool = False, radial_menu: bool = False) -> None:
     """Prepare common data tables and only copy HUD processing tools for icon projects."""
     folder = folder.resolve()
     game = folder.name
@@ -31,6 +31,8 @@ def create(folder: Path, *, first_person: bool = False) -> None:
             {"name": "Charge", "preset": "charge_hold"},
         ],
     }
+    if radial_menu:
+        config["radial_menu"] = True
     if first_person:
         config.update(mode="first_person", preset="off", input_size=[160, 128], confidence=0.85)
     folder.mkdir(parents=True)
@@ -72,9 +74,12 @@ def main() -> None:
     parser.add_argument(
         "--first-person", action="store_true", help="Prepare RGB views without a HUD icon"
     )
+    parser.add_argument(
+        "--radial-menu", action="store_true", help="Detect the game's centered selection wheel"
+    )
     args = parser.parse_args()
     try:
-        create(args.folder, first_person=args.first_person)
+        create(args.folder, first_person=args.first_person, radial_menu=args.radial_menu)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Created {args.folder.resolve()}. Edit cnn/config.json before preparing images.")

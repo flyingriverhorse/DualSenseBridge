@@ -16,7 +16,7 @@ from guide.starter.new_project import create
 def local(tmp_path: Path, monkeypatch):
     """Make three independent sessions of distinct corner shapes in the upper left."""
     folder = tmp_path / "training projects" / f"sample_{uuid4().hex}"
-    create(folder)
+    create(folder, radial_menu=True)
     path = folder / "cnn/config.json"
     settings = json.loads(path.read_text(encoding="utf-8"))
     settings["exe"] = "ClientWindow.exe"
@@ -130,6 +130,7 @@ def test_export_and_stage_an_independent_game(local):
     config = json.loads((local.ROOT / "config.json").read_text())
     profile = json.loads((package / "profile.json").read_text())
     assert profile["_exe"] == ["clientwindow.exe"]
+    assert profile["detection"]["radial"] == {"enabled": True}
     assert profile["hud"] == {
         "classifier": "cnn",
         "region": config["region"],
