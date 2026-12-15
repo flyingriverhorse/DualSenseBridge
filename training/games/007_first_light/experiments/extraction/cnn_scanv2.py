@@ -8,9 +8,10 @@ from pathlib import Path
 from PIL import Image
 
 from src.detection.hud_cnn import candidate
+from src.games.first_light_007 import legacy_mask, original_region
 
 from ..collection.cnn_collect import inventory, source
-from .cnn_scan import region, scan, sheet
+from .cnn_scan import sheet
 
 
 def compare(output: Path | None, include_raw: bool) -> dict[str, int]:
@@ -22,8 +23,8 @@ def compare(output: Path | None, include_raw: bool) -> dict[str, int]:
             continue
         path = source(row)
         with Image.open(path) as image:
-            rgb = region(image)
-        old = scan(rgb)
+            rgb = original_region(image)
+        old = legacy_mask(rgb)
         current = candidate(rgb)
         if (current is None) != (row["decision"] == "no_candidate"):
             raise ValueError(f"Different selection for {path.name}")

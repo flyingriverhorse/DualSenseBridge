@@ -413,6 +413,19 @@ def test_007_replays_real_frames_and_releases_after_unknown(tmp_path):
     assert detector.update(unknown, 2.1)[0] is None
 
 
+def test_first_light_legacy_brightness_rule_is_separate_from_cnn():
+    from src.detection.dynamic import hud_icon
+
+    pixels = np.zeros((100, 200, 3), dtype=np.uint8)
+    pixels[20:35, 91:97] = 190
+    pixels[20:24, 91:133] = 190
+    image = Image.fromarray(pixels)
+    assert hud_icon(image).size == (42, 15)
+    dim = Image.fromarray(pixels // 2 + 40)
+    assert hud_icon(dim) is None
+    assert hud_icon(dim, {"classifier": "cnn"}).size == (42, 15)
+
+
 def test_pre_cnn_profile_still_uses_its_legacy_classifier(tmp_path):
     """A profile without the CNN flag keeps the original descriptor and weights."""
     from src.detection.dynamic import Pack, Detector

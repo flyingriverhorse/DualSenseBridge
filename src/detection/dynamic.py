@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 from src.games.feedback import Feedback
+from src.games.first_light_007 import legacy_mask
 from src.games.vision import Area, model_name, rectangle, visual_name
 from src.detection.hud_cnn import CnnModel, candidate
 from src.detection.hud_model import HudModel
@@ -284,17 +285,8 @@ def hud_icon(image, hud=None):
     if hud and hud.get("classifier") == "cnn":
         component = candidate(pixels)
         return Image.fromarray(component.mask) if component else None
-    h, w = pixels.shape[:2]
-    mask = (pixels.min(axis=2) >= 190).astype("uint8")
-    _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
-    candidates = []
-    for i, (x, y, width, height, area) in enumerate(stats[1:], 1):
-        if (.08 * w <= width <= .51 * w and .11 * h < height < .37 * h
-                and 1.07 < width / height < 5 and .13 < area / (width * height) < .71
-                and .46 * w < x + width < .96 * w and y > 0 and y + height < h):
-            part = labels[y:y + height, x:x + width] == i
-            candidates.append(Image.fromarray(part.astype("uint8") * 255))
-    return candidates[0] if len(candidates) == 1 else None
+    mask = legacy_mask(pixels)
+    return Image.fromarray(mask) if mask is not None else None
 
 
 def shape_match(icon, shapes):

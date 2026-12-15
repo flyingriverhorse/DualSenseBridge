@@ -129,7 +129,7 @@ An extractor turns part of a screenshot into a mask for a reviewer. The contact 
 | v1 on the final inventory | 2,015 | 153 | The same frames and image decoder as the v2 comparison |
 | v2 on the final inventory | 2,015 | 465 | The same frames and image decoder as the v1 comparison |
 
-The first run used one brightness threshold of 190 and narrow limits for size, shape and location. Reviewers inspected the 142 candidates and the lower-right areas of the other 1,338 images. A frame without a candidate might have no visible icon at all.
+The [original 007 extractor](../../../../src/games/first_light_007.py) is shared by the historical replay and legacy desktop profiles. The first run used one brightness threshold of 190 and narrow limits for size, shape and location. Reviewers inspected the 142 candidates and the lower-right areas of the other 1,338 images. A frame without a candidate might have no visible icon at all.
 
 The second pass tried 190, then 130 and 100. It also changed the allowable proportions, position and filled area. Both extractors found candidates in **151** of the same frames. On the full comparison, v2 found 169 candidates at 190, 183 at 130 and 113 at 100. Several rules changed together, so this experiment cannot isolate the effect of brightness alone. [counts.json](extraction/counts.json) contains the raw counts.
 
@@ -142,7 +142,7 @@ The second pass tried 190, then 130 and 100. It also changed the allowable propo
 | [v1/sheet-*.png](extraction/v1/) | Smaller sheets grouped by guide. [other/](extraction/v1/other/) holds four original images needed to replay this list. |
 | [missed/miss-*.png](extraction/missed/) | Small grayscale views of the lower-right areas that v1 passed over. |
 | [missed/hit-check.png](extraction/missed/hit-check.png) | The same style of review for frames where v1 found a shape. |
-| [v2/v2-*.png](extraction/v2/) | Sheets of v2 candidate masks grouped by source prefix and page number. |
+| [v2/v2-*.png](extraction/v2/) | Sheets of v2 candidate masks grouped by source prefix and page number. The identical [iface sheet](extraction/v1/sheet-iface.png) is stored once in v1. |
 | [v2/cnn-review-rois.png](extraction/v2/cnn-review-rois.png) | Color close-ups for checking uncertain labels in context. ROI means region of interest. |
 
 ### What each extraction script does

@@ -8,34 +8,11 @@ import cv2 as cv
 import numpy as np
 from PIL import Image
 
+from src.games.first_light_007 import legacy_mask, original_region
+
 from ..collection.cnn_collect import inventory, source
 
 HERE = Path(__file__).resolve().parent
-
-
-def scan(rgb: np.ndarray) -> np.ndarray | None:
-    """Freeze first-pass geometry and the single 190 threshold for comparison with v2."""
-    height, width = rgb.shape[:2]
-    _, labels, stats, _ = cv.connectedComponentsWithStats((rgb.min(axis=2) >= 190).astype("uint8"))
-    masks = []
-    for i, (x, y, w, h, area) in enumerate(stats[1:], 1):
-        if (
-            0.08 * width <= w <= 0.51 * width
-            and 0.11 * height < h < 0.37 * height
-            and 1.07 < w / h < 5
-            and 0.13 < area / (w * h) < 0.71
-            and 0.46 * width < x + w < 0.96 * width
-            and 0 < y < y + h < height
-        ):
-            masks.append((labels[y : y + h, x : x + w] == i).astype(np.uint8) * 255)
-    return masks[0] if len(masks) == 1 else None
-
-
-def region(image: Image.Image) -> np.ndarray:
-    """Return the lower-right game HUD at original resolution."""
-    x, y = round(0.70 * image.width), round(0.76 * image.height)
-    w, h = round(0.28 * image.width), round(0.23 * image.height)
-    return np.asarray(image.crop((x, y, x + w, y + h)).convert("RGB"))
 
 
 def initial_frames() -> list[tuple[Path, bool]]:
@@ -95,7 +72,7 @@ def main() -> None:
         frame = cv.imread(str(path))
         if frame is None:
             raise FileNotFoundError(path)
-        mask = scan(region(Image.fromarray(frame[:, :, ::-1])))
+        mask = legacy_mask(original_region(Image.fromarray(frame[:, :, ::-1])))
         if (mask is not None) != expected:
             raise ValueError(f"{path.name} differs from the original v1 pass")
         if mask is not None:
