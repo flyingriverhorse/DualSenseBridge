@@ -163,3 +163,53 @@ def test_driving_can_enter_from_vision_alone_and_takes_priority(tmp_path, monkey
     monitor.sample(None, .4)
     assert monitor.manager.output().item["preset"] == "racing"
     assert monitor.manager.output().suspend_buttons and len(calls) == 2
+
+
+def test_a_failed_crop_never_closes_a_menu_or_interrupts_healthy_sources(tmp_path, monkeypatch):
+    replay = Replay()
+    errors = set()
+
+    def grab(*args, **kwargs):
+        if tuple(args[2]) in errors:
+            raise ValueError("Black frame. Try borderless windowed mode.")
+        return replay.grab(*args, **kwargs)
+
+    monkeypatch.setattr(hud_capture, "grab_game", grab)
+    monitor = hud_capture.Monitor(scenario(tmp_path, with_view=True, with_hud=True))
+    replay.menu(wheel(1))
+    monitor.sample(None, 0)
+    monitor.sample(None, .1)
+    errors.update({tuple(CONFIG["region"]), tuple(HUD)})
+    replay.frames[tuple(AREA)] = prop(11)
+    for t in (.2, .4):
+        monitor.sample(None, t)
+    output = monitor.manager.output()
+    assert output.item["preset"] == "investigate" and "Black frame" in output.status
+    assert not output.suspend_buttons and not monitor.manager.selected
+    errors.clear()
+    replay.menu(CLOSED)
+    replay.frames[tuple(HUD)] = glyph()
+    for t in (.6, .9):
+        monitor.sample(None, t)
+    output = monitor.manager.output()
+    assert output.item["preset"] == "bow" and "Black frame" not in output.status
+
+
+def test_strict_wheel_with_no_confirmation_source_does_not_watch_screen(tmp_path):
+    pack = scenario(tmp_path, verify=True)
+    monitor = hud_capture.Monitor(pack)
+    assert not monitor.manager.available
+    assert "confirmation" in monitor.manager.output().status.lower()
+
+
+def test_a_lost_custom_template_does_not_disable_other_icons(tmp_path, monkeypatch):
+    pack = scenario(tmp_path, with_hud=True)
+    pack.items.append({"name": "Broken", "icon": "icons/missing.png", "preset": "off"})
+    replay = Replay()
+    replay.frames[tuple(HUD)] = glyph()
+    monkeypatch.setattr(hud_capture, "grab_game", replay.grab)
+    monitor = hud_capture.Monitor(pack)
+    for t in (0., .3):
+        monitor.sample(None, t)
+    assert monitor.manager.output().item["preset"] == "bow"
+    assert "unavailable" in monitor.manager.output().status

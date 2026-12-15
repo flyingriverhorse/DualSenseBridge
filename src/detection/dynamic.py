@@ -5,6 +5,7 @@ import os
 import re
 import time
 from contextlib import suppress
+from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
@@ -23,10 +24,12 @@ def bounds(client, region):
     """Normalized x, y, width, height to desktop pixels for this game window."""
     left, top, w, h = client
     x, y, rw, rh = rectangle(region)
-    width, height = round(w * rw), round(h * rh)
+    dx, dy = round(w * x), round(h * y)
+    # Independent rounding of left + width can overflow by one pixel on odd-sized clients.
+    width, height = min(round(w * rw), w - dx), min(round(h * rh), h - dy)
     if min(width, height) < 8:
         raise ValueError("Select an icon at least 8 pixels across.")
-    return left + round(w * x), top + round(h * y), width, height
+    return left + dx, top + dy, width, height
 
 
 def signature(image):
@@ -94,12 +97,17 @@ class Pack:
         self.defaults = Feedback.from_game(defaults) if source else Feedback()
         self.feedback = self.defaults.override(detection) if path == self.path else self.defaults
         if self.hud and not self.hud.get("region"):
+            if not self.defaults.hud_regions:
+                raise ValueError("Provide at least one HUD area for this model.")
             self.hud = dict(self.hud, region=list(self.defaults.hud_regions[0].region))
         locations = self.feedback.hud_regions
         self.region = (detection.get("region") or (self.hud and self.hud["region"])
                        or (list(locations[0].region) if locations else None))
-        if self.hud and self.region != self.hud["region"] and not locations:
-            self.hud = None  # preserve an existing manually selected region
+        if self.hud and self.region != self.hud["region"]:
+            # Older personal templates were learned from the full hand-drawn crop.
+            self.hud = None
+            if "regions" not in detection.get("hud", {}):
+                self.feedback = replace(self.feedback, hud_regions=())
         if self.region is not None:
             bounds((0, 0, 10000, 10000), self.region)
         self.enabled = path == self.path and detection.get("enabled") is True
@@ -277,7 +285,18 @@ def shape_match(icon, shapes):
 
 class Detector(StableMatch):
     def __init__(self, pack):
-        self.templates = [(item, signature(pack.image(item))) for item in pack.items]
+        self.templates = []
+        self.icon_error = ""
+        for item in pack.items:
+            try:
+                image = pack.image(item)  # Reject invalid paths even if another icon is usable.
+            except OSError:
+                self.icon_error = "Some saved HUD icons are unavailable"
+                continue
+            try:
+                self.templates.append((item, signature(image)))
+            except (ValueError, cv2.error):
+                self.icon_error = "Some saved HUD icons are unavailable"
         self.hud = pack.hud
         self.model = None
         self.model_error = ""

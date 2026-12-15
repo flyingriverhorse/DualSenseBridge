@@ -34,7 +34,12 @@ class DetectionManager:
         self.errors = []
         if pack.uses_icons:
             try:
-                self.detector = Detector(pack)
+                icons = Detector(pack)
+                if icons.icon_error:
+                    if not icons.templates and not pack.hud:
+                        raise ValueError(icons.icon_error)
+                    self.errors.append(icons.icon_error)
+                self.detector = icons
             except (OSError, ValueError, cv2.error):
                 self.errors.append("HUD unavailable (check saved icons)")
         self.idle = pack.hud.get("idle") if self.detector and pack.hud else None
@@ -46,6 +51,10 @@ class DetectionManager:
                 self.errors.append("Radial menu unavailable (check the reference)")
         if self.settings.equipment.enabled:
             self.equipment = EquipmentDetector(pack)
+        if (self.wheel and self.settings.radial.require_match and not self.detector
+                and not (self.equipment and self.equipment.available)):
+            self.wheel = None
+            self.errors.append("Radial menu needs confirmation from HUD icons or first-person view")
         self.driving = DrivingState()
         self.driving_error = ""
         self.car_model = None
@@ -60,7 +69,7 @@ class DetectionManager:
 
     @property
     def warnings(self):
-        messages = list(self.errors)
+        messages = [*self.errors, *self.capture_errors]
         if self.detector and self.detector.model_error:
             messages.append(self.detector.model_error.lstrip(" ·"))
         if self.equipment and self.equipment.warning:
@@ -75,11 +84,17 @@ class DetectionManager:
             if source:
                 source.reset()
         self.selected = self.pending = self.before_menu = None
+        self.capture_errors = ()
         self.deadline = 0.
         self.result = (None, "Paused · game is in the background" + self.last_match)
 
     def _menu(self, frame, now):
         """Freeze prior output while browsing. Only closing a stable menu can commit a slot."""
+        if frame is None:
+            # A failed read is never evidence that the game confirmed a choice.
+            self.wheel.reset()
+            self.selected = self.pending = self.before_menu = None
+            return False
         was_open = self.wheel.visible
         event = self.wheel.update(frame)
         if event.visible:
@@ -117,6 +132,9 @@ class DetectionManager:
         if not self.driving.due(now, pedal or not self.settings.drive_requires_pedal):
             return
         scene = grab(center=True)
+        if scene is None:
+            self.driving.reset()
+            return
         try:
             if self.car_model is None:
                 self.car_model = CarDetector()
@@ -132,11 +150,20 @@ class DetectionManager:
         """Read only enabled regions. An open menu hides the scene and all item icons."""
         if self.wheel and not self.driving.active and self._menu(grab(self.settings.radial.region), now):
             return
-        frames = [(area.name, grab(area.region)) for area in self.hud_areas] if self.detector else []
+        frames = []
+        if self.detector:
+            for area in self.hud_areas:
+                frame = grab(area.region)
+                if frame is not None:
+                    frames.append((area.name, frame))
+            if not frames:
+                self.detector.reset()
         self._drive(grab, now, pedal)
         view = None
         if self.equipment and self.equipment.available and not self.driving.active:
             view = grab(self.settings.equipment.region)
+            if view is None:
+                self.equipment.reset()
         self._choose(frames, view, now)
 
     def _choose(self, frames, view, now):

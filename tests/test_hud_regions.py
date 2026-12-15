@@ -110,3 +110,35 @@ def test_model_regions_can_replace_the_legacy_region_and_follow_a_real_crop(tmp_
     assert detector.update_regions([("Right", crop), ("Left", blank)], 0)[0] is None
     result, score = detector.update_regions([("Right", blank), ("Left", crop)], .16)
     assert result == profile["hud"]["classes"][0] and score >= .8
+
+
+def test_old_personal_area_stays_in_use_after_shared_game_adds_multiple_locations(tmp_path):
+    """User templates describe whole crops. Applying an unrelated classifier can silently break them."""
+    old = Pack(tmp_path / "user", "multi.exe")
+    old.region = [.3, .4, .11, .13]
+    old.learn("First", "bow", images()[0])
+    old.save()
+    source = game_folders()["007_first_light"]
+    profile = json.loads(source.read_text(encoding="utf-8"))
+    profile["hud"]["regions"] = AREAS
+    path = tmp_path / "profile.json"
+    path.write_text(json.dumps(profile))
+    current = Pack(tmp_path / "user", old.exe, path)
+    assert current.hud is None
+    assert [a.region for a in current.hud_areas] == [tuple(old.region)]
+    assert Detector(current).match(images()[0])[0]["name"] == "First"
+
+
+def test_odd_window_dimensions_do_not_add_a_pixel_outside_the_game():
+    left, top, width, height = bounds((-105, 50, 103, 83), (.5, .5, .5, .5))
+    assert left + width == -2 and top + height == 133
+
+
+def test_shared_hud_region_list_requires_a_primary_area(tmp_path):
+    classes = [{"name": "One", "preset": "light_all"}, {"name": "Two", "preset": "off"}]
+    config = {"hud": {"regions": AREAS, "classes": classes},
+              "detection": {"hud": {"regions": []}}}
+    path = tmp_path / "profile.json"
+    path.write_text(json.dumps(config))
+    with pytest.raises(ValueError, match="region|area|location"):
+        Pack(tmp_path / "user", "multi.exe", path)

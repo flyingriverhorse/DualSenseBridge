@@ -108,11 +108,18 @@ class Monitor(threading.Thread):
     def sample(self, screen, now):
         """Readers are scoped to this frame. Identical rectangles use a single capture."""
         cache = {}
+        errors = []
 
         def grab(region=None, *, center=False):
             key = (tuple(region) if region else None, center)
             if key not in cache:
-                frame = grab_game(screen, self.exe, list(region) if region else None, center=center)
+                try:
+                    frame = grab_game(screen, self.exe, list(region) if region else None, center=center)
+                except (ValueError, OSError) as exc:
+                    # A black or unavailable crop must not block other regions or count as a closed wheel.
+                    errors.append(f"Capture failed · {exc}")
+                    cache[key] = None
+                    return None
                 if frame is None:
                     raise FocusLost
                 cache[key] = frame
@@ -123,6 +130,7 @@ class Monitor(threading.Thread):
                 return
             try:
                 self.manager.process(grab, now, self.pedal)
+                self.manager.capture_errors = tuple(dict.fromkeys(errors))
             except FocusLost:
                 self.manager.reset()
 
