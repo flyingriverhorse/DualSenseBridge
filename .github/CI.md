@@ -27,4 +27,4 @@ pyrefly check training src/hud_model.py .github/scripts
 vulture src training .github/scripts --min-confidence 80 --ignore-names it,in_data,time_info,led_number,user_data
 ```
 
-Ruff lint and the 1,500-line limit cover Python sources across the repository. Formatting and type checks focus on the training pipeline, classifier and CI scripts. Vulture excludes required callback arguments. Adding a game dataset under `training/<game>/samples.csv` automatically adds its export to the training checks.
+Ruff lint and the 1,500-line limit cover Python sources across the repository. Formatting and type checks focus on the training pipeline, classifier and CI scripts. Vulture excludes required callback arguments. Adding a game dataset under `training/experiments/kernel_ridge/<game>/samples.csv` automatically adds its export to the training checks.

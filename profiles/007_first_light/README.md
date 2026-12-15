@@ -10,7 +10,7 @@ The application selects feedback from the game window and mapped controller inpu
 
 ## HUD model
 
-The [training set](../../training/007_first_light/README.md) contains six labeled measurements. Each example provides a 6 × 4 grid of icon coverage and an aspect ratio. Three examples map to `gun_semi`, two to `gun_auto` and one to `gun_heavy`. These are effect groups. Individual item names in the UI are manual suggestions.
+The [training set](../../training/experiments/kernel_ridge/007_first_light/README.md) contains six labeled measurements. Each example provides a 6 × 4 grid of icon coverage and an aspect ratio. Three examples map to `gun_semi`, two to `gun_auto` and one to `gun_heavy`. These are effect groups. Individual item names in the UI are manual suggestions.
 
 The training script fits a regularized radial basis kernel classifier. The output scores measure similarity and are uncalibrated. Low scores and close ties leave the item unknown. OpenCV runs inference locally using the packaged model. If the model fails to load, manual templates still work.
 

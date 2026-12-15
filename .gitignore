@@ -4,7 +4,7 @@ __pycache__/
 .coverage*
 coverage.xml
 .ruff_cache/
-training/*/raw/
+training/**/raw/
 *.lnk
 build/
 dist/

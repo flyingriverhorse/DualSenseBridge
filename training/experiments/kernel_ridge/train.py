@@ -14,7 +14,7 @@ from PIL import Image
 
 from src.hud_model import features, HudModel
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 
 
 @dataclass(frozen=True)
@@ -111,21 +111,23 @@ def validate(path: Path, classes: list[dict[str, str]], samples: list[Sample]) -
 
 
 def build(game: str, check: bool) -> None:
-    """Check a reproducible export or replace the packaged model after validation."""
+    """Check a reproducible export or replace the archived model after validation."""
     if not game or not game.replace("_", "").isalnum() or game.startswith("_"):
         raise ValueError("Use a game folder name.")
-    profile = ROOT / "profiles" / game
+    profile = ROOT / game
     classes = json.loads((profile / "profile.json").read_text(encoding="utf-8"))["hud"]["classes"]
     labels = [item["preset"] for item in classes]
     if len(set(labels)) != len(labels) or len(labels) < 2:
         raise ValueError("Expected distinct HUD effect classes.")
-    samples = read_samples(ROOT / "training" / game, labels)
+    samples = read_samples(profile, labels)
     training = [s for s in samples if s.split == "train"]
     model = train(training, labels)
     output = profile / "model.onnx"
     if check:
         if output.read_bytes() != model.SerializeToString():
-            raise ValueError(f"Stale model. Run python -m training.train {game}")
+            raise ValueError(
+                f"Stale model. Run python -m training.experiments.kernel_ridge.train {game}"
+            )
         validate(output, classes, samples)
     else:
         # A file created inside a private temporary directory retains that directory's
@@ -145,7 +147,7 @@ def build(game: str, check: bool) -> None:
 def main() -> None:
     """Parse a game slug and optionally run a read-only model consistency check."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("game", help="Folder shared by training/ and profiles/")
+    parser.add_argument("game", help="Dataset directory name under this experiment")
     parser.add_argument("--check", action="store_true", help="Verify without replacing model.onnx")
     args = parser.parse_args()
     build(args.game, args.check)

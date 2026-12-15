@@ -15,7 +15,7 @@ The six training grids preserve the numeric icon examples from the first 007 pro
 
 The five check grids come from QuestDuo gameplay references for [chapter 3](https://questduo.com/007-first-light/chapter-3-all-the-time-in-the-world-walkthrough/), [chapter 5](https://questduo.com/007-first-light/chapter-5-beyond-the-grave-walkthrough/), [chapter 9](https://questduo.com/007-first-light/chapter-9-wave-of-the-future-walkthrough/) and [chapter 10](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/). Names record the chapter and local frame index. Their expected outputs are regression checks based on prior HUD matches. Some views are closely related to training examples.
 
-The [profile](../../profiles/007_first_light/profile.json) searches the lower-right region of the client. A bright connected component is reduced to a 6 × 4 occupancy grid. The CSV preserves the approximate aspect ratio before resizing. Each label describes a trigger effect group. The 24 names offered in the application are manual choices.
+The [profile](profile.json) searches the lower-right region of the client. A bright connected component is reduced to a 6 × 4 occupancy grid. The CSV preserves the approximate aspect ratio before resizing. Each label describes a trigger effect group. The 24 names offered in the application are manual choices.
 
 ## Limitations
 

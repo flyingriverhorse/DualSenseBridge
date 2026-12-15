@@ -6,8 +6,8 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from training.prepare import prepare
-from training.train import Sample, build, read_samples, train
+from .prepare import prepare
+from .train import Sample, build, read_samples, train
 
 
 def test_prepare_retains_aspect_and_refuses_overwrite(tmp_path):
