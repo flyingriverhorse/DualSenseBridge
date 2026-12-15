@@ -1,0 +1,51 @@
+{
+  "_controls": "Automatic HUD and chase camera feedback. Optional Square / X actions are under Button rules.",
+  "preset": "gun_semi",
+  "_exe": ["007firstlight.exe"],
+  "_auto_detect": true,
+  "choices": {
+    "Service Pistol": "gun_semi",
+    "Silenced Service Pistol": "gun_semi",
+    "PDR-9 Pistol": "gun_semi",
+    "Stormer-99 Pistol": "gun_semi",
+    "Rex Silent Pistol": "gun_semi",
+    "K&S Burst Pistol": "gun_auto",
+    "Stormberg 50'CAL": "gun_heavy",
+    "Golden Gun": "gun_heavy",
+    "DRX-2 Machine Pistol": "gun_auto",
+    "SB-10 SMG": "gun_auto",
+    "DRS-7 Silent SMG": "gun_auto",
+    "Osato 8 SMG": "gun_auto",
+    "TXK-BIOM": "gun_auto",
+    "Zukovsky-95 AR": "gun_auto",
+    "Storm Burst AR": "gun_auto",
+    "Knight 1 AR": "gun_auto",
+    "Osato 7 AR": "gun_auto",
+    "Airstrip Rifle": "gun_auto",
+    "DRX 12 Gauge": "gun_heavy",
+    "Storm 12 Gauge": "gun_heavy",
+    "T&M Compact": "gun_heavy",
+    "Red Boom Shotgun": "gun_heavy",
+    "K&S Bolt Action": "gun_old",
+    "Squire Marksman Rifle": "gun_old"
+  },
+  "detection": {
+    "controller": {
+      "enabled": false,
+      "bindings": {"X": "melee_hits", "X_hold": "melee_swing"},
+      "block_lt": true
+    },
+    "driving": {"enabled": true, "preset": "racing", "require_pedal": false},
+    "hud": {"enabled": true}
+  },
+  "hud": {
+    "classifier": "cnn",
+    "idle": "off",
+    "region": [0.70, 0.76, 0.28, 0.23],
+    "classes": [
+      {"name": "Pistol", "preset": "gun_semi"},
+      {"name": "Automatic", "preset": "gun_auto"},
+      {"name": "Heavy", "preset": "gun_heavy"}
+    ]
+  }
+}

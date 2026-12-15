@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1272" height="934" viewBox="0 0 1272 934" font-family="Segoe UI, DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">007 First Light CNN workflow</title>
+<desc id="desc">From 2,015 screenshots, 435 icons are split into training, validation and test sets. PyTorch trains the network. OpenCV reads the exported ONNX model.</desc>
+<rect x="0" y="0" width="1272" height="934" rx="0" fill="#f3f5ef" stroke="none"/>
+<rect x="0" y="0" width="1272" height="118" rx="0" fill="#10201D" stroke="none"/>
+<text x="40" y="39" font-size="15" fill="#a8e3c9" font-weight="700">DUALSENSEBRIDGE    /    007 FIRST LIGHT    /    0.4.0</text>
+<text x="40" y="87" font-size="38" fill="#ffffff" font-weight="700">From a game frame to trigger feedback</text>
+<text x="40" y="162" font-size="21" fill="#10201D" font-weight="700">Prepare the screenshots</text>
+<rect x="40" y="180" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="60" y="200" width="4" height="19" rx="0" fill="#17614A" stroke="none"/>
+<text x="75" y="215" font-size="15" fill="#17614A" font-weight="700">01   SOURCES</text>
+<text x="60" y="259" font-size="27" fill="#10201D" font-weight="700">2,015 screenshots</text>
+<text x="60" y="292" font-size="17" fill="#465952" font-weight="400">49 guide pages from 8 publishers</text>
+<text x="60" y="319" font-size="17" fill="#465952" font-weight="400">Each image has a SHA-256 checksum.</text>
+<path d="M414 262h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="454" y="180" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="474" y="200" width="4" height="19" rx="0" fill="#17614A" stroke="none"/>
+<text x="489" y="215" font-size="15" fill="#17614A" font-weight="700">02   SELECTION</text>
+<text x="474" y="259" font-size="27" fill="#10201D" font-weight="700">465 icon candidates</text>
+<text x="474" y="292" font-size="17" fill="#465952" font-weight="400">Lower right · thresholds 190, 130, 100</text>
+<text x="474" y="319" font-size="17" fill="#465952" font-weight="400">27 near duplicates · 3 unclear crops</text>
+<path d="M828 262h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="868" y="180" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="888" y="200" width="4" height="19" rx="0" fill="#17614A" stroke="none"/>
+<text x="903" y="215" font-size="15" fill="#17614A" font-weight="700">03   LABELS</text>
+<text x="888" y="259" font-size="27" fill="#10201D" font-weight="700">435 PGM images</text>
+<text x="888" y="292" font-size="17" fill="#465952" font-weight="400">One channel · 40 × 20 pixels</text>
+<text x="888" y="319" font-size="17" fill="#465952" font-weight="400">Three trigger presets plus unknown</text>
+<text x="40" y="403" font-size="21" fill="#10201D" font-weight="700">Keep each publisher in a single split</text>
+<rect x="40" y="421" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="60" y="441" width="4" height="19" rx="0" fill="#244F78" stroke="none"/>
+<text x="75" y="456" font-size="15" fill="#244F78" font-weight="700">A   TRAINING</text>
+<text x="60" y="500" font-size="27" fill="#10201D" font-weight="700">257 examples</text>
+<text x="60" y="533" font-size="17" fill="#465952" font-weight="400">Only these images update the weights.</text>
+<text x="60" y="560" font-size="17" fill="#465952" font-weight="400">60 epochs · batches of 32 · AdamW</text>
+<rect x="454" y="421" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="474" y="441" width="4" height="19" rx="0" fill="#244F78" stroke="none"/>
+<text x="489" y="456" font-size="15" fill="#244F78" font-weight="700">B   VALIDATION</text>
+<text x="474" y="500" font-size="27" fill="#10201D" font-weight="700">90 examples</text>
+<text x="474" y="533" font-size="17" fill="#465952" font-weight="400">Epoch 24 gave the best result.</text>
+<text x="474" y="560" font-size="17" fill="#465952" font-weight="400">86 correct · macro F1 of 0.963</text>
+<rect x="868" y="421" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="888" y="441" width="4" height="19" rx="0" fill="#244F78" stroke="none"/>
+<text x="903" y="456" font-size="15" fill="#244F78" font-weight="700">C   FINAL TEST</text>
+<text x="888" y="500" font-size="27" fill="#10201D" font-weight="700">88 examples</text>
+<text x="888" y="533" font-size="17" fill="#465952" font-weight="400">Scored after model selection.</text>
+<text x="888" y="560" font-size="17" fill="#465952" font-weight="400">84 correct · 4 errors · macro F1 of 0.851</text>
+<text x="40" y="644" font-size="21" fill="#10201D" font-weight="700">Train the model and run it in DualSenseBridge</text>
+<rect x="40" y="662" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="60" y="682" width="4" height="19" rx="0" fill="#8B5416" stroke="none"/>
+<text x="75" y="697" font-size="15" fill="#8B5416" font-weight="700">PYTORCH</text>
+<text x="60" y="741" font-size="27" fill="#10201D" font-weight="700">3 convolution blocks</text>
+<text x="60" y="774" font-size="17" fill="#465952" font-weight="400">8 → 16 → 24 feature maps</text>
+<text x="60" y="801" font-size="17" fill="#465952" font-weight="400">5,692 trainable parameters</text>
+<path d="M414 744h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="454" y="662" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="474" y="682" width="4" height="19" rx="0" fill="#8B5416" stroke="none"/>
+<text x="489" y="697" font-size="15" fill="#8B5416" font-weight="700">ONNX</text>
+<text x="474" y="741" font-size="27" fill="#10201D" font-weight="700">23,737 bytes</text>
+<text x="474" y="774" font-size="17" fill="#465952" font-weight="400">PyTorch and OpenCV agreed on</text>
+<text x="474" y="801" font-size="17" fill="#465952" font-weight="400">all 90 validation decisions.</text>
+<path d="M828 744h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="868" y="662" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="888" y="682" width="4" height="19" rx="0" fill="#8B5416" stroke="none"/>
+<text x="903" y="697" font-size="15" fill="#8B5416" font-weight="700">OPENCV</text>
+<text x="888" y="741" font-size="27" fill="#10201D" font-weight="700">Switch triggers</text>
+<text x="888" y="774" font-size="17" fill="#465952" font-weight="400">A preset needs a score of at least 0.80</text>
+<text x="888" y="801" font-size="17" fill="#465952" font-weight="400">and two consecutive matches.</text>
+<rect x="40" y="863" width="1192" height="1" rx="0" fill="#c6d1c9" stroke="none"/>
+<text x="40" y="899" font-size="18" fill="#465952" font-weight="400">The test covers selected icon crops only. Driving detection and melee feedback work separately.</text>
+</svg>

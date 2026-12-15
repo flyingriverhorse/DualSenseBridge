@@ -1,0 +1,82 @@
+"""On-device vehicle detection for a third-person chase camera."""
+
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+MIN_SCORE = .38
+
+
+def in_driving_view(left, top, right, bottom):
+    """Normalized coordinates in a centered square of the game client."""
+    return (left >= .06 and right <= .94
+            and .34 <= right - left <= .78 and .21 <= bottom - top <= .54
+            and .36 <= (left + right) / 2 <= .64 and .37 <= top <= .72
+            and .78 <= bottom <= 1.08)
+
+
+class CarDetector:
+    """Decode only the COCO car class from the bundled OpenCV Zoo NanoDet model."""
+
+    def __init__(self):
+        root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+        model = root / "profiles" / "_models" / "nanodet.onnx"
+        cv2.setNumThreads(1)  # limit CPU competition with the game
+        self.net = cv2.dnn.readNetFromONNX(str(model))
+        self.outputs = self.net.getUnconnectedOutLayersNames()
+
+    def score(self, image):
+        """Score the strongest car proposal that fits the chase camera geometry."""
+        rgb = cv2.resize(np.asarray(image), (416, 416))
+        pixels = rgb[:, :, ::-1].astype(np.float32)
+        pixels -= (103.53, 116.28, 123.675)
+        pixels /= (57.375, 57.12, 58.395)
+        self.net.setInput(cv2.dnn.blobFromImage(pixels))
+        outputs = self.net.forward(self.outputs)
+        # Match classification and distance tensors by their grid size. OpenCV
+        # versions differ in the order they return the output layers.
+        grids = {(a.shape[-2], a.shape[-1]): a.reshape(-1, a.shape[-1]) for a in outputs}
+        best = 0.
+        for size in (52, 26, 13):
+            scores = grids[size * size, 80]
+            distances = grids[size * size, 32]
+            for i in np.flatnonzero(scores[:, 2] >= MIN_SCORE):
+                if scores[i].argmax() != 2:
+                    continue
+                bins = distances[i].reshape(4, 8)
+                weights = np.exp(bins - bins.max(axis=1, keepdims=True))
+                left, top, right, bottom = (weights @ np.arange(8)) / weights.sum(axis=1)
+                y, x = divmod(int(i), size)
+                if in_driving_view((x + .5 - left) / size, (y + .5 - top) / size,
+                                   (x + .5 + right) / size, (y + .5 + bottom) / size):
+                    best = max(best, float(scores[i, 2]))
+        return best
+
+
+class DrivingState:
+    """Require pedal input to enter. Allow coasting and brief camera cuts."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.active = False
+        self.last_seen = None
+        self.next_check = 0.
+
+    def due(self, now, pedal):
+        if not self.active and not pedal:
+            self.last_seen = None
+            return False
+        return now >= self.next_check
+
+    def observe(self, score, now):
+        if score >= MIN_SCORE:
+            if self.last_seen is not None and now - self.last_seen <= 1.2:
+                self.active = True
+            self.last_seen = now
+        elif not self.active or now - self.last_seen >= 1.1:
+            self.reset()
+        self.next_check = now + (.48 if self.active else .30)

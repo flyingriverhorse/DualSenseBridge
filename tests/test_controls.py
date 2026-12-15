@@ -5,9 +5,9 @@ import random
 
 import pytest
 
-import bridge
-import mapping as m
-from dualsense_reader import DPAD
+from src.controller import bridge
+from src.controller import mapping as m
+from src.controller.dualsense_reader import DPAD
 
 BUTTONS = ["Cross", "Circle", "Square", "Triangle", "L1", "R1", "Create", "Options", "PS",
            "L3", "R3", "Touchpad", "Mute", "L2 button", "R2 button"]

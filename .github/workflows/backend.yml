@@ -1,0 +1,110 @@
+# DualSenseBridge adaptation of Koloni's reusable Python checks.
+# The complete desktop suite is short. Run it once per OS and run lint separately.
+name: Backend
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.12"
+      os:
+        type: string
+        default: ubuntu-latest
+      lint:
+        type: boolean
+        default: true
+      coverage:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      python-version:
+        description: Python version
+        type: string
+        default: "3.12"
+      os:
+        description: Runner
+        type: choice
+        options: [ubuntu-latest, windows-latest]
+        default: ubuntu-latest
+      lint:
+        description: Run Python quality checks and verify exported models
+        type: boolean
+        default: true
+      coverage:
+        description: Upload branch coverage for src
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ inputs.python-version }} on ${{ inputs.os }}
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+          cache-dependency-path: requirements/ci.lock
+      # tests/conftest.py provides fake HID and ViGEm devices on both runners.
+      - run: >-
+          python -m pip install --only-binary :all: --require-hashes -r requirements/ci.lock
+      - name: Run controller, profile and UI tests
+        if: ${{ !inputs.coverage }}
+        run: python -m pytest -q --durations=10 tests
+      - name: Run tests with branch coverage
+        if: inputs.coverage
+        run: python -m pytest -q --durations=10 --cov=src --cov-branch --cov-report=xml --cov-report=term tests
+      - name: Save coverage
+        if: ${{ !cancelled() && inputs.coverage }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ runner.os }}-py${{ inputs.python-version }}
+          path: coverage.xml
+          retention-days: 3
+          if-no-files-found: error
+
+  lint:
+    name: Python quality and ONNX exports
+    if: inputs.lint
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements/ci.lock
+            requirements/model.lock
+      - name: Install verified wheels for quality checks and CPU training
+        run: >-
+          python -m pip install --only-binary :all: --require-hashes
+          --extra-index-url https://download.pytorch.org/whl/cpu
+          -r requirements/ci.lock -r requirements/model.lock
+      - name: Ruff
+        run: ruff check --select E4,E7,E9,F src scripts tests training .github/scripts
+      - name: Formatting for training and model code
+        run: ruff format --check training src/detection/hud_model.py src/detection/hud_cnn.py src/detection/scene_cnn.py tests/test_hud_model.py tests/test_hud_cnn.py .github/scripts
+      - name: File size
+        run: python .github/scripts/check_file_size.py
+      - name: Type check the model pipeline
+        run: ty check --extra-search-path training/games/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py src/detection/scene_cnn.py .github/scripts
+      - name: Pyrefly
+        run: pyrefly check --search-path . --search-path training/games/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py src/detection/scene_cnn.py .github/scripts
+      - name: Vulture
+        # The named callback arguments are required by the tray and device APIs.
+        run: vulture src training .github/scripts --min-confidence 80 --ignore-names it,in_data,time_info,led_number,user_data
+      - name: Audit inputs, replay ONNX decisions and smoke-test PyTorch training
+        run: python -m pytest -q training

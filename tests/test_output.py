@@ -2,7 +2,7 @@
 
 import pytest
 
-import output as o
+from src.controller import output as o
 
 
 def crc32_reference(data):

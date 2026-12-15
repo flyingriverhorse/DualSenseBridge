@@ -1,0 +1,22 @@
+{
+  "_exe": ["sample_wheel.exe"],
+  "_auto_apply": false,
+  "preset": "off",
+  "detection": {
+    "radial": {
+      "enabled": true,
+      "marker": {
+        "color": "#fab532",
+        "directions": ["top", "upper right", "right", "lower right", "bottom", "lower left", "left", "upper left"],
+        "center": [0.5, 0.5],
+        "radius": 0.45,
+        "offset": 0,
+        "icon_radius": 0.75
+      },
+      "samples": [
+        {"name": "Inspect", "preset": "investigate", "image": "visuals/inspect.png"},
+        {"name": "Charge", "preset": "charge_hold", "image": "visuals/charge.png"}
+      ]
+    }
+  }
+}

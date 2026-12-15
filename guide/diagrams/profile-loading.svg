@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-labelledby="title description" font-family="Arial, sans-serif">
+<title id="title">How a game gets its trigger effects</title><desc id="description">The app loads shared effects, game profiles and personal settings, checks the active game and sends a matched L2 and R2 effect to the controller.</desc>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#5D7E75"/></marker></defs>
+<rect x="0" y="0" width="1120" height="820" rx="0" fill="#F5F7F1" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1120" height="110" rx="0" fill="#102F2A" stroke="none" stroke-width="1.5"/>
+<text x="40" y="30.475" data-bound="880" text-anchor="start" dominant-baseline="central" font-size="17" font-weight="700" fill="#B7EECF" xml:space="preserve">DUALSENSEBRIDGE     /     DESKTOP APP</text>
+<text x="40" y="69.625" data-bound="915" text-anchor="start" dominant-baseline="central" font-size="35" font-weight="700" fill="#FFFFFF" xml:space="preserve">How a game gets its trigger effects</text>
+<rect x="954" y="68" width="13" height="5" rx="0" fill="#B7EECF" stroke="none" stroke-width="1.5"/>
+<rect x="973" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="992" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1011" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1030" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1049" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<rect x="1068" y="68" width="13" height="5" rx="0" fill="#40625A" stroke="none" stroke-width="1.5"/>
+<text x="1082" y="39.85" data-bound="122" text-anchor="end" dominant-baseline="central" font-size="22" font-weight="700" fill="#FFFFFF" xml:space="preserve">01  /  07</text>
+<rect x="40" y="140" width="324" height="145" rx="13" fill="#FFFFFF" stroke="#BFCFC8" stroke-width="1.5"/>
+<text x="61" y="164.8" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="700" fill="#126449" xml:space="preserve">SHARED EFFECTS</text>
+<text x="61" y="198.2" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="24" font-weight="700" fill="#102F2A" xml:space="preserve">profiles/profiles.json</text>
+<text x="61" y="232.15" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">Each preset defines an effect</text>
+<text x="61" y="256.15" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">for L2 and R2.</text>
+<rect x="386" y="140" width="348" height="145" rx="13" fill="#FFFFFF" stroke="#BFCFC8" stroke-width="1.5"/>
+<text x="407" y="164.8" data-bound="306" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="700" fill="#23588D" xml:space="preserve">GAME FOLDER</text>
+<text x="407" y="196.175" data-bound="306" text-anchor="start" dominant-baseline="central" font-size="21" font-weight="700" fill="#102F2A" xml:space="preserve">profiles/&lt;game&gt;/profile.json</text>
+<text x="407" y="232.15" data-bound="306" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">The profile lists the executable,</text>
+<text x="407" y="256.15" data-bound="306" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">base preset and detectors.</text>
+<rect x="756" y="140" width="324" height="145" rx="13" fill="#FFFFFF" stroke="#BFCFC8" stroke-width="1.5"/>
+<text x="777" y="164.8" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="700" fill="#905411" xml:space="preserve">PERSONAL PROFILES</text>
+<text x="777" y="198.2" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="24" font-weight="700" fill="#102F2A" xml:space="preserve">my_profiles.json</text>
+<text x="777" y="232.15" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">Saved profiles can override</text>
+<text x="777" y="256.15" data-bound="282" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">the built-in game mapping.</text>
+<rect x="40" y="332" width="1040" height="91" rx="13" fill="#D9F0E2" stroke="#97CAB0" stroke-width="1.5"/>
+<text x="61" y="360.525" data-bound="998" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#126449" xml:space="preserve">Build the profile catalog at startup</text>
+<text x="61" y="393.825" data-bound="998" text-anchor="start" dominant-baseline="central" font-size="19" font-weight="400" fill="#364F4A" xml:space="preserve">Read shared settings, discover game folders, then merge profiles saved in the editor.</text>
+<path d="M202 285 L202 332" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M560 285 L560 332" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M918 285 L918 332" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="40" y="471" width="662" height="91" rx="13" fill="#E5F0FB" stroke="#A9C9E9" stroke-width="1.5"/>
+<text x="61" y="499.525" data-bound="620" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#23588D" xml:space="preserve">Can automatic feedback run?</text>
+<text x="61" y="532.825" data-bound="620" text-anchor="start" dominant-baseline="central" font-size="19" font-weight="400" fill="#364F4A" xml:space="preserve">Game in front  +  Xbox mode  +  switching enabled for this game</text>
+<path d="M371 423 L371 471" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="764" y="471" width="316" height="91" rx="13" fill="#FFF0CD" stroke="#E2BF7D" stroke-width="1.5"/>
+<text x="785" y="499.525" data-bound="274" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#905411" xml:space="preserve">No    /    Pause</text>
+<text x="785" y="532.825" data-bound="274" text-anchor="start" dominant-baseline="central" font-size="19" font-weight="400" fill="#364F4A" xml:space="preserve">Clear any temporary effect.</text>
+<path d="M702 516.5 L764 516.5" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="40" y="611" width="662" height="119" rx="13" fill="#FFFFFF" stroke="#BFCFC8" stroke-width="1.5"/>
+<text x="61" y="635.8" data-bound="620" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="700" fill="#126449" xml:space="preserve">YES    /    DETECTION</text>
+<text x="61" y="669.2" data-bound="620" text-anchor="start" dominant-baseline="central" font-size="24" font-weight="700" fill="#102F2A" xml:space="preserve">Read the enabled sources</text>
+<text x="61" y="703.15" data-bound="620" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">A confirmed match selects its configured controller preset.</text>
+<path d="M371 562 L371 611" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="764" y="611" width="316" height="119" rx="13" fill="#102F2A" stroke="#102F2A" stroke-width="1.5"/>
+<text x="785" y="635.8" data-bound="274" text-anchor="start" dominant-baseline="central" font-size="16" font-weight="700" fill="#B7EECF" xml:space="preserve">DUALSENSE</text>
+<text x="785" y="669.2" data-bound="274" text-anchor="start" dominant-baseline="central" font-size="24" font-weight="700" fill="#FFFFFF" xml:space="preserve">Apply both triggers</text>
+<text x="785" y="703.15" data-bound="274" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#E4F4EF" xml:space="preserve">Send the L2 and R2 effects.</text>
+<path d="M702 670.5 L764 670.5" stroke="#5D7E75" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="0" y="758" width="1120" height="62" rx="0" fill="#E5EDE5" stroke="none" stroke-width="1.5"/>
+<text x="40" y="788.15" data-bound="1040" text-anchor="start" dominant-baseline="central" font-size="18" font-weight="400" fill="#364F4A" xml:space="preserve">The game folder supplies its own models and images. A new game can reuse the existing trigger presets.</text>
+</svg>

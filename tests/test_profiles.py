@@ -1,19 +1,49 @@
 """profiles.json: every game resolves and every effect builds."""
 
 import json
-import os
+from pathlib import Path
+import sys
 
 import pytest
 
-from bridge_profiles import profiles_path, read_profiles, resolve_profile
-from output import effect_from_dict, MAKERS
+from src.games.bridge_profiles import profiles_path, read_profiles, resolve_profile
+from src.controller.output import effect_from_dict, MAKERS
 
 PROFILES = read_profiles()
 GAMES = [k for k in PROFILES if not k.startswith("_")]
 
 
 def test_path_points_at_the_repo_file():
-    assert os.path.samefile(profiles_path(), os.path.join(os.path.dirname(__file__), "..", "profiles.json"))
+    assert Path(profiles_path()) == Path(__file__).resolve().parents[1] / "profiles/profiles.json"
+
+
+def test_frozen_catalog_and_game_folders_resolve_independently(tmp_path, monkeypatch):
+    from src.games.bridge_profiles import game_folders
+
+    bundled = tmp_path / "bundle"
+    external = tmp_path / "portable"
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundled), raising=False)
+    monkeypatch.setattr(sys, "executable", str(external / "DualSenseBridge.exe"))
+    for root, name in [(bundled, "demo"), (bundled, "other"), (external, "demo")]:
+        directory = root / "profiles" / name
+        directory.mkdir(parents=True)
+        (directory / "profile.json").write_text(json.dumps({"preset": root.name}))
+
+    catalog = bundled / "profiles/profiles.json"
+    catalog.write_text('{"_presets": {"bundled": {}}}')
+    assert Path(profiles_path()) == catalog
+    assert read_profiles()["demo"]["preset"] == "portable"
+    assert read_profiles()["other"]["preset"] == "bundle"
+    assert set(game_folders()) == {"demo", "other"}
+
+    old = external / "profiles.json"
+    old.write_text('{"_presets": {"legacy": {}}}')
+    assert "legacy" in read_profiles()["_presets"]
+    current = external / "profiles/profiles.json"
+    current.write_text('{"_presets": {"current": {}}}')
+    assert "current" in read_profiles()["_presets"]
+    assert read_profiles()["demo"]["preset"] == "portable"
 
 
 def test_there_is_an_off_profile():
@@ -45,16 +75,10 @@ def test_exe_names_are_lowercase_exe_and_unique():
             seen[exe] = name
 
 
-def test_native_exe_list():
-    native = PROFILES["_native_exe"]["list"]
-    assert native
-    for exe in native:
-        assert exe == exe.lower() and exe.endswith(".exe")
-
-
-def test_native_games_are_not_also_xbox_profiles():
-    profile_exes = {e for g in GAMES for e in PROFILES[g].get("_exe", [])}
-    assert not profile_exes & set(PROFILES["_native_exe"]["list"])
+def test_optional_native_games_have_no_xbox_profile_conflict():
+    native = PROFILES.get("_native_exe", {}).get("list", [])
+    assert all(exe == exe.lower() and exe.endswith(".exe") for exe in native)
+    assert not set(native) & {e for g in GAMES for e in PROFILES[g].get("_exe", [])}
 
 
 def test_unknown_preset_is_reported():

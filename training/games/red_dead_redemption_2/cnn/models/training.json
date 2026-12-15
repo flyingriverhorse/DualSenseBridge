@@ -1,0 +1,47 @@
+{
+  "game": "red_dead_redemption_2",
+  "seed": 704,
+  "epochs": 60,
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.10.0+cu130",
+  "opencv": "5.1.0",
+  "task": {
+    "name": "menu",
+    "region": [
+      0.29,
+      0.155,
+      0.42,
+      0.75
+    ],
+    "size": [
+      64,
+      64
+    ],
+    "labels": [
+      "open",
+      "closed"
+    ],
+    "confidence": 0.85,
+    "features": "edges",
+    "layout_jitter": true
+  },
+  "examples": {
+    "train": 226,
+    "validation": 66
+  },
+  "selected_epoch": 53,
+  "max_logit_error": 4.76837158203125e-06,
+  "validation": {
+    "open": {
+      "open": 4,
+      "closed": 0
+    },
+    "closed": {
+      "open": 0,
+      "closed": 62
+    }
+  },
+  "model_sha256": "625cf4ddda5a7cc498e98ed15a47600ec0985e6e88388575b683f317019e0d01",
+  "partial": true
+}

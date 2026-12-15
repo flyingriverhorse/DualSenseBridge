@@ -1,40 +1,36 @@
 # DualSense Bridge
 
-A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**) controller show up as an **Xbox 360 controller**, over **USB or Bluetooth**, with **HD haptics on PC**, sound-to-vibration, adaptive-trigger profiles you can make yourself, gyro aiming and button remapping. An open-source alternative to DS4Windows and DSX.
+Use a **PS5 DualSense** or **PS4 DualShock 4** on Windows over USB or Bluetooth. Xbox mode lets games use it as an Xbox 360 controller. With a DualSense, the app can also change how **L2 and R2 feel** as you play.
 
-<p align="center"><img src="docs/demo.gif" alt="DualSense Bridge window: Xbox mode on, Silent Hill f profile, live trigger values" width="420"></p>
+[Install](#install) · [See the controls](#use) · [Fix a problem](#troubleshooting) · [Add a game](#other-games)
 
-- **Analog triggers** in every Xbox game (L2/R2 go 0–255, not just on/off)
-- **Rumble** from the game goes to the DualSense, over USB and Bluetooth
-- **No double input**: the real DualSense is hidden from games while Xbox mode is on ([HidHide](https://github.com/nefarius/HidHide))
-- **One click to switch back**: turn Xbox mode off and the DualSense is a normal DualSense again, with full native support in games like Silent Hill 2 or Sony's PC ports
-- **Trigger profiles (experimental)**: adaptive-trigger feel (resistance, weapon click, buzz) for 50+ games, with several feel presets
-- **Profile editor**: build your own L2 / R2 effects with sliders and feel every change on the controller live; save them for any game, including games that are not on the list
-- **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
-- **Controls**: stick and trigger deadzones (stick drift), and remap any button (e.g. Touchpad → Back)
-- **Sound to vibration (experimental)**: feel the game's audio.
-  - **HD haptics** (DualSense over USB, and over Bluetooth as an experiment): the sound itself drives the DualSense's haptic actuators, like on a PS5; the game's rumble is mixed in.
-  - **Rumble motors** (USB and Bluetooth): bass on the left motor, high sounds on the right.
-  - Pick which speakers/headphones to listen to (e.g. SteelSeries Sonar), with a built-in test sound
-- **Trigger kick**: optional short kick in the triggers when the game rumbles (shots, hits)
-- **Light bar**: automatic color by mode (green = Xbox mode, blue = off, red = low battery), your own color, or off
-- **DualShock 4** works too (mapping, rumble, light bar; adaptive triggers are DualSense-only)
-- **Automatic per game**: when a game comes to the front, its trigger profile and Xbox mode switch on their own (built-in list for many games; "Remember for this game" for the rest). Native DualSense games switch Xbox mode off
-- Auto-reconnect, battery level and low-battery warning, tray icon, start with Windows, update check
+## Supported games
 
-| Controller | Profile editor | Controls |
+**Automatic adaptive triggers are available for two games in v0.4.0.** Connect a DualSense, open the desktop app and start either game below. By default, the app selects the profile and turns on Xbox mode when you switch to the game. No setup screenshots or model training required.
+
+| Game | What the app looks for | What you feel |
 | --- | --- | --- |
-| ![Controller tab](docs/screenshot-controller.png) | ![Profile editor tab](docs/screenshot-editor.png) | ![Controls tab](docs/screenshot-controls.png) |
+| [**007 First Light**](#007-first-light) | The active item icon in the lower-right corner, or the camera following your car | The triggers can give a light click, a rapid vibration or a heavier pull. In chase view, L2 gets firmer as you brake and R2 feels like a light spring. |
+| [**Red Dead Redemption 2**](#red-dead-redemption-2) | The icon under the red highlight on the **Weapons** wheel | The current effect stays in place while you browse. Close the wheel on a recognized icon to switch effects. For example, the bow makes R2 progressively harder to pull. |
 
-| Gyro | Settings |
-| --- | --- |
-| ![Gyro tab](docs/screenshot-gyro.png) | ![Settings tab](docs/screenshot-settings.png) |
+**Playing another game?** Both controllers support analog triggers, rumble, button remapping and gyro aiming in games that accept Xbox controllers. DualSense users can also [save a custom trigger feel](#create-a-personal-effect) for any game.
 
-![How it works](docs/how-it-works.svg)
+### How does the app know what changed?
+
+Each game includes a small **CNN** (convolutional neural network), a model that learned to recognize patterns in gameplay screenshots.
+
+- In **007**, the CNN looks at the shape of the on-screen icon and picks a trigger effect. A separate model recognizes the driving view.
+- In **RDR2**, the CNN checks whether the wheel is open. The app then follows the red highlight and compares the selected icon with saved examples.
+
+Recognition runs **on your PC**. The app checks selected areas of the game while it is in front. It keeps those frames in memory and does not upload them. The [Capture button](#capture-and-privacy) is for teaching the app a new icon.
+
+<p align="center"><img src="docs/demo.gif" alt="DualSense Bridge Home changes the effect as the 007 icon appears and disappears" width="420"></p>
+
+The demo replays a recorded 007 icon with a simulated controller. **Automatic** is the item group and `gun_auto` is the effect that makes R2 vibrate. **Match** shows how confident the model is about that image. Overall accuracy varies with the game and display settings.
 
 ## Install
 
-1. Download **`DualSenseBridge-Setup.exe`** from the [Releases](../../releases) page and run it.
+1. Open [Releases](https://github.com/flyingriverhorse/DualSenseBridge/releases), download **`DualSenseBridge-Setup.exe`** and run it. Check the version on the release page. The Home screen and game support described here require **v0.4.0** or later.
 2. The setup installs the app and, if they are missing, the two drivers it needs:
    - **[ViGEmBus](https://github.com/nefarius/ViGEmBus)**: creates the virtual Xbox controller (required)
    - **[HidHide](https://github.com/nefarius/HidHide)**: hides the real DualSense while Xbox mode is on (recommended)
@@ -61,68 +57,123 @@ Requires Windows 10/11 and Python 3.10+.
 
 ## Use
 
-Start **DualSense Bridge** from the Start menu or desktop shortcut and accept the administrator prompt.
+For most PC games, turn on **Xbox mode**. If a game has its own DualSense effects, try turning Xbox mode off and connecting over USB. To keep that choice for one game, open **Advanced Settings → Profiles and diagnostics** and select **Remember for this game**.
 
-| Part of the window | What it does |
+| Where | What you can do |
 | --- | --- |
-| **Controller** | Connection (USB / Bluetooth) and battery. Reconnects on its own. |
-| **Xbox mode** | **ON**: games see an Xbox 360 controller, the DualSense is hidden. **OFF**: games see the DualSense as it is. |
-| **Trigger profile** | Pick your game (type to search). Effects apply while Xbox mode is on. |
-| **Test trigger effects** | Plays every effect for a few seconds; press L2/R2 to feel them. |
-| **Per game** | Shows the game in front. With auto-switch on, its profile and Xbox mode are applied automatically. **Remember for this game** saves the current profile + Xbox mode for it; **Forget** removes that. |
-| **Live** | Trigger values and the rumble the game is sending. |
+| **Home** | Check the connection, battery, game, detection state, item and effect. A dash under **Match** means there is no score to show. Wheel selections and driving can still change the effect. |
+| **Manage Game Profiles** | Review detection for a game, turn individual sources off or teach a fixed icon under **HUD icons**. |
+| **Advanced Settings → Profiles and diagnostics** | Choose a profile manually, change automatic game switching, remember or forget a game rule, test effects and inspect live input. |
+| **Advanced Settings → Profile editor** | Create or preview a personal effect. |
+| **Controls** | Remap buttons, adjust how far a stick moves before it responds and choose when a trigger reaches full input. |
+| **Gyro** | Tilt or turn the controller to aim. Choose when motion takes over the right stick. |
+| **Settings** | Adjust the light bar, vibration, trigger kick, startup, battery warnings and update checks. |
 
-The **Profile editor** tab builds trigger effects:
+When you return to the app, detection pauses. **Last match** shows what the app recognized before you switched windows. When you return to RDR2, open the wheel and select again.
 
-1. **Start from** any profile (or *off*), pick a mode for L2 and R2, move the sliders. The 10-zone strip shows where the trigger resists (blue), buzzes (orange) or clicks (red); the black line is where your trigger is.
-2. Tick **Feel it on the controller now** to feel each change as you make it (works with Xbox mode off too; it stops when you leave the tab).
-3. Give it a **Name**, optionally the **Game .exe** (**Browse…**, or start the game and press **Game in front**), and **Save as my profile**. With the .exe, the profile and Xbox mode switch on by themselves when that game starts, also for games that are not in the built-in list.
+Closing the window keeps the app in the **system tray**. Right-click its icon to toggle Xbox mode or quit. Green means Xbox mode is on, grey means it is off and red means no controller is connected.
 
-Your profiles (★ in the list) are kept in `%APPDATA%\DualSenseBridge\my_profiles.json`, so updates never overwrite them. **Copy JSON** gives you the profile as text to share in an issue.
+<details>
+<summary>See all screens and the controller connection diagram</summary>
 
-The **Controls** tab (Xbox mode): deadzone per stick (the picture shows the raw position in grey and what games get in green), trigger deadzone and where a full press is reached, and a target for every button (any Xbox button, LT/RT full press, or nothing). The defaults change nothing.
+| Home | Advanced Settings → Profile editor | Controls |
+| --- | --- | --- |
+| ![Home with a simulated controller and a recorded 007 HUD match](docs/screenshot-controller.png) | ![Profile editor tab](docs/screenshot-editor.png) | ![Controls tab](docs/screenshot-controls.png) |
 
-The **Gyro** tab (Xbox mode): turn the controller to move the right stick. Choose when it is active (while L2 is held, always, while L1 is held, while touching the touchpad), turning or leaning, inverting, and the feel: *Full stick at* (lower = more sensitive), *Ignore below* (stops jitter) and *Skip game deadzone* (most games ignore the first ~20 % of the stick). Drift is corrected while the controller rests; **Calibrate** does it at once (lay it flat and still).
+| Gyro | Manage Game Profiles | Settings |
+| --- | --- | --- |
+| ![Gyro tab](docs/screenshot-gyro.png) | ![Automatic visual feedback for 007 First Light](docs/screenshot-feedback.png) | ![Settings tab](docs/screenshot-settings.png) |
 
-The **Settings** tab has the light bar (automatic / your color / off, brightness), the trigger kick, sound to vibration (HD haptics or motors, which output to listen to, strength, sensitivity, test sound), start with Windows, the low-battery warning and the update check.
+![How it works](docs/how-it-works.svg)
 
-Closing the window keeps the app in the **tray**. Right-click the tray icon to toggle Xbox mode or quit. The icon is green when Xbox mode is on, grey when off and red when no controller is connected.
+</details>
 
-**Rule of thumb:** game expects an Xbox controller → Xbox mode **on**. Game supports DualSense natively → Xbox mode **off**, and play over USB.
+### Create a personal effect
+
+1. Open **Advanced Settings → Profile editor**. Under **Start from**, choose an existing profile or *off*. Adjust L2 and R2. The strip shows resistance in blue, vibration in orange and clicks in red. The black line tracks your press.
+2. Select **Feel it on the controller now** to try each change. Preview works with Xbox mode off and stops when you leave the editor.
+3. Enter a **Name**. To apply the profile automatically, choose the **Game .exe** with **Browse…** or **Game in front**. Select **Save as my profile**.
+
+Personal profiles appear with a star. The app saves them in `%APPDATA%\DualSenseBridge\my_profiles.json`. **Copy JSON** copies the current profile so you can share it.
+
+### Fine-tune the controller
+
+- **Controls** shows raw stick input in grey and the adjusted position in green. Each button can send an Xbox button, a full trigger press or no input.
+- **Gyro** can stay active or work only while you hold L2, L1 or touch the touchpad. Lower **Full stick at** for more sensitivity. If the view drifts, lay the controller flat and press **Calibrate**.
+- **Settings → Sound to vibration** can add vibration from game audio. Choose the output you listen to. Try HD haptics on DualSense over USB, or use rumble motors for bass on the left and higher sounds on the right. Bluetooth HD haptics are experimental.
+- **Settings → Triggers** can add a short kick when a game sends rumble. This works independently of screen recognition.
+
+## Dynamic triggers (experimental)
+
+### 007 First Light
+
+The [007 profile](profiles/007_first_light/README.md) follows `007firstlight.exe`. Try switching between two items with different icons in the lower-right display (the **HUD**). Two consecutive matches change the effect. Several items share a group, so switching between them can feel the same. If the icon disappears for about a second, the triggers relax.
+
+A separate [driving model](profiles/_models/README.md) looks for the camera following a car from behind. Two matching views switch to the driving effect. You can disable **Driving detection** under **Manage Game Profiles → Automatic feedback**.
+
+**Button rules → Controller input** is optional and off by default. The Square / Xbox X rule uses how long you press the button. Any action on that button can trigger the rule.
+
+[Follow a real 007 screenshot from icon to effect](guide/examples/007_first_light/README.md) · [See the effect names](#trigger-profiles-experimental)
+
+<details>
+<summary>007 training images, sources and model</summary>
+
+The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/games/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the ONNX export. Gameplay screenshots and PyTorch stay outside the app package.
+
+</details>
+
+### Red Dead Redemption 2
+
+The [RDR2 profile](profiles/red_dead_redemption_2/README.md) follows `rdr2.exe`. Open the **Weapons** tab, pause briefly over one icon and close the wheel. The app waits for two matching views of the selection and two views of the closed wheel before switching.
+
+**The icon matters.** The paired arrows at the top mean **Dual Wield**. They mark a mode and give no item effect. A single icon in the same position can select an effect. [Compare the screenshots](guide/examples/red_dead_redemption_2/README.md#2-compare-two-positions).
+
+The app sees the highlighted choice. It cannot confirm what the character equipped. Cancelling the wheel can still change the effect, and switching items outside the wheel can leave the previous effect active. Reopen the wheel to make a fresh selection.
+
+### Other games
+
+You can [add a game profile](profiles/README.md) with its own model, images and detection areas. The app loads them from the game folder. **Radial menu** and **Held item view** appear automatically when the profile supplies these features. Players can turn individual sources off.
+
+| What you see | Profile source | What happens in play |
+| --- | --- | --- |
+| A small HUD icon, sometimes on the left and sometimes on the right | [HUD icons](profiles/README.md#hud-icons) | All configured locations share one icon library and one vote per frame. |
+| A selection wheel that disappears | [Radial menu](guide/radial/README.md) | The effect stays active while browsing. After closure the profile can use a fresh gameplay match or a stable icon as in [RDR2](guide/examples/red_dead_redemption_2/README.md). |
+| A visible item with no useful icon | [Held item view](guide/first-person/README.md) | The app compares packaged images or runs the game's RGB model. |
+| A chase camera | [Driving detection](profiles/README.md#driving-detection) | Two matching views start driving feedback. A similar camera or parked vehicle can be misleading. |
+
+| Optional HUD locations | Automatic sources in a demonstration profile |
+| --- | --- |
+| ![Two HUD areas](docs/screenshot-feedback-areas.png) | ![Automatic item and wheel recognition](docs/screenshot-feedback-auto.png) |
+
+Driving has priority. With wheel detection active, a confirmed held item takes priority over an outdated HUD icon. With wheel detection off, the HUD takes priority. A wheel position alone cannot identify the item.
+
+The demonstration profile above illustrates a game with both sources. To add support for a new title, see the [profile reference](profiles/README.md) and [training guide](guide/README.md).
+
+### Capture and privacy
+
+In **Manage Game Profiles**, choose the game and open **HUD icons** to teach a fixed icon. Drag around the active icon, enter a name, choose a preset and press **Save item**. Later captures use the first saved area. **F8 in game** is an optional shortcut for teaching icons only. The optional HUD area editor can **Test screenshot…** without a controller.
+
+Automatic capture reads selected areas of the foreground game and keeps the frames in memory. Leaving the game, disconnecting the controller or exiting Xbox mode clears the override. On a black frame, try borderless windowed mode. Personal settings and saved crops live under `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. Use **HUD icons → Open folder** to inspect them.
+
+To stop automatic capture for one game, open **Manage Game Profiles**, select the executable and clear **Switch triggers automatically for this game in Xbox mode**. The app remembers your choice. To keep button feedback without capture, leave the switch on, turn off the visual sources and enable **Button rules → Controller input**. See the [optional input example](profiles/README.md#button-rules).
 
 ## Trigger profiles (experimental)
 
-> **These profiles are first guesses.** They are based on each game's default controls and have not been tested in every game. If a profile feels wrong, tune it in the **Profile editor**, then **Copy JSON** and send it in an issue or a pull request.
+A profile connects a game to [shared trigger effects](profiles/profiles.json), called presets. **Home → Effect** shows the preset name. These are the defaults and optional button effects for 007 First Light.
 
-Profiles live in [`profiles.json`](profiles.json). Each game points to a shared **preset** and can override L2 or R2:
+| State | Preset |
+| --- | --- |
+| On foot with no recognized item | `off` |
+| Optional Square / X button rule | `melee_hits` or `melee_swing` |
+| Recognized HUD icon | `gun_semi`, `gun_auto` or `gun_heavy` |
+| Driving in chase view | `racing` |
 
-```json
-"dead_space": {"_controls": "L2 Aim, R2 Fire", "preset": "shooter_heavy"}
-```
+<details>
+<summary>How trigger zones and effect settings work in the profile editor</summary>
 
-| Preset | Feel | Games |
-| --- | --- | --- |
-| `gun_semi` | L2 aim: light tension. R2: short pull, crisp click right when the shot fires | Atomic Heart, Control, Red Dead Redemption, Red Dead Redemption 2, Resident Evil 2, Resident Evil 3, Resident Evil 4, Resident Evil 7, Resident Evil Requiem, Resident Evil Village |
-| `gun_heavy` | L2 aim: firm. R2: longer, heavy pull, then a hard break (shotgun, plasma cutter) | Dead Space |
-| `gun_auto` | L2 aim: light. R2: light resistance with a rapid-fire rattle | Apex Legends, Fortnite, Metro 2033 Redux, Metro Exodus, Metro Last Light Redux, Stalker 2, Titanfall 2 |
-| `gun_heavy_auto` | R2: heavy machine gun, slow strong pulses | Doom Eternal |
-| `melee_swing` | R2 heavy attack: tension builds early, then snaps back like committing to a swing | Control Resonant, Dark Souls 3, Elden Ring, Kingdom Come Deliverance, Kingdom Come Deliverance 2, Sekiro, Silent Hill f |
-| `melee_light` | R2 attack: short, light tap of resistance that releases quickly | Silent Hill f Soft |
-| `melee_hits` | R2 attack: quick, solid click (blunt weapons, kicks) | Dying Light, Dying Light 2, Dying Light The Beast |
-| `charge_hold` | R2 held to charge: resistance grows the deeper you press | Black Myth Wukong, Silent Hill f Charge |
-| `bow` | L2 aim: light. R2: string tension rising to the end | Skyrim |
-| `force_powers` | Both triggers: smooth resistance that grows, like pushing against a force | Star Wars Jedi Fallen Order, Star Wars Jedi Survivor |
-| `power_and_gun` | L2 power hand: crackling buzz. R2 gun: crisp click | BioShock, BioShock 2, BioShock Infinite |
-| `flashlight_and_gun` | L2 aim / flashlight: steady tension. R2 gun: crisp click | Alan Wake 2, Alan Wake Remastered |
-| `racing` | L2 brake: progressive, gets firm. R2 throttle: light, even spring | Assetto Corsa Competizione, Forza Motorsport |
-| `driving_rough` | Racing feel plus a light rumble in the throttle (off-road, trucks) | Euro Truck Simulator 2 |
-| `light_all` | Both triggers a little heavier, works in any game | Call of Cthulhu, EA Sports FC, Final Fantasy 7 Rebirth, Final Fantasy 7 Remake, GTA V, Monster Hunter Wilds, Split Fiction |
+The editor divides trigger travel into ten zones, from 0 at rest to 9 when fully pressed. A game using the [XInput threshold of 30/255](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad) can react about 12% into a press. Several presets put the click early so you feel it close to the moment the game responds.
 
-Some of these games support the DualSense natively on PC (marked `"_native_dualsense": true`, e.g. Star Wars Jedi: Survivor, Final Fantasy VII Remake, Metro Exodus). For those, the game's own effects are better: turn Xbox mode off and play over USB.
-
-**Why clicks sit early:** most Xbox games treat a trigger as pressed at about 12 % of its travel ([XInput threshold 30/255](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad)), which is zone 1. A click or snap placed deep in the travel lands *after* the game has already reacted and feels disconnected, so the presets put them in zones 1–4.
-
-**Effect modes** (trigger travel is split into zones 0 = rest to 9 = fully pressed; based on [Nielk1's DualSense trigger effect reference](https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db)):
+The effect modes below follow [Nielk1's DualSense trigger effect reference](https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db).
 
 | Mode | Parameters | Feels like |
 | --- | --- | --- |
@@ -136,9 +187,11 @@ Some of these games support the DualSense natively on PC (marked `"_native_duals
 | `machine` | `start`, `end`, `amplitude_a`/`amplitude_b` 0–7, `frequency`, `period` | Buzz that alternates between two strengths |
 | `galloping` | `start`, `end`, `first_foot`, `second_foot`, `frequency` | Two-beat pulse, like hooves or an engine |
 
+</details>
+
 ## Testing
 
-Open **Win+R → `joy.cpl`** (or the **Open joy.cpl** button):
+Press **Win+R**, type `joy.cpl` and press Enter. You can also use **Advanced Settings → Profiles and diagnostics → Open joy.cpl**.
 
 - Xbox mode on → only **Controller (Xbox 360 For Windows)** is listed
 - Properties → L2/R2 move the **Z axis** smoothly (this old panel puts both triggers on one axis)
@@ -163,6 +216,11 @@ Every button can be remapped in the **Controls** tab.
 
 | Problem | Fix |
 | --- | --- |
+| I only see the old Controller tab | Check the version in **Settings**. The new Home screen and bundled automatic profiles require v0.4.0 or later. |
+| My game starts but nothing switches | Connect a DualSense. Check **Advanced Settings → Profiles and diagnostics → Per game** for a remembered rule and automatic switching. Under **Manage Game Profiles**, choose the game and check the per-game switch. Return to the game with Xbox mode on. |
+| Home says **Paused** | The game needs to be in front. **Last match** is the previous result. |
+| 007 shows no match | Wait until the lower-right icon is visible. Check **HUD icons** under **Automatic feedback**. If the captured image is black, try borderless windowed mode. |
+| RDR2 keeps the wrong effect | Open the **Weapons** tab again, hold the red highlight on a single known icon and close the wheel. Check **Radial menu** and **Switch triggers from highlighted wheel icons** under **Automatic feedback**. |
 | HD haptics selected but it says "rumble motors" | Over USB, use a **data cable** (Windows only creates the controller's audio device over USB). Over Bluetooth the status should say *HD haptics (Bluetooth, experimental)* once sound is captured. |
 | HD haptics over Bluetooth feel weak, late or nothing | It is experimental: the signal is 3 kHz, 8-bit and shares the Bluetooth link. Use a USB cable for full HD haptics, or *Rumble motors* over Bluetooth. Please report what you feel. |
 | Gyro aims the wrong way | Tick *Invert left / right* or *Invert up / down* in the Gyro tab (and please open an issue so the default can be fixed). |
@@ -174,17 +232,17 @@ Every button can be remapped in the **Controls** tab.
 | Nothing over USB at all | Some USB-C cables only charge. Try a data cable, directly on the PC. |
 | Bluetooth stuck in "simple mode", triggers stay 0 | Remove the controller in Windows Bluetooth settings and pair it again. |
 | "ViGEmBus / vgamepad not available" | Install ViGEmBus and restart. |
-| "DualSense NOT hidden" | Install HidHide and restart. |
+| "DualSense is still visible" | Install HidHide and restart. |
 | DualSense invisible to games after a crash | Start the app once: it turns hiding off on startup. Or open *HidHide Configuration Client* and untick *Enable device hiding*. |
 | Inputs doubled in Steam games | Steam → Settings → Controller → turn off *PlayStation Controller Support*, or per game. |
 | An online game rejects the controller | Some anti-cheat systems block virtual controllers; nothing to fix on our side. |
 
 ## Command line (optional)
 
-For scripting or debugging, everything also works without the window (run as administrator):
+Run these commands as administrator for diagnostics or a fixed base profile. Use the desktop app for automatic game switching and visual detection.
 
 ```
-.venv\Scripts\python.exe src\bridge.py --profile elden_ring
+.venv\Scripts\python.exe src\bridge.py --profile 007_first_light
 .venv\Scripts\python.exe src\bridge.py --list
 .venv\Scripts\python.exe src\dualsense_reader.py      # raw controller values
 .venv\Scripts\python.exe src\trigger_test.py          # cycle the trigger effects
@@ -192,43 +250,46 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ## Developing
 
+- [Work with an agent](AGENTS.md) to trace a profile, reproduce a detection issue or add a game using the [GitHub Copilot skill](.github/skills/dualsensebridge-profiles/SKILL.md).
+- [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
+- [Train a visual model for your game](guide/README.md). Choose a HUD icon or a [first-person RGB model](guide/first-person/README.md), label screenshots and test the exported model with OpenCV.
+- [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.
+- [Run the CI checks](.github/CI.md) locally or through the reusable Backend workflow.
 - `scripts\setup.bat` once, then `scripts\build.bat` to build.
 - **Auto-build while developing:** start `scripts\dev_watch.bat` (as administrator) and leave it open. Creating an empty file named `.rebuild` in the project folder closes the app, rebuilds `dist\DualSenseBridge.exe` and starts it again (`build_log.txt`, `build_status.txt`). An empty `.rundiag` runs `scripts\diag.py` and writes `diag_out.txt`.
-- **Tests:** `scripts\test.bat` (or `python -m pytest tests`). They need no controller, driver or Windows: `hid` and `vgamepad` are replaced by fakes. They cover the USB / Bluetooth report parsing, output reports and CRC, trigger effects, every profile, mapping, deadzones, gyro, Bluetooth haptics and the engine loop with a scripted controller. GitHub Actions runs them on every push, and a release is only built if they pass.
-- README images: `scripts\\screenshots.py` (run with the project's Python) re-creates `docs/screenshot-*.png` and `docs/demo.gif` from the real window with demo values.
+- **Tests:** `scripts\test.bat` (or `python -m pytest tests`). Tests use simulated `hid` and `vgamepad` devices. Windows also runs the Tk interface tests. They cover the USB / Bluetooth report parsing, output reports and CRC, trigger effects, every profile, mapping, deadzones, gyro, Bluetooth haptics and the engine loop with a scripted controller. GitHub Actions runs them on pull requests and pushes to `main`. Release builds also run the desktop tests.
+- README images: `scripts\screenshots.py` (run with the project's Python) re-creates `docs/screenshot-*.png` and `docs/demo.gif` from the real window with demo values.
 - Releases: bump `src/version.py`, update `CHANGELOG.md`, push, and push a tag `vX.Y.Z`. GitHub Actions builds the exe, the installer and the portable zip.
 
 ## Project layout
 
 ```
 DualSenseBridge/
-├── profiles.json          trigger profiles (edit me)
-├── requirements.txt
+├── profiles/              game folders and runtime models
+│   └── profiles.json      shared trigger presets
+├── guide/                 HUD, wheel and held item guides with worked examples
+├── training/              labeled grids, preparation, fitting and export checks
+├── requirements.txt      Windows app dependencies
+├── requirements/         test and model checks with locked versions and hashes
 ├── src/
-│   ├── app.py             window + tray icon (entry point)
-│   ├── engine.py          background thread: connect, map, rumble, triggers, hiding
-│   ├── dualsense_reader.py  finds the DualSense, parses USB / Bluetooth reports
-│   ├── bridge.py          DualSense → Xbox mapping, command-line bridge
-│   ├── output.py          rumble, trigger effects, Bluetooth CRC32
-│   ├── hiding.py          HidHide control
-│   ├── bridge_profiles.py reads profiles.json
-│   ├── audio_haptics.py   sound to vibration (WASAPI loopback → motors / HD haptics)
-│   ├── bt_haptics.py      HD haptics over Bluetooth (report 0x32, experimental)
-│   ├── mapping.py         button remapping, stick and trigger deadzones
-│   ├── gyro.py            gyro aiming → right stick
-│   ├── profile_editor.py  editor logic, your own profiles (my_profiles.json)
-│   ├── editor_tab.py      Profile editor tab
-│   ├── controls_tab.py    Controls tab
-│   ├── gyro_tab.py        Gyro tab
-│   ├── game_watch.py      detects the game in the foreground
-│   ├── version.py         app version + repo name (update check)
-│   └── trigger_test.py    command-line trigger effect test
+│   ├── app.py              desktop launcher
+│   ├── bridge.py           command-line bridge launcher
+│   ├── dualsense_reader.py controller diagnostics launcher
+│   ├── trigger_test.py     trigger test launcher
+│   ├── controller/         input, remapping, gyro, output and engine
+│   ├── detection/          image recognition and foreground screen capture
+│   ├── games/              catalog, personal profiles and feedback rules
+│   ├── haptics/            audio and Bluetooth haptic data
+│   ├── ui/                 main window, tray and editor tabs
+│   ├── windows/            foreground process and HidHide integration
+│   └── version.py          application version and repository
 ├── scripts/
 │   ├── setup.bat          run from source: venv, packages, desktop shortcut
 │   ├── build.bat          build the exe (and the installer if Inno Setup is installed)
 │   ├── get_drivers.ps1    downloads the ViGEmBus / HidHide installers to bundle
 │   ├── test.bat           runs the tests
 │   ├── screenshots.py     README images from the real window
+│   ├── demo_visuals.py    original wheel and scanner examples
 │   ├── dev_watch.bat/.ps1 auto-rebuild helper for development
 │   └── diag.py            diagnostics run by dev_watch
 ├── tests/                 pytest, no hardware needed
@@ -236,7 +297,7 @@ DualSenseBridge/
 ├── assets/icon.ico
 ├── docs/how-it-works.svg
 └── .github/workflows/
-    ├── tests.yml          runs the tests on every push
+    ├── tests.yml          runs tests on pull requests and pushes to main
     └── release.yml        tests, then builds the exe, the installer and the portable zip on every v* tag
 ```
 
@@ -257,6 +318,7 @@ DualSenseBridge/
 - [x] Real HD haptics from game audio over USB (DualSense audio channels 3–4)
 - [x] HD haptics over Bluetooth (reverse-engineered protocol, experimental)
 - [x] Automatic profile and Xbox mode per game
+- [x] Local screen recognition for 007 First Light and Red Dead Redemption 2
 - [x] Profile editor with live preview, your own profiles for any game
 - [x] Gyro aiming, stick deadzones, button remapping
 - [x] Automated tests (no hardware needed)

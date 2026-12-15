@@ -1,6 +1,10 @@
 .venv/
 __pycache__/
 *.pyc
+.coverage*
+coverage.xml
+.ruff_cache/
+training/**/raw/
 *.lnk
 build/
 dist/

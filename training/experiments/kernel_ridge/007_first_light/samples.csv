@@ -1,0 +1,12 @@
+image,aspect,preset,split
+semi_01.pgm,1.25,gun_semi,train
+semi_02.pgm,1.41,gun_semi,train
+semi_03.pgm,2.48,gun_semi,train
+auto_01.pgm,3.11,gun_auto,train
+auto_02.pgm,3.47,gun_auto,train
+heavy_01.pgm,3.24,gun_heavy,train
+ch10_80.pgm,1.36,gun_semi,check
+ch9_44.pgm,2.56,gun_semi,check
+ch10_28.pgm,3.08,gun_auto,check
+ch5_50.pgm,3.47,gun_auto,check
+ch3_99.pgm,2.12,unknown,check

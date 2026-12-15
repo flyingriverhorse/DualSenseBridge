@@ -2,8 +2,8 @@
 
 import pytest
 
-import engine as eng
-from output import effect_off, effect_feedback, OFF_FLAG0, FLAG0_LEFT_TRIGGER, FLAG0_RIGHT_TRIGGER
+from src.controller import engine as eng
+from src.controller.output import effect_off, effect_feedback, OFF_FLAG0, FLAG0_LEFT_TRIGGER, FLAG0_RIGHT_TRIGGER
 
 
 class FakeDevice:
@@ -25,6 +25,47 @@ def e():
 
 def xbox_on(x):
     x._pad = object()      # anything not None means "virtual pad exists"
+
+
+def test_melee_tap_charge_and_release_restore_item(e):
+    from types import SimpleNamespace
+    from src.controller.mapping import XBOX
+    e._pad = SimpleNamespace(report=SimpleNamespace(wButtons=0, bLeftTrigger=0))
+    e.set_item((b"base", b"item"))
+    e.set_melee(((b"l", b"tap"), (b"l", b"heavy")))
+    e._pad.report.wButtons = XBOX["X"]
+    assert e._update_melee(1) == (110, 75)
+    assert e._triggers(1)[:2] == (b"l", b"tap")
+    assert e._update_melee(1.12) == (0, 0)
+    e._pad.report.wButtons = 0
+    e._update_melee(1.14)
+    e._update_melee(1.35)
+    assert e._triggers(1.35)[:2] == (b"base", b"item")
+    e._pad.report.wButtons = XBOX["X"]
+    e._update_melee(2)
+    e._update_melee(2.45)
+    assert e._triggers(2.45)[1] == b"heavy"
+    e._pad.report.wButtons = 0
+    assert e._update_melee(2.5) == (205, 120)
+    assert e._update_melee(2.7) == (0, 0)
+    e.set_melee(None)
+    assert e._triggers(2.7)[1] == b"item"
+
+
+def test_melee_ignores_aim_and_cancels_when_disabled(e):
+    from types import SimpleNamespace
+    from src.controller.mapping import XBOX
+    e._pad = SimpleNamespace(report=SimpleNamespace(wButtons=XBOX["X"], bLeftTrigger=200))
+    e.set_melee(((b"l", b"tap"), (b"l", b"heavy")))
+    assert e._update_melee(1) == (0, 0)
+    e._pad.report.wButtons = 0
+    e._pad.report.bLeftTrigger = 0
+    e._update_melee(1.2)
+    e._pad.report.wButtons = XBOX["X"]
+    assert e._update_melee(1.3) != (0, 0)
+    e.set_melee(None)
+    assert e._update_melee(1.31) == (0, 0)
+    assert e._triggers(1.31)[1] == effect_off()
 
 
 # ---------------------------------------------------------------- light bar
