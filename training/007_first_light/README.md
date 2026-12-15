@@ -60,6 +60,22 @@ Seçilen model 60 turun 24’üncüsünde kaydedildi. Doğrulamada 86/90, ayrı 
 | [experiments](experiments/README.md) | Kaynak toplama, iki görüntü taraması, inceleme sayfaları ve artırmasız CNN deneyi |
 | [profiles/007_first_light](../../profiles/007_first_light/README.md) | Uygulamanın yüklediği profil ve seçilen model |
 
+## Eski PGM’ler nereden geliyordu?
+
 [Önceki 6 × 4 yöntem](../experiments/kernel_ridge/README.md) kendi yerinde duruyor. O deney ilk profildeki altı sayısal ölçümü PGM’ye aktarıp çekirdekli regresyonla eşleştiriyordu. İlk profil orijinal dosya adlarını saklamamıştı. Yeni CNN girdilerinde her PGM kendi kaynak karesine ve koordinatlarına bağlıdır.
+
+2.015 kaynağa ilk yöntemin çıkarıcısını uygulayınca 153 aday bulundu. Bunların 24 hücre değeri ve iki ondalık basamağa yuvarlanan en-boy oranı, eski altı eğitim kaydıyla karşılaştırıldı.
+
+| Eski ölçüm | Aynı 6 × 4 sayıları ve oranı veren kare |
+| --- | --- |
+| [semi_02.pgm](../experiments/kernel_ridge/007_first_light/images/semi_02.pgm) | [qd10-078.jpg](cnn/screenshots/qd10-078.jpg) |
+| [auto_01.pgm](../experiments/kernel_ridge/007_first_light/images/auto_01.pgm) | [qd10-008.jpg](cnn/screenshots/qd10-008.jpg) |
+| [heavy_01.pgm](../experiments/kernel_ridge/007_first_light/images/heavy_01.pgm) | [iface-002.png](cnn/screenshots/iface-002.png) |
+
+Bu üç örnekte aynı ölçümün üretilebildiğini biliyoruz. Farklı karelerde aynı simge görünebildiğinden ilk dosyanın hangisi olduğunu kesin olarak bilmiyoruz. Geri kalan üç eğitim girdisinin tam eşleşmesi bulunamadı. İki kısmi örnekte 24 hücre aynıyken oran değişti. [pp-089.jpg](cnn/screenshots/pp-089.jpg) karesinde 2,42 ölçüldü, `semi_03.pgm` için kaydedilen oran 2,48 idi. [qd10-040.jpg](cnn/screenshots/qd10-040.jpg) karesinde 1,21 ölçüldü, `semi_01.pgm` için kaydedilen oran 1,25 idi.
+
+Eski beş kontrol kaydının tamamı yeniden üretilebildi. Yeni modelin test grubu CNN eğitiminden bağımsızdır. Eski yöntemle bağımsız bir başarı karşılaştırması yapılmadı.
+
+## Kapsam
 
 Sürüş için [NanoDet](../../profiles/_models/README.md) ve kontrolcü girişi, yakın dövüş için düğmeye basma süresi kullanılır. Bu iki davranış CNN etiketlerine dahil edilmedi. Elle kaydedilen simgeler otomatik sınıflandırmadan önce kontrol edilir.
