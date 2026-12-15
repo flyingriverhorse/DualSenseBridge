@@ -512,7 +512,8 @@ def test_profile_editor_opens_per_game_settings(tab, tk_window, tmp_path):
         editor.destroy()
 
 
-def test_app_stops_automatic_capture_until_a_dualsense_is_ready(tk_window, tmp_path, monkeypatch):
+@pytest.fixture
+def desktop(tk_window, tmp_path, monkeypatch):
     """Run the desktop polling path without real settings, drivers, audio, tray or network."""
     import tkinter as tk
 
@@ -534,26 +535,135 @@ def test_app_stops_automatic_capture_until_a_dualsense_is_ready(tk_window, tmp_p
     monkeypatch.setattr(root, "after", lambda *args: None)
     engine = Engine()
     try:
-        ui = app.App(root, engine, True)
-        assert ui.game_rule("007firstlight.exe") == ("built-in", "007_first_light", True)
-        assert ui.game_rule("rdr2.exe") is None
-        ui.editor.add_exe("example.exe")
-        ui.editor.feedback_button.invoke()
-        tab = ui.dynamic
-        assert ui.nb.select() == str(tab) and tab.games.get() == "example.exe"
-        tab.options.controller_check.invoke()
-        tab.options.driving_check.invoke()
-        tab.enabled.set(True)
-        tab.toggle()
-        ui.game = "example.exe"
-        for connected, xbox, model in [(False, False, ""), (True, False, "dualsense"), (True, True, "ds4")]:
-            engine._set(connected=True, xbox=True, model="dualsense")
-            ui.tick()
-            monitor = tab.monitor
-            assert monitor and engine._melee
-            engine._set(connected=connected, xbox=xbox, model=model)
-            ui.tick()
-            assert monitor.done.is_set() and tab.monitor is None
-            assert engine._melee is None and engine._item is None
+        yield app.App(root, engine, True)
     finally:
         root.destroy()
+
+
+def test_app_stops_automatic_capture_until_a_dualsense_is_ready(desktop):
+    ui = desktop
+    engine = ui.engine
+    assert ui.game_rule("007firstlight.exe") == ("built-in", "007_first_light", True)
+    assert ui.game_rule("rdr2.exe") == ("built-in", "red_dead_redemption_2", True)
+    ui.editor.add_exe("example.exe")
+    ui.editor.feedback_button.invoke()
+    tab = ui.dynamic
+    assert ui.screen == ui.management and tab.games.get() == "example.exe"
+    tab.options.controller_check.invoke()
+    tab.options.driving_check.invoke()
+    tab.enabled.set(True)
+    tab.toggle()
+    ui.game = "example.exe"
+    for connected, xbox, model in [(False, False, ""), (True, False, "dualsense"), (True, True, "ds4")]:
+        engine._set(connected=True, xbox=True, model="dualsense")
+        ui.tick()
+        monitor = tab.monitor
+        assert monitor and engine._melee
+        engine._set(connected=connected, xbox=xbox, model=model)
+        ui.tick()
+        assert monitor.done.is_set() and tab.monitor is None
+        assert engine._melee is None and engine._item is None
+
+
+def test_home_follows_both_games_without_setup_or_saved_crops(desktop, monkeypatch):
+    from pathlib import Path
+    from PIL import Image
+    from src.detection.dynamic import bounds
+    from test_wheel_marker import square
+
+    ui = desktop
+    tab = ui.dynamic
+    ui.root.update()
+    assert ui.nb.winfo_reqheight() >= ui.home.winfo_reqheight() > 300
+    assert [ui.nb.tab(t, "text") for t in ui.nb.tabs()] == ["Home", "Controls", "Gyro", "Settings"]
+    assert ui.nb.select() == str(ui.home)
+    ui.engine.set_xbox(False)
+    ui.settings["xbox"] = False
+    ui.engine._set(connected=True, xbox=True, model="dualsense", battery=85)
+    front = "007firstlight.exe"
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: front)
+    ui.q.put(("game", front))
+    ui.tick()
+    assert ui.engine.want_xbox and ui.engine.profile_name == "007_first_light"
+    assert not ui.settings["xbox"] and "profile" not in ui.settings
+    assert tab.monitor and tab.enabled.get()
+    assert "85%" in ui.home.battery.cget("text")
+    frame = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots/qd03-106.jpg"
+    with Image.open(frame) as source:
+        x, y, w, h = bounds((0, 0, *source.size), tab.active_pack.region)
+        hud = source.crop((x, y, x + w, y + h)).convert("RGB")
+    for now in (1., 1.15):
+        tab.monitor.manager.observe(hud, now)
+        ui.tick()
+    def fields():
+        return {key: label.cget("text") for key, label in ui.home.values.items()}
+
+    assert fields() == {"Game": "007 First Light", "Detection": "Automatic",
+                        "Item": "Automatic", "Effect": "gun_auto",
+                        "Match": f"{tab.decision.match_score:.0%}"}
+    assert ui.engine._item == tab.effects["gun_auto"]
+    with tab.monitor._lock:
+        ui.tick()
+        assert fields()["Effect"] == "gun_auto"  # capture is busy, keep the last complete result
+    tab.monitor.manager.observe(Image.new("RGB", hud.size), 1.3)
+    ui.tick()
+    assert fields()["Match"] == "—" and fields()["Effect"] == "gun_auto"
+    front = "explorer.exe"
+    ui.tick()
+    assert ui.engine._item is None and ui.engine.profile_name is None
+    assert fields()["Item"] == "—" and fields()["Detection"].startswith("Paused")
+    assert "gun_auto" in ui.home.note.cget("text")
+    front = "007firstlight.exe"
+    ui.tick()
+    assert ui.engine.profile_name == "007_first_light" and fields()["Effect"] == "off"
+    old = tab.monitor
+    front = "rdr2.exe"
+    ui.q.put(("game", front))
+    ui.tick()
+    assert old.done.is_set() and ui.engine.profile_name == "red_dead_redemption_2"
+    opened, closed = square("wheel-i001.jpg"), square("ppr003-005.jpg")
+    for i, frame in enumerate((opened, opened, closed, closed)):
+        monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *a, **k: frame)
+        tab.monitor.sample(None, i * .08)
+        ui.tick()
+        assert fields()["Effect"] == ("off" if i < 3 else "gun_semi")
+    assert fields()["Match"] == "—" and ui.engine._item == tab.effects["gun_semi"]
+    assert not list(tab.root.rglob("*"))
+    ui.home.manage.invoke()
+    assert ui.screen == ui.management and tab.games.get() == front and tab.enabled.get()
+    tab.switch.invoke()
+    ui.tick()
+    assert not tab.monitor and not tab.load(front).enabled
+    ui.on_game("unknown.exe")
+    ui.tick()
+    assert not ui.engine.profile_name and not ui.engine._item and not tab.active_pack
+    assert fields()["Game"] == "Waiting for a supported game"
+    ui.on_game(front)
+    ui.tick()
+    assert not tab.monitor and not tab.enabled.get()
+
+
+def test_home_respects_manual_rules_and_advanced_preview(desktop, monkeypatch):
+    ui = desktop
+    exe = "007firstlight.exe"
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
+    ui.engine._set(connected=True, xbox=True, model="dualsense")
+    ui.settings["games"] = {exe: {"profile": None, "xbox": True}}
+    ui.on_game(exe)
+    ui.tick()
+    assert not ui.engine.profile_name and not ui.dynamic.monitor
+    ui.forget_game()
+    ui.tick()
+    assert ui.dynamic.monitor and ui.dynamic.enabled.get()
+    ui.home.advanced.invoke()
+    assert ui.screen == ui.advanced
+    ui.var_autogame.set(False)
+    ui.save_autogame()
+    ui.tick()
+    assert not ui.dynamic.monitor and not ui.dynamic.enabled.get()
+    ui.tools.select(ui.editor)
+    ui.editor.var_live.set(True)
+    ui.editor.apply_preview()
+    assert ui.engine._preview
+    ui.show_screen(ui.nb)
+    assert not ui.engine._preview and ui.nb.select() == str(ui.home)

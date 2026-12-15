@@ -24,6 +24,7 @@ class Decision:
     suspend_buttons: bool = False
     idle: bool = False
     wheel_selection: str | None = None
+    match_score: float | None = None
 
 
 class DetectionManager:
@@ -94,6 +95,7 @@ class DetectionManager:
         self.wheel_selection = None
         self.wheel_item = None
         self.saw_highlight = False
+        self.match_score = None
         self.result = (None, "Paused · game is in the background" + self.last_match)
 
     def _menu(self, frame, now):
@@ -114,6 +116,7 @@ class DetectionManager:
             self.errors.append("Radial menu output unavailable")
             return False
         if reading.visible:
+            self.match_score = None
             if not was_open:
                 self.wheel_selection = None
                 self.saw_highlight = False
@@ -188,8 +191,12 @@ class DetectionManager:
     def _choose(self, frames, view, now):
         """A gameplay match takes precedence over a provisional wheel choice."""
         item, status = None, "Base profile"
+        self.match_score = None
         if self.detector and frames:
             item, score = self.detector.update_regions(frames, now)
+            # A grace-period result can still refer to the previous item.
+            if item and self.detector.previous == item:
+                self.match_score = score
             location = f" · {self.detector.location}" if self.detector.location else ""
             status = f"{item['name']} · {item['preset']}" if item else "Base profile"
             status += f"{location} · match {score:.0%}"
@@ -198,6 +205,7 @@ class DetectionManager:
             # In wheel games the icon can still show the previous choice during a swap.
             if observed and (not item or self.wheel):
                 item = observed
+                self.match_score = score if self.equipment.previous == item else None
                 status = f"Held item · {item['name']} · {item['preset']} · match {score:.0%}"
             elif not item and not frames:
                 status = f"Held item · no match · {score:.0%}"
@@ -245,4 +253,4 @@ class DetectionManager:
             status += self.last_wheel
         return Decision(item, status + self.warnings,
                         suspend_buttons=bool(self.wheel and self.wheel.visible), idle=idle,
-                        wheel_selection=self.wheel_selection)
+                        wheel_selection=self.wheel_selection, match_score=self.match_score)

@@ -1,6 +1,6 @@
 {
   "_exe": ["rdr2.exe"],
-  "_auto_apply": false,
+  "_auto_detect": true,
   "_controls": "On the Weapons tab, keep a known icon highlighted until the wheel closes to switch trigger effects.",
   "preset": "off",
   "detection": {

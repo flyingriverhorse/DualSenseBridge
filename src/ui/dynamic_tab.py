@@ -21,7 +21,7 @@ class DynamicTab(ttk.Frame):
     SWITCH_LABEL = "Switch triggers automatically for this game in Xbox mode"
     MARKER_LABEL = "Track the wheel position automatically in Xbox mode"
 
-    def __init__(self, parent, engine, profiles, root):
+    def __init__(self, parent, engine, profiles, root, auto_detect=None):
         super().__init__(parent, padding=10)
         self.engine, self.root = engine, Path(root)
         self.presets = profiles["_presets"]
@@ -29,6 +29,9 @@ class DynamicTab(ttk.Frame):
                         for name, p in self.presets.items()}
         self.pack_data = self.crop = self.monitor = self.running = None
         self.active_pack = None
+        self.auto_detect = auto_detect
+        self.decision = self.last_match = None
+        self.paused = False
         self.actions = ()
         self.last_input = ""
         self.last_game = self.pending = None
@@ -105,7 +108,7 @@ class DynamicTab(ttk.Frame):
         ttk.Label(self, textvariable=self.note, wraplength=460, justify="left",
                   foreground="#245995").pack(anchor="w", pady=(4, 0))
         ttk.Label(self, textvariable=self.live, wraplength=460, justify="left").pack(anchor="w", pady=4)
-        if len(bundled) == 1:
+        if bundled:
             self.open_game(bundled[0])
 
     def refresh_games(self, profiles):
@@ -123,13 +126,25 @@ class DynamicTab(ttk.Frame):
         return automatic
 
     def load(self, exe):
-        return Pack(self.root, exe, self.sources.get(exe))
+        pack = Pack(self.root, exe, self.sources.get(exe))
+        # A saved local switch, including an explicit opt-out, always wins.
+        if not pack.path.exists() and self.auto_detect and self.auto_detect(exe):
+            pack.enabled = pack.can_switch
+        return pack
 
     def select_feedback(self, exes):
         """Open the first executable from the editor, keeping the others available separately."""
         self.games["values"] = sorted(set(self.games["values"]) | set(exes))
         self.open_game(exes[0])
         self.pages.select(self.options)
+
+    def refresh_default(self):
+        """Sync the unsaved switch when the user changes automatic game selection."""
+        pack = self.pack_data
+        if pack and not pack.path.exists() and self.auto_detect:
+            pack.enabled = self.auto_detect(pack.exe) and pack.can_switch
+            self.enabled.set(pack.enabled)
+            self.note.set(self.feedback_note())
 
     def configure_hud(self):
         """Edit optional HUD locations without changing the game's automatic detectors."""
@@ -199,8 +214,8 @@ class DynamicTab(ttk.Frame):
             self.refresh()
             self.note.set(self.feedback_note())
             if self.pack_data.hud:
-                self.guide.config(text="Automatic HUD detection is available. Capture only to test "
-                                       "or teach another icon. Turn HUD icons on under Automatic feedback.")
+                self.guide.config(text="Automatic HUD detection is available. Capture only to teach "
+                                       "another icon. Turn HUD icons on under Automatic feedback.")
         except (OSError, ValueError, TypeError) as exc:
             self.games.set("")
             self.pack_data = None
@@ -393,6 +408,8 @@ class DynamicTab(ttk.Frame):
         self.actions = ()
         self.last_input = ""
         self.active_pack = None
+        self.decision = self.last_match = None
+        self.paused = False
         self.running = None
 
     def _start_game(self, exe):
@@ -434,7 +451,9 @@ class DynamicTab(ttk.Frame):
         self.last_input = self.engine.last_input or self.last_input
         button_note = f" · Last input: {self.last_input}" if self.last_input else ""
         # Windows can keep reporting the last game while another window is in front.
-        if foreground_exe() != target:
+        self.paused = foreground_exe() != target
+        if self.paused:
+            self.decision = None
             visual_note = ""
             if self.monitor:
                 self.monitor.pause()
@@ -449,7 +468,12 @@ class DynamicTab(ttk.Frame):
             self.live.set(f"{target} · Controller input · no screen capture{button_note}")
             return
         self.monitor.resume(pedal)
-        decision = self.monitor.manager.output()
+        decision = self.monitor.decision()
+        if decision is None:
+            return
+        self.decision = decision
+        if decision.item and not decision.idle:
+            self.last_match = decision
         self.engine.set_actions(() if decision.suspend_buttons else self.actions)
         status = decision.status
         if self.actions and not decision.suspend_buttons:

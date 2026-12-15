@@ -105,6 +105,15 @@ class Monitor(threading.Thread):
                     self.manager.result = (None, "Waiting for game…" + self.manager.last_match)
                 self.paused = False
 
+    def decision(self):
+        """Read a complete observation without blocking Tk while a model is loading."""
+        if not self._lock.acquire(blocking=False):
+            return None
+        try:
+            return self.manager.output()
+        finally:
+            self._lock.release()
+
     def sample(self, screen, now):
         """Readers are scoped to this frame. Identical rectangles use a single capture."""
         cache = {}

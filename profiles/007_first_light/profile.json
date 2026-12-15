@@ -2,6 +2,7 @@
   "_controls": "Automatic HUD and chase camera feedback. Optional Square / X actions are under Button rules.",
   "preset": "gun_semi",
   "_exe": ["007firstlight.exe"],
+  "_auto_detect": true,
   "choices": {
     "Service Pistol": "gun_semi",
     "Silenced Service Pistol": "gun_semi",

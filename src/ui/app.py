@@ -158,29 +158,24 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.hide_to_tray)
         pad = {"padx": 12, "pady": 4}
 
-        nb = ttk.Notebook(root)
-        nb.pack(fill="both", expand=True, padx=6, pady=(6, 0))
-        self.nb = nb
-        main = ttk.Frame(nb)
+        from src.ui.home import Home
+        self.workspace = ttk.Frame(root)
+        self.workspace.pack(fill="both", expand=True, padx=6, pady=(6, 0))
+        nb = self.nb = ttk.Notebook(self.workspace)
+        nb.pack(fill="both", expand=True)
+        self.screen = nb
+        self.home = Home(nb, self.toggle_xbox, self.manage_profiles, self.open_advanced)
+        nb.add(self.home, text="Home")
         opts = ttk.Frame(nb)
-        nb.add(main, text="Controller")
-
-        # controller status
-        box = ttk.LabelFrame(main, text="Controller")
-        box.pack(fill="x", **pad)
-        self.lbl_conn = ttk.Label(box, text="Looking for DualSense…", font=("Segoe UI", 10, "bold"))
-        self.lbl_conn.pack(anchor="w", padx=8, pady=(6, 0))
-        self.lbl_batt = ttk.Label(box, text="")
-        self.lbl_batt.pack(anchor="w", padx=8, pady=(0, 6))
-
-        # xbox mode
-        box = ttk.LabelFrame(main, text="Xbox mode")
-        box.pack(fill="x", **pad)
-        self.btn_xbox = tk.Button(box, text="", width=28, font=("Segoe UI", 11, "bold"),
-                                  relief="flat", cursor="hand2", command=self.toggle_xbox)
-        self.btn_xbox.pack(padx=8, pady=(8, 2))
-        self.lbl_xbox = ttk.Label(box, text="", wraplength=360, justify="left")
-        self.lbl_xbox.pack(anchor="w", padx=8, pady=(0, 8))
+        self.advanced = self.subpage("Advanced Settings")
+        self.tools = ttk.Notebook(self.advanced)
+        self.tools.pack(fill="both", expand=True)
+        main = ttk.Frame(self.tools)
+        self.tools.add(main, text="Profiles and diagnostics")
+        self.management = self.subpage("Manage Game Profiles")
+        self.game = None
+        self.automatic_profile = False
+        self.base_paused = False
 
         # trigger profile
         box = ttk.LabelFrame(main, text="Trigger profile (experimental)")
@@ -232,10 +227,9 @@ class App:
         self.lbl_live.pack(anchor="w", padx=8, pady=(0, 6))
 
         from src.ui.editor_tab import EditorTab
-        self.game = None                       # last game exe seen in the foreground
-        self.editor = EditorTab(nb, engine, lambda: self.profiles, self.label, USER_PROFILES,
+        self.editor = EditorTab(self.tools, engine, lambda: self.profiles, self.label, USER_PROFILES,
                                 self.profiles_saved, lambda: self.game, self.open_feedback)
-        nb.add(self.editor, text="Profile editor")
+        self.tools.add(self.editor, text="Profile editor")
         from src.ui.controls_tab import ControlsTab
         self.controls = ControlsTab(nb, self.settings.get("controls"), self.apply_controls)
         nb.add(self.controls, text="Controls")
@@ -245,9 +239,14 @@ class App:
         nb.add(self.gyro, text="Gyro")
         engine.set_gyro(self.settings.get("gyro"))
         from src.ui.dynamic_tab import DynamicTab
-        self.dynamic = DynamicTab(nb, engine, self.profiles, os.path.join(SETTINGS_DIR, "profiles"))
-        nb.add(self.dynamic, text="Dynamic triggers")
+        from src.windows.game_watch import GameWatcher, known_games
+        self.known = known_games(self.profiles)
+        self.native = {e.lower() for e in self.profiles.get("_native_exe", {}).get("list", [])}
+        self.dynamic = DynamicTab(self.management, engine, self.profiles,
+                                  os.path.join(SETTINGS_DIR, "profiles"), self.auto_detect)
+        self.dynamic.pack(fill="both", expand=True)
         nb.add(opts, text="Settings")
+        self.tools.bind("<<NotebookTabChanged>>", self.tab_changed)
         nb.bind("<<NotebookTabChanged>>", self.tab_changed)
         self.build_settings(opts, pad)
 
@@ -272,9 +271,6 @@ class App:
             self.editor.load(last)
         self.engine.set_xbox(self.settings.get("xbox", False))
 
-        from src.windows.game_watch import GameWatcher, known_games
-        self.known = known_games(self.profiles)
-        self.native = {e.lower() for e in self.profiles.get("_native_exe", {}).get("list", [])}
         self.watcher = GameWatcher(lambda exe: self.q.put(("game", exe)))
         self.watcher.start()
 
@@ -496,7 +492,7 @@ class App:
     def open_feedback(self, exes):
         """Edit automatic feedback for the executable selected in Profile editor."""
         self.dynamic.select_feedback(exes)
-        self.nb.select(self.dynamic)
+        self.show_screen(self.management)
 
     def apply_controls(self, cfg):
         self.engine.set_mapping(cfg)
@@ -508,9 +504,41 @@ class App:
         self.settings["gyro"] = cfg
         save_settings(self.settings)
 
+    def subpage(self, title):
+        page = ttk.Frame(self.workspace)
+        header = ttk.Frame(page, padding=(6, 4))
+        header.pack(fill="x")
+        ttk.Button(header, text="‹  Home", command=lambda: self.show_screen(self.nb)).pack(side="left")
+        ttk.Label(header, text=title, font=("Segoe UI", 11, "bold")).pack(side="left", padx=12)
+        return page
+
+    def show_screen(self, page):
+        if self.screen == self.advanced:
+            self.editor.stop_preview()
+        self.screen.pack_forget()
+        self.screen = page
+        if page == self.nb:
+            self.nb.select(self.home)
+        page.pack(fill="both", expand=True)
+        page.focus_set()
+
+    def manage_profiles(self):
+        if self.game and self.game in self.dynamic.games["values"] and self.game != self.dynamic.games.get():
+            self.dynamic.open_game(self.game)
+            self.dynamic.pages.select(self.dynamic.options)
+        self.show_screen(self.management)
+
+    def open_advanced(self):
+        self.tools.select(0)
+        self.show_screen(self.advanced)
+
     def tab_changed(self, event=None):
-        if self.nb.select() != str(self.editor):
-            self.editor.stop_preview()          # never leave a preview running during a game
+        if self.tools.select() != str(self.editor):
+            self.editor.stop_preview()
+        # The settings page is taller than Home. Fit the selected page.
+        book = event.widget if event else self.nb
+        book.update_idletasks()
+        book.configure(height=book.nametowidget(book.select()).winfo_reqheight())
 
     # ------------------------------------------------ actions
 
@@ -529,6 +557,8 @@ class App:
     def choose_profile(self, save=True):
         name = self.cmb.get()
         key = self.name_to_key.get(name)
+        self.active_profile = key
+        self.base_paused = False
         self.cmb["values"] = self.names
         if key is None:
             self.cmb.set(self.names[0])
@@ -548,10 +578,17 @@ class App:
                              "turn Xbox mode off and play over USB.")
             self.lbl_prof.config(text="\n".join(line for line in lines if line))
         if save:
+            self.automatic_profile = False
             self.settings["profile"] = key
             save_settings(self.settings)
 
     # ------------------------------------------------ per game
+
+    def auto_detect(self, exe):
+        """Only ready-to-play profiles without a personal rule get an automatic default."""
+        rule = self.game_rule(exe)
+        return bool(self.var_autogame.get() and rule and rule[0] == "built-in"
+                    and self.profiles[rule[1]].get("_auto_detect") is True)
 
     def game_rule(self, exe):
         """(source, profile key or None, xbox on?) for this exe, or None if unknown."""
@@ -569,9 +606,17 @@ class App:
         return None
 
     def on_game(self, exe):
+        if self.dynamic.running:
+            self.dynamic.stop()
         self.game = exe
         self.btn_remember.config(state="normal")
         rule = self.game_rule(exe)
+        if self.automatic_profile and (not rule or not self.var_autogame.get()):
+            last = self.settings.get("profile")
+            self.cmb.set(self.label(last) if last in self.games else self.names[0])
+            self.choose_profile(save=False)
+            self.automatic_profile = False
+        self.dynamic.refresh_default()
         self.btn_forget.config(state="normal" if exe in self.settings.get("games", {}) else "disabled")
         if rule is None:
             self.lbl_game.config(text=f"Game: {exe} (not set up). Pick a profile and Xbox mode, "
@@ -580,9 +625,10 @@ class App:
         source, key, xbox = rule
         if self.var_autogame.get():
             self.cmb.set(self.label(key) if key in self.games else self.names[0])
-            self.choose_profile()
+            self.choose_profile(save=False)
+            self.automatic_profile = True
             if self.engine.want_xbox != xbox:
-                self.toggle_xbox()
+                self.engine.set_xbox(xbox)
         prof = self.label(key) if key in self.games else "no profile"
         mode = "Xbox mode on" if xbox else "Xbox mode off"
         state = "applied" if self.var_autogame.get() else "auto-switch is off"
@@ -658,6 +704,56 @@ class App:
 
     # ------------------------------------------------ refresh
 
+    def update_session(self, state, ready):
+        tab = self.dynamic
+        key = self.known.get(self.game)
+        game = self.label(key) if key else self.game or "Waiting for a game"
+        if self.game and not key and not tab.active_pack and not self.game_rule(self.game):
+            game = "Waiting for a supported game"
+        base = self.profiles.get(self.active_profile, {})
+        effect = base.get("preset", "Custom" if base else "off")
+        # A visual override must not fall through to a built-in effect on the desktop.
+        pause = self.automatic_profile and tab.paused
+        if pause != self.base_paused:
+            if pause:
+                self.engine.set_profile(None, None, None)
+            else:
+                self.choose_profile(save=False)
+            self.base_paused = pause
+
+        if not ready:
+            if not state["connected"]:
+                mode = "Connect a controller"
+            elif state["model"] != "dualsense":
+                mode = "Requires DualSense"
+            else:
+                mode = "Starting Xbox mode" if self.engine.want_xbox else "Xbox mode off"
+            note = "Supported games start Xbox mode automatically." if self.var_autogame.get() else ""
+            self.home.session(game, mode, "—", note=note)
+        elif not self.game:
+            mode = "Automatic" if self.var_autogame.get() else "Manual"
+            self.home.session(game, mode, effect, note="Bring a game to the foreground.")
+        elif not tab.active_pack:
+            failed = tab.live.get().startswith("Cannot load")
+            mode = "Unavailable" if failed else ("Manual" if key or self.active_profile else "No game profile")
+            note = tab.live.get() if failed else "Manage Game Profiles to configure automatic feedback."
+            self.home.session(game, mode, effect, note=note)
+        elif tab.paused:
+            note = "Return to the game to resume."
+            if tab.last_match:
+                item = tab.last_match.item
+                note = f"Last match · {item['name']} · {item['preset']}"
+            self.home.session(game, "Paused · game in background", "—" if pause else effect, note=note)
+        else:
+            decision = tab.decision
+            mode = "Automatic" if tab.monitor else "Controller input"
+            if decision and decision.item and decision.item["preset"] in tab.effects:
+                effect = decision.item["preset"]
+            note = "Only the foreground game is analyzed locally." if tab.monitor else "No screen capture."
+            if decision and (not decision.item or decision.suspend_buttons or tab.monitor.manager.warnings):
+                note = decision.status
+            self.home.session(game, mode, effect, decision, note)
+
     def tick(self):
         while not self.q.empty():
             cmd = self.q.get()
@@ -679,40 +775,17 @@ class App:
         s = self.engine.snapshot()
         ready = self.engine.want_xbox and s["connected"] and s["xbox"] and s["model"] == "dualsense"
         self.dynamic.tick(self.game, ready, pedal=s["pedal"])
+        self.home.controller(s, self.engine.want_xbox)
+        self.update_session(s, ready)
         if s["connected"]:
-            self.lbl_conn.config(text=f"● {s['name']} · {s['mode'] or '…'}", foreground="#1f7a3f")
-            if s["battery"] is not None:
-                self.lbl_batt.config(text=f"Battery {s['battery']}% ({s['charging']})")
             self.check_battery(s)
-        else:
-            self.lbl_conn.config(text="○ No controller — plug in a DualSense or connect it over Bluetooth",
-                                 foreground="#a04030")
-            self.lbl_batt.config(text="")
-        ds4 = s["model"] == "ds4"
-        self.box_prof.config(text="Trigger profile (needs a DualSense)" if ds4
-                             else "Trigger profile (experimental)")
-
-        want = self.engine.want_xbox
-        if want and s["xbox"]:
-            self.btn_xbox.config(text="ON — click to turn off", bg="#2aa05a", fg="white",
-                                 activebackground="#23874c")
-            hidden = "DualSense hidden from games." if s["hidden"] else "Warning: DualSense NOT hidden."
-            self.lbl_xbox.config(text=f"Games see an Xbox 360 controller. {hidden}")
-        elif want:
-            self.btn_xbox.config(text="Starting… (waiting for controller)", bg="#c9a227", fg="white",
-                                 activebackground="#b08d1f")
-            self.lbl_xbox.config(text="Turns on as soon as the DualSense is connected.")
-        else:
-            self.btn_xbox.config(text="OFF — click to turn on", bg="#6e788c", fg="white",
-                                 activebackground="#5c6475")
-            self.lbl_xbox.config(text="Games see the DualSense as it is. Use this for games "
-                                      "with native DualSense support.")
-
+        self.box_prof.config(text="Trigger profile (needs a DualSense)" if s["model"] == "ds4"
+                             else "Trigger profile")
         self.bar_l2["value"] = s["L2"]
         self.bar_r2["value"] = s["R2"]
         self.editor.update_live(s["L2"], s["R2"], s["model"], s["connected"])
         self.controls.update_live(s["sticks"], s["L2"], s["R2"])
-        if self.nb.select() == str(self.gyro):
+        if self.screen == self.nb and self.nb.select() == str(self.gyro):
             self.gyro.update_live(s["gyro"], s["connected"], s["xbox"])
         live = f"Rumble {s['rumble'][0]} / {s['rumble'][1]}" + ("   ⚡ trigger kick" if s["kick"] else "")
         if s.get("audio") is not None:
