@@ -2,11 +2,14 @@
 
 import csv
 from dataclasses import replace
+import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from .data import ROOT, audit, load
+from .make_gallery import trigger_settings
 from .replay import measure, measure_cursor, partial_views
 
 
@@ -69,3 +72,28 @@ def test_desktop_replay_matches_archived_visibility_counts() -> None:
     assert results["confirmation"] == {"open": 2, "closed": 52}
     assert results["additional"] == {"open": 26, "closed": 97}
     assert results["crops"] == {"open": 124, "closed": 872, "missed": 12, "false_open": 5}
+
+
+def test_offline_gallery_covers_all_inputs_and_shows_the_confirmed_preset():
+    script = (ROOT / "gallery/records.js").read_text(encoding="utf-8")
+    data = json.loads(script.split("const dataset = ", 1)[1].strip().removesuffix(";"))
+    items = data["items"]
+    assert len(items) == len({row["id"] for row in items}) == 541 + 996
+    assert {row["file"] for row in items if row["view"] == "full"} == {
+        frame.path.name for frame in load()
+    }
+    assert sum(row["label"] != row["decision"] for row in items) == 17
+    assert {ROOT / "images" / row["input"] for row in items} == set(
+        (ROOT / "images").rglob("*.png")
+    )
+    assert data["effects"] == trigger_settings({preset for row in items for preset in row["trace"]})
+    for row in items:
+        if row["view"] != "full" or row["label"] == "closed":
+            assert not row["trace"]
+            continue
+        assert row["preset"] == row["expected_preset"]
+        assert row["trace"] == ["off", "off", "off", row["expected_preset"] or "off"]
+    example = next(row for row in items if row["id"] == "wheel-i001")
+    assert example["calibration"] and example["trace"][-1] == "gun_semi"
+    with Image.open(ROOT / "images" / example["input"]) as image:
+        assert image.mode == "RGB" and image.size == (64, 64)

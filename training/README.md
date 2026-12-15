@@ -7,7 +7,7 @@ DualSenseBridge loads packaged ONNX models from [game profile folders](../profil
 | Game | What the model reads | Training data and code |
 | --- | --- | --- |
 | [007 First Light](games/007_first_light/README.md) | Active HUD icon | [CNN guide](games/007_first_light/cnn/README.md) · [Screenshots](games/007_first_light/cnn/screenshots/) |
-| [Red Dead Redemption 2](games/red_dead_redemption_2/README.md) | Wheel visibility, marker direction and icon feedback | [CNN guide](games/red_dead_redemption_2/cnn/README.md) · [Screenshots](games/red_dead_redemption_2/cnn/screenshots/) |
+| [Red Dead Redemption 2](games/red_dead_redemption_2/README.md) | Wheel visibility, marker direction and icon feedback | [CNN guide](games/red_dead_redemption_2/cnn/README.md) · [Wheel replay](games/red_dead_redemption_2/cnn/gallery/index.html) · [Screenshots](games/red_dead_redemption_2/cnn/screenshots/) |
 
 ## Train a model for your own game
 

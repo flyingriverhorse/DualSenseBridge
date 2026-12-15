@@ -84,6 +84,17 @@ def variants(name, slot, glyph):
         yield x - 2, y - 2, grid[y-2:y+h+2, x-2:x+w+2]
 
 
+CALIBRATION = [
+    ("wheel-l036", "gun_old", (20, 15, 45, 50)),
+    ("wheel-m046", "bow", (20, 15, 45, 49)),
+    ("rmenu04-001", "gun_heavy", (20, 8, 45, 43)),
+    ("wheel-i032", "gun_semi", (18, 19, 51, 41)),
+    ("wheel-i001", "gun_semi", (14, 21, 49, 45)),
+    ("wheel-i004", "gun_old", (10, 17, 47, 42)),
+    ("rwt03-001", "melee_swing", (17, 13, 51, 48)),
+]
+
+
 def build(folder):
     samples = {}
     for preset, names in GROUPS.items():
@@ -101,15 +112,7 @@ def build(folder):
     # In some captures button prompts overlap the thin center of the highlighted icon.
     # Retain small in-game examples of those layouts, excluding the rim and item text.
     screens = ROOT / "training/games/red_dead_redemption_2/cnn/screenshots"
-    for frame, preset, box in [
-        ("wheel-l036", "gun_old", (20, 15, 45, 50)),
-        ("wheel-m046", "bow", (20, 15, 45, 49)),
-        ("rmenu04-001", "gun_heavy", (20, 8, 45, 43)),
-        ("wheel-i032", "gun_semi", (18, 19, 51, 41)),
-        ("wheel-i001", "gun_semi", (14, 21, 49, 45)),
-        ("wheel-i004", "gun_old", (10, 17, 47, 42)),
-        ("rwt03-001", "melee_swing", (17, 13, 51, 48)),
-    ]:
+    for frame, preset, box in CALIBRATION:
         with Image.open(screens / f"{frame}.jpg") as image:
             left = (image.width - image.height) // 2
             arc = locate_arc(image.crop((left, 0, left + image.height, image.height)))

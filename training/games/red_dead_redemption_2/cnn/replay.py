@@ -37,10 +37,16 @@ def detector(folder: Path) -> RadialDetector:
     return RadialDetector(config, model_path=path)
 
 
-def crop(image: Image.Image, region: tuple) -> Image.Image:
-    """Apply the same rounding as desktop window capture."""
-    x, y, w, h = bounds((0, 0, *image.size), region)
-    return image.crop((x, y, x + w, y + h)).convert("RGB")
+def replay_inputs(image: Image.Image, region: tuple, *, partial: bool):
+    """Apply capture and model rounding separately and keep the original coordinates."""
+    window = (0, 0, *image.size)
+    views = {"full": window}
+    if partial:
+        views.update({name: bounds(window, area) for name, area in partial_views().items()})
+    for name, capture in views.items():
+        box = bounds(capture, region)
+        x, y, w, h = box
+        yield name, box, image.crop((x, y, x + w, y + h)).convert("RGB")
 
 
 def partial_views() -> dict[str, tuple[float, float, float, float]]:
@@ -91,10 +97,9 @@ def measure(frames: list[Frame], folder: Path = ROOT / "models") -> dict[str, Co
         if frame.split not in SPLITS[2:]:
             continue
         with Image.open(frame.path) as source:
-            views = [source, *(crop(source, view) for view in partial_views().values())]
-            for i, view in enumerate(views):
-                counts = results[frame.split if i == 0 else "crops"]
-                opened = model.inspect(crop(view, model.config.region)).visible
+            for name, _, view in replay_inputs(source, model.config.region, partial=True):
+                counts = results[frame.split if name == "full" else "crops"]
+                opened = model.inspect(view).visible
                 counts[frame.menu] += 1
                 if opened != (frame.menu == "open"):
                     counts["false_open" if opened else "missed"] += 1

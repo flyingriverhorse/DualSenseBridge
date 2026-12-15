@@ -1,0 +1,35 @@
+{
+  "screenshots": {
+    "train": 226,
+    "validation": 66,
+    "test": 72,
+    "additional": 123,
+    "confirmation": 54
+  },
+  "visibility": {
+    "test": {
+      "closed": 69,
+      "open": 3
+    },
+    "confirmation": {
+      "closed": 52,
+      "open": 2
+    },
+    "additional": {
+      "closed": 97,
+      "open": 26
+    },
+    "crops": {
+      "closed": 872,
+      "open": 124,
+      "missed": 12,
+      "false_open": 5
+    }
+  },
+  "desktop": {
+    "closed_ignored": 491,
+    "other_tab_ignored": 28,
+    "correct_preset": 22,
+    "correct_direction": 22
+  }
+}

@@ -4,6 +4,18 @@
 
 The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenCV reader](../../../../src/games/red_dead_redemption_2.py) checks for a bright first tab, finds the red arc and matches the selected icon to a trigger preset. The [desktop profile](../../../../profiles/red_dead_redemption_2/README.md) applies a stable match when the wheel closes. This cannot confirm what the character equipped.
 
+## Replay a selection
+
+Open [gallery/index.html](gallery/index.html) in a browser. The [first example](screenshots/wheel-i001.jpg) shows an upper-left pistol icon. Click the four **DualSense replay** steps. The first three keep both triggers off. The fourth applies `gun_semi` with L2 feedback at strength 2/8 and R2 at 6/8. Expand **Trigger effect bytes** to inspect both 11-byte settings.
+
+[![Wheel replay with both trigger settings](gallery/preview.png)](gallery/index.html)
+
+The replay repeats one open screenshot twice, followed by two copies of a [closed frame](screenshots/ppr003-005.jpg). The desktop detector starts from a neutral profile each time. The [Windows UI test](../../../../tests/test_feedback_ui.py) also checks the USB and Bluetooth reports written to a simulated device for this example. The example supplied an icon template. It demonstrates the decision sequence and does not measure live accuracy.
+
+The gallery includes 541 full screenshots and 996 simulated partial views. The gold box and [RGB inputs](images/) show the visibility crop. Only full frames have desktop readings. Filter by reviewed preset to compare icons, or choose **Errors only** for visibility mistakes. [Predictions](csv/predictions.csv) and [summary counts](metrics.json) are available offline.
+
+Run `build/cnn/Scripts/python.exe -m training.games.red_dead_redemption_2.cnn.make_gallery` to refresh the inputs and results. Add `--pages build/rdr2-gallery` to generate a standalone copy in a new directory without changing the local gallery.
+
 ## Check the saved model
 
 Use the [training environment](../../../README.md#check-the-saved-models) and run these commands from the repository root. They use local files and require no game or controller.

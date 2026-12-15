@@ -4,6 +4,7 @@ This folder contains the training data, model and offline checks for the [RDR2 p
 
 | What you want to do | Where to start |
 | --- | --- |
+| Step through a wheel selection and see both trigger effects | [Offline gallery](cnn/gallery/index.html) · [Preview](cnn/gallery/preview.png) |
 | Reproduce training or run the checks | [CNN guide](cnn/README.md) |
 | Browse the 541 original game frames | [Screenshots](cnn/screenshots/) |
 | Check sources, checksums and data splits | [Frame manifest](cnn/csv/frames.csv) |
