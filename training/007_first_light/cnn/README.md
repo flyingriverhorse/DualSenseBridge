@@ -335,6 +335,7 @@ Use the links below when you want to inspect or change a specific step.
 | [prepare.py](prepare.py) | Finds one shape, writes a new PGM or checks every original against its saved input. |
 | [train.py](train.py) | Defines the CNN, prepares batches, trains on the chosen device and keeps the best validation epoch. |
 | [export.py](export.py) | Converts supported layers to ONNX and compares scores and decisions with OpenCV before saving. Called by the trainer. |
+| [Shared graph builder](../../onnx_graph.py) | Defines the supported ONNX layers for both the icon and first-person trainers. The icon graph keeps its original input name and shape. |
 | [requirements.txt](requirements.txt) | CPU build of PyTorch for the reference run. |
 | [requirements-cuda.txt](requirements-cuda.txt) | Alternative PyTorch build for NVIDIA CUDA training in a separate environment. |
 

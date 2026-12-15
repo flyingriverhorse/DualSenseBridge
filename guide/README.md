@@ -1,4 +1,4 @@
-# Train a HUD model for your game
+# Train a visual model for your game
 
 Use your own gameplay screenshots to teach DualSenseBridge when to change controller feedback. You will make a separate training project for each game, define the effects you want, train a small convolutional neural network (CNN), and export a profile the app can load.
 
@@ -9,11 +9,12 @@ Use your own gameplay screenshots to teach DualSenseBridge when to change contro
 | A bright icon changes shape in a fixed slot | Follow the seven steps below. |
 | The icon is in another corner or the interface has a different scale | Measure your own region and check several frames in [step 3](03-prepare-images.md). |
 | States differ only by color, text or animation | Check their grayscale masks first. If two states produce the same pixels, this model cannot separate them. |
-| The game has no HUD, but buttons select actions or fixed item slots | Set up [controller input](../profiles/README.md#example-without-a-hud) without screen capture or training. |
-| You drive in third-person chase view | Try [driving detection](../profiles/README.md#optional-screen-sources). The shared car model works independently of this HUD model. |
+| An item is visible in the first-person view without a useful icon | [Train an RGB model](first-person.md) or [save a few examples in the app](../profiles/README.md#first-person-view). |
+| An item wheel appears only during selection | [Calibrate a radial menu](../profiles/README.md#radial-menu). One open wheel and a highlight color are enough to start. |
+| You drive in third-person chase view | Try [driving detection](../profiles/README.md#driving-detection). The shared car model works independently of the HUD model. |
 | You need to recognize another scene or character animation | The HUD model uses a small icon crop. Whole scenes require a different detector. |
 
-## From a screenshot to a game profile
+## From a HUD screenshot to a game profile
 
 ```mermaid
 flowchart TD
@@ -46,7 +47,7 @@ The examples use the placeholder `my_game` and two illustrative actions, **Inspe
 
 ## What stays on your computer
 
-The [starter](starter/new_project.py) creates a workspace with the training code and the same image processor that the app uses. It starts with empty data tables. Your screenshots, labels, model weights and test results stay in that workspace. You need no public URLs, no uploads and no changes to the default game catalog. A second game gets a separate folder and its own model.
+The [starter](starter/new_project.py) creates a workspace with empty data tables. The HUD project includes a standalone trainer and a copy of the app's image processor. The [first-person project](first-person.md) uses the trainer in this repository. Screenshots, labels, weights and results stay local. Each game gets a separate folder and its own model.
 
 **If you want to practice before collecting images**, the [optional worked example](examples/007_first_light/README.md) rebuilds a fixed dataset that ships with the repository. It has its own instructions and source records. You can skip it entirely when training your game.
 

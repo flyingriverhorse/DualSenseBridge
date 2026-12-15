@@ -41,11 +41,11 @@ class Record:
         return self.file
 
 
-def configuration(directory: Path) -> tuple[dict, list[str]]:
+def configuration(directory: Path, project: Path = PROJECT) -> tuple[dict, list[str]]:
     """Check game settings and match the ordered output IDs to real app presets."""
     cfg = json.loads((directory / "config.json").read_text(encoding="utf-8-sig"))
-    presets = json.loads((PROJECT / "presets.json").read_text(encoding="utf-8"))
-    if cfg["game"] != PROJECT.name or not re.fullmatch(r"[a-z0-9][a-z0-9_]*", cfg["game"]):
+    presets = json.loads((project / "presets.json").read_text(encoding="utf-8"))
+    if cfg["game"] != project.name or not re.fullmatch(r"[a-z0-9][a-z0-9_]*", cfg["game"]):
         raise ValueError("The game ID must match the project folder.")
     exe = cfg["exe"]
     if (
@@ -90,18 +90,18 @@ def table(path: Path, fields: list[str]) -> list[dict[str, str]]:
     return rows
 
 
-def selection() -> dict[str, tuple[str, str, str]]:
+def selection(project: Path = PROJECT) -> dict[str, tuple[str, str, str]]:
     """Join filenames to human labels and session splits. Reject overlapping sessions."""
-    _, labels = configuration(ROOT)
+    _, labels = configuration(project / "cnn", project)
     roles = {}
-    for entry in table(PROJECT / "splits.csv", ["session", "split"]):
+    for entry in table(project / "splits.csv", ["session", "split"]):
         session, split = entry["session"], entry["split"]
         if session in roles or split not in SPLITS or not session.strip():
             raise ValueError(f"Give session {session!r} one split from {SPLITS}.")
         roles[session] = split
     result = {}
     stems = set()
-    for entry in table(PROJECT / "labels.csv", ["file", "session", "label"]):
+    for entry in table(project / "labels.csv", ["file", "session", "label"]):
         name, session, label = entry["file"], entry["session"], entry["label"]
         if not re.fullmatch(r"[a-z0-9_-]+\.(png|jpg|jpeg|webp)", name):
             raise ValueError(f"Use a plain lowercase image filename in screenshots/: {name}")

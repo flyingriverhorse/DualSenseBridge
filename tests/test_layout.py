@@ -28,6 +28,8 @@ def test_training_starter_copies_the_actual_runtime_extractor(tmp_path):
                    cwd=tmp_path, check=True, capture_output=True)
     file = Path("src/detection/hud_cnn.py")
     assert (project / file).read_bytes() == (REPO / file).read_bytes()
+    assert (project / "cnn/onnx_graph.py").read_bytes() == (REPO / "training/onnx_graph.py").read_bytes()
+    assert "from .onnx_graph import" in (project / "cnn/export.py").read_text(encoding="utf-8")
     subprocess.run([sys.executable, "-c", "from src.detection.hud_cnn import CnnModel; import cnn.prepare"],
                    cwd=project, check=True, capture_output=True)
 

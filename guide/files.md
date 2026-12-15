@@ -30,6 +30,7 @@ my_game/
     prepare.py
     train.py
     export.py
+    onnx_graph.py
     evaluate.py
     images/
       a01.pgm
@@ -102,6 +103,7 @@ my_game/
 | --- | --- |
 | `cnn/train.py` | Builds the PyTorch network, samples training batches, applies optional augmentation, updates weights and selects an epoch using validation. Calls the exporter in [step 5](05-train-and-export.md). |
 | `cnn/export.py` | Writes the selected layers and weights as ONNX. Compares every validation decision and score with OpenCV before accepting the export. |
+| `cnn/onnx_graph.py` | A copy of the [graph builder](../training/onnx_graph.py). Converts supported PyTorch layers to ONNX for OpenCV. |
 | `cnn/evaluate.py` | Uses the same OpenCV rule as the app and scores every split. Pairs wrong predictions with PGM filenames in [step 6](06-evaluate.md). |
 | `history.json` | Stores training settings, example counts, per-epoch losses and validation scores, the selected epoch, export error and model checksum. |
 | `model.onnx` | Contains the network and learned weights. The app uses the profile to interpret each output position. |

@@ -5,56 +5,20 @@ from uuid import uuid4
 
 import numpy as np
 import onnx
-from onnx import TensorProto, helper, numpy_helper
 import torch
 from torch import nn
 
+from training.onnx_graph import classifier_graph
 from src.detection.hud_cnn import CnnModel, HEIGHT, WIDTH, decode
 
 from .data import ROOT, Record, configuration, read_grid
 
 
 def graph(model: nn.Sequential, outputs: int) -> onnx.ModelProto:
-    """Serialize a supported sequence of conv blocks and a linear head as a static graph."""
-    initializers = []
-    nodes = []
-    source = "grid"
-    for i, layer in enumerate(model):
-        inputs = [source]
-        destination = f"layer{i}"
-        if isinstance(layer, (nn.Conv2d, nn.Linear)):
-            for name, tensor in layer.named_parameters():
-                key = f"{destination}_{name}"
-                initializers.append(numpy_helper.from_array(tensor.detach().cpu().numpy(), key))
-                inputs.append(key)
-        if isinstance(layer, nn.Conv2d):
-            node = helper.make_node(
-                "Conv", inputs, [destination], kernel_shape=[3, 3], pads=[1, 1, 1, 1]
-            )
-        elif isinstance(layer, nn.ReLU):
-            node = helper.make_node("Relu", inputs, [destination])
-        elif isinstance(layer, nn.MaxPool2d):
-            node = helper.make_node(
-                "MaxPool", inputs, [destination], kernel_shape=[2, 2], strides=[2, 2]
-            )
-        elif isinstance(layer, nn.Flatten):
-            node = helper.make_node("Flatten", inputs, [destination], axis=1)
-        elif isinstance(layer, nn.Linear):
-            node = helper.make_node("Gemm", inputs, [destination], transB=1)
-        else:
-            raise ValueError(f"Unsupported export layer {layer}")
-        nodes.append(node)
-        source = destination
-    net = helper.make_graph(
-        nodes,
-        "007 First Light HUD CNN",
-        [helper.make_tensor_value_info("grid", TensorProto.FLOAT, [1, 1, HEIGHT, WIDTH])],
-        [helper.make_tensor_value_info(source, TensorProto.FLOAT, [1, outputs])],
-        initializer=initializers,
+    """Preserve the deployed icon model's input name, shape and layer order."""
+    return classifier_graph(
+        model, outputs, (1, HEIGHT, WIDTH), title="007 First Light HUD CNN", input_name="grid"
     )
-    result = helper.make_model(net, opset_imports=[helper.make_opsetid("", 13)], ir_version=8)
-    onnx.checker.check_model(result)
-    return result
 
 
 def export(model: nn.Sequential, validation: list[Record], destination: Path) -> float:

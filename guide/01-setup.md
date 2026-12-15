@@ -61,6 +61,7 @@ my_game/
     prepare.py
     train.py
     export.py
+    onnx_graph.py
     evaluate.py
   src/detection/hud_cnn.py        Copy of the app's image processor and classifier
 ```
