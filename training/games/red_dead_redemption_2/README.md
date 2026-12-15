@@ -13,19 +13,19 @@ This folder contains the training data, model and offline checks for the [RDR2 p
 
 ## What the model does
 
-The CNN decides whether the wheel is open. When it is, the app checks the active tab and the position of the red arc. The direction comes from image processing. It cannot confirm which item the character equipped.
+The CNN decides whether the wheel is open. When it is, the app checks the active tab and the position of the red arc. A separate [icon matcher](../../../src/detection/wheel_marker.py) compares the selected graphic with known trigger groups. It cannot confirm which item the character equipped.
 
 ```mermaid
 flowchart TD
     A["One game capture"] --> B["Crop the CNN input"]
     B --> C{"Wheel visible?"}
-    C -->|Yes| D["Check the tab and outer arc in the same capture"]
-    D --> E{"Two matching directions?"}
-    E -->|Yes| F["Keep a pending direction"]
+    C -->|Yes| D["Check the tab, outer arc and highlighted icon"]
+    D --> E{"Two matches for direction and preset?"}
+    E -->|Yes| F["Keep a pending effect"]
     E -->|No| G["Wait for a stable highlight"]
-    C -->|No| H{"Two closed frames and a pending direction?"}
-    H -->|Yes| I["Display the last wheel position"]
-    H -->|No| J["Do not report a new position"]
+    C -->|No| H{"Two closed frames and a pending effect?"}
+    H -->|Yes| I["Apply the preset and display the position"]
+    H -->|No| J["No new preset"]
 ```
 
 ## Quick check

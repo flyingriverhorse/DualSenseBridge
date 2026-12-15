@@ -95,6 +95,7 @@ class RadialMenu:
     input_size: tuple = (64, 64)
     model_region: tuple = ()
     marker: str = ""
+    icons: bool = False
 
     @property
     def tracks_marker(self):
@@ -116,6 +117,7 @@ class RadialMenu:
             settings["model_region"] = list(self.model_region)
         if self.marker:
             settings["marker"] = self.marker
+            settings["icons"] = self.icons
         if self.reference or self.model or self.open_threshold != .48:
             settings["open_threshold"] = self.open_threshold
         return settings
@@ -131,6 +133,9 @@ class RadialMenu:
         marker = section.get("marker", self.marker)
         if marker not in ("", "red_arc"):
             raise ValueError("Unsupported wheel marker.")
+        icons = flag(section.get("icons", self.icons))
+        if icons and not marker:
+            raise ValueError("Wheel icons require a marker reader.")
         if (model_region or marker) and not model:
             raise ValueError("A model region or marker needs a menu model.")
         if reference and model:
@@ -143,6 +148,7 @@ class RadialMenu:
         return RadialMenu(
             enabled=flag(section.get("enabled", self.enabled or bool(region or model))),
             region=region, reference=reference, model=model, model_region=model_region, marker=marker,
+            icons=icons,
             input_size=input_dimensions(section.get("input_size", self.input_size)),
             open_threshold=number(section.get("open_threshold", threshold),
                                   .5 if model else .1, 1, "Wheel threshold"),

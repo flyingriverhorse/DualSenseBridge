@@ -105,7 +105,7 @@ The 007 profile uses gameplay references from [Interface In Game](https://interf
 
 ### Red Dead Redemption 2
 
-In **Dynamic triggers**, select **rdr2.exe** and enable **Track the wheel position automatically in Xbox mode**. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) shows the last stable direction on the **Weapons** tab. Several items can share a direction. The included profile cannot confirm the equipped item or switch effects from the marker alone.
+In **Dynamic triggers**, select **rdr2.exe** and enable **Switch triggers automatically for this game in Xbox mode**. Leave **Radial menu** and **Switch triggers from highlighted wheel icons** on. Hold the red highlight over an icon on the **Weapons** tab, then close the wheel. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) applies the matching trigger preset. Cancelling the menu can also trigger a switch.
 
 ### Other games
 

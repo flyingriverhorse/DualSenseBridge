@@ -57,10 +57,14 @@ def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
 
     images = Path(__file__).resolve().parents[1] / "training/games/red_dead_redemption_2/cnn/screenshots"
     tab.open_game("rdr2.exe")
+    assert tab.switch.cget("text") == tab.SWITCH_LABEL
+    assert tab.options.wheel_icons.get()
+    tab.options.icon_switch.invoke()
+    assert not tab.load("rdr2.exe").feedback.radial.icons
     assert "wheel position" in tab.switch.cget("text").lower()
     assert "red" in tab.options.wheel_hint.cget("text").lower()
     left = images / "rmenu04-001.jpg"
-    assert not tab.pack_data.path.exists() and not tab.monitor
+    assert not tab.enabled.get() and not tab.monitor
     monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "rdr2.exe")
     tab.switch.invoke()
     tab.tick("rdr2.exe", True)
@@ -81,6 +85,33 @@ def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
     assert tab.monitor.manager.output().wheel_selection is None
     tab.options.radial_check.invoke()
     assert not tab.enabled.get() and not tab.monitor
+
+
+def test_rdr2_final_icon_switches_both_trigger_effects_after_closure(tab, monkeypatch):
+    from test_wheel_marker import square
+
+    tab.open_game("rdr2.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "rdr2.exe")
+    tab.switch.invoke()
+    tab.tick("rdr2.exe", True)
+    closed = square("ppr003-005.jpg")
+    previous = None
+    for name, preset in [("wheel-l036.jpg", "gun_old"), ("wheel-m105.jpg", "bow"),
+                         ("rmenu04-001.jpg", "gun_heavy")]:
+        # All three are in the same sector. The physical output must follow the graphic.
+        opened = square(name)
+        for i, frame in enumerate((opened, opened, closed, closed, closed)):
+            monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *a, **k: frame)
+            tab.monitor.sample(None, i * .08)
+            tab.tick("rdr2.exe", True)
+            assert tab.engine._item == (previous if i < 3 else tab.effects[preset])
+        assert preset in tab.live.get()
+        assert "Last wheel position: left" in tab.live.get()
+        assert tab.engine._item != previous
+        previous = tab.engine._item
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "settings.exe")
+    tab.tick("rdr2.exe", True)
+    assert tab.engine._item is None
 
 
 def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypatch):

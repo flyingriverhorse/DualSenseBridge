@@ -94,6 +94,7 @@ class FeedbackPanel(ttk.Frame):
         self.settings = Feedback()
 
         self.radial, self.equipment = tk.BooleanVar(self), tk.BooleanVar(self)
+        self.wheel_icons = tk.BooleanVar(self)
         self.pedal = tk.BooleanVar(self)
         self.buttons = ttk.Frame(parent, padding=10)
         ttk.Label(self.buttons, text="Optional rules for mapped inputs. Visual detection works without these rules.",
@@ -147,6 +148,8 @@ class FeedbackPanel(ttk.Frame):
         self.radial_check = ttk.Checkbutton(screen, text="Radial menu", variable=self.radial,
                                             command=self.update_options)
         self.wheel_hint = ttk.Label(screen, foreground="#555", wraplength=265)
+        self.icon_switch = ttk.Checkbutton(screen, text="Switch triggers from highlighted wheel icons",
+                                           variable=self.wheel_icons, command=self.update_options)
         self.driving_check = ttk.Checkbutton(screen, text="Driving detection", variable=self.driving,
                                              command=self.update_options)
         self.driving_check.grid(row=3, column=0, sticky="w", pady=(10, 0))
@@ -176,6 +179,12 @@ class FeedbackPanel(ttk.Frame):
         self.pedal.set(settings.drive_requires_pedal)
         wheel, view = settings.radial, settings.equipment
         self.radial.set(wheel.enabled)
+        self.wheel_icons.set(wheel.icons)
+        if self.defaults.radial.icons:
+            self.icon_switch.grid(row=5, column=0, columnspan=3, sticky="w", pady=(8, 0))
+            self.icon_switch.state(["!disabled" if wheel.enabled else "disabled"])
+        else:
+            self.icon_switch.grid_remove()
         self.equipment.set(view.enabled)
         if view.configured:
             self.equipment_check.grid(row=1, column=0, sticky="w", pady=(10, 0))
@@ -218,6 +227,8 @@ class FeedbackPanel(ttk.Frame):
         if settings.driving:
             summary = ("Driving checks chase view on pedal input and while coasting." if settings.drive_requires_pedal
                        else "Driving checks chase view automatically, even without pedal input.")
+        elif wheel.tracks_marker and wheel.icons:
+            summary = "Hold a highlighted icon on the Weapons tab, then close the wheel. Cancelling can also switch effects."
         elif wheel.tracks_marker and not (self.hud.get() or view.enabled):
             summary = "Tracks the last marked direction. A direction alone cannot confirm an equipped item."
         elif self.hud.get() or view.enabled:
@@ -236,14 +247,16 @@ class FeedbackPanel(ttk.Frame):
         self.change(replace(self.settings, controller=self.controller.get(), bindings=bindings,
                             block_lt=self.block_lt.get(), driving=self.driving.get(),
                             drive_preset=self.drive_preset.get(), drive_requires_pedal=self.pedal.get(),
-                            hud=self.hud.get(), radial=replace(self.settings.radial, enabled=self.radial.get()),
+                            hud=self.hud.get(), radial=replace(self.settings.radial, enabled=self.radial.get(),
+                                                              icons=self.wheel_icons.get()),
                             equipment=replace(self.settings.equipment, enabled=self.equipment.get())))
 
     def restore(self):
         """Restore the game's sources without clearing personal icon images."""
         # Reset the switches without deleting examples the player took time to collect.
         self.change(replace(self.defaults,
-                            radial=replace(self.settings.radial, enabled=self.defaults.radial.enabled),
+                            radial=replace(self.settings.radial, enabled=self.defaults.radial.enabled,
+                                           icons=self.defaults.radial.icons),
                             equipment=replace(self.settings.equipment, enabled=self.defaults.equipment.enabled)))
 
     def edit_binding(self, index=None):

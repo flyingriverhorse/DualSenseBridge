@@ -146,7 +146,7 @@ class Pack:
     @property
     def marker_only(self):
         """A position is useful for previewing a menu but cannot select a trigger effect."""
-        return (self.feedback.radial.tracks_marker and not self.uses_icons
+        return (self.feedback.radial.tracks_marker and not self.feedback.radial.icons and not self.uses_icons
                 and not (self.feedback.controller or self.feedback.driving or self.feedback.equipment.enabled))
 
     def item_presets(self):

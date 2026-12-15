@@ -1,13 +1,14 @@
 """Detect an open menu and optionally follow its highlighted direction."""
 
 from dataclasses import dataclass
+from zipfile import BadZipFile
 
 import cv2
 import numpy as np
 
 from src.detection.dynamic import bounds
 from src.detection.scene_cnn import SceneModel
-from src.detection.wheel_marker import red_arc
+from src.detection.wheel_marker import DIRECTIONS, WheelIcons, locate_arc
 from src.games.vision import RadialMenu
 
 
@@ -22,6 +23,7 @@ class WheelReading:
     similarity: float
     highlight: str | None = None
     selection: str | None = None
+    preset: str | None = None
 
 
 def _pixels(image):
@@ -79,10 +81,17 @@ class RadialDetector:
         self.reset()
         self.outline = None
         self.classifier = None
+        self.icons = None
         if config.model:
             if model_path is None:
                 raise ValueError("Missing game menu model.")
             self.classifier = SceneModel(model_path, config.input_size, 1, config.open_threshold)
+            if config.icons:
+                try:
+                    self.icons = WheelIcons(model_path.with_name("wheel_icons.npz"))
+                except (OSError, ValueError, EOFError, BadZipFile):
+                    # The menu and direction reader still work without icon data.
+                    self.icons = None
             return
         if reference is None:
             return
@@ -101,6 +110,7 @@ class RadialDetector:
         self._misses = 0
         self._highlight = None
         self._stable = None
+        self._preset = self._stable_preset = None
 
     def inspect_window(self, image):
         """Extract the same capture as the desktop from a full game screenshot."""
@@ -120,8 +130,10 @@ class RadialDetector:
                 x, y, w, h = bounds((0, 0, *image.size), self.config.model_region)
                 view = image.crop((x, y, x + w, y + h))
             index, score = self.classifier.predict(view)
-            highlight = red_arc(image) if index == 0 and self.config.tracks_marker else None
-            return WheelReading(index == 0, score, highlight)
+            arc = locate_arc(image) if index == 0 and self.config.tracks_marker else None
+            highlight = DIRECTIONS[arc[3]] if arc else None
+            preset = self.icons.match(arc) if arc and self.icons else None
+            return WheelReading(index == 0, score, highlight, preset=preset)
         edges = _edges(_pixels(image))
         if self.outline is None:
             score = wheel_geometry(edges)
@@ -139,13 +151,15 @@ class RadialDetector:
         if reading.visible:
             repeated = not self._misses and self._highlight == reading.highlight
             self._stable = reading.highlight if repeated else None
+            self._stable_preset = reading.preset if repeated and self._preset == reading.preset else None
+            self._preset = reading.preset
             self._highlight = reading.highlight
             self.visible = True
             self._misses = 0
         elif self.visible:
             self._misses += 1
             if self._misses >= 2:
-                selection = self._stable
+                selection, preset = self._stable, self._stable_preset
                 self.reset()
-                return WheelReading(False, reading.similarity, selection=selection)
+                return WheelReading(False, reading.similarity, selection=selection, preset=preset)
         return WheelReading(self.visible, reading.similarity, self._highlight)

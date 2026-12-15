@@ -37,6 +37,7 @@ def test_partial_views_keep_the_original_and_stay_inside_the_frame():
 def test_reviewed_directions_do_not_leak_into_other_tabs_or_closed_frames():
     assert measure_cursor(load()) == {
         "correct_direction": 22,
+        "correct_preset": 22,
         "other_tab_ignored": 28,
         "closed_ignored": 491,
     }

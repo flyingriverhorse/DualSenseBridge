@@ -1,14 +1,18 @@
 # Red Dead Redemption 2
 
-## Follow the wheel
+## Switch trigger effects from the wheel
 
 1. Enable **Xbox mode** and select **Dynamic triggers → rdr2.exe**.
-2. Leave **Radial menu** on. Select **Track the wheel position automatically in Xbox mode**.
-3. Open the **Weapons** tab in the game. Move the red highlight and close the wheel. Return to the app to see **Last wheel position**.
+2. Leave **Radial menu** and **Switch triggers from highlighted wheel icons** on. Select **Switch triggers automatically for this game in Xbox mode**.
+3. In the foreground game, open the **Weapons** tab. Hold the red highlight over one icon briefly and close the wheel. Check **Last match** and **Last wheel position** when you return to the app.
 
-The [menu model](menu.onnx) checks whether the wheel is visible. The app checks which tab is bright and reads the red arc around the outside. It waits for the same direction in two consecutive captures, followed by two closed captures. An ambiguous highlight, a different tab or an interrupted capture discards the pending direction.
+The [menu model](menu.onnx) checks visibility. The red arc locates the selected icon on the first tab. The [icon matcher](wheel_icons.npz) compares its shape with saved examples. The previous effect stays active while browsing. Two consecutive matches of direction and preset, then two closed captures, switch L2 and R2 together. No controller button rule or network connection is required.
 
-The result is a direction such as **left**. A single position can contain several items. A closed menu can also mean that the player cancelled. The direction alone never changes a trigger effect. This profile includes no automatic equipped-item model.
+For example, the same left position can produce `bow`, `gun_old` or `gun_heavy`. Similar icons can share an effect. The dual-wield symbol uses `gun_old` as a common preset. The reader cannot confirm the equipped item. Cancelling after highlighting an icon can switch effects, and changing items outside the wheel can leave the last effect active.
+
+An unrecognized or unstable marked choice returns to the base profile. An unrelated tab alone leaves the previous choice in place. Switching windows, a capture failure or leaving Xbox mode clears the temporary effect. Reopen the wheel to select again. To keep only direction tracking, turn off **Switch triggers from highlighted wheel icons**.
+
+The [builder](../../scripts/rdr2_wheel_icons.py) uses 61 UI graphics from the [RDR2 texture index](https://github.com/femga/rdr3_discoveries/tree/master/useful_info_from_rpfs/textures/inventory_items) and seven examples from the [reviewed frames](../../training/games/red_dead_redemption_2/cnn/csv/wheel_tabs.csv). The replay covers a subset of the graphics. Changes in UI scale, mods and very short selections can affect matching.
 
 ## Suggested effects
 

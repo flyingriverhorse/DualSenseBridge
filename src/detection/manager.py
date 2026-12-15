@@ -52,6 +52,8 @@ class DetectionManager:
                     or (self.equipment and self.equipment.available)):
                 try:
                     self.wheel = RadialDetector.from_pack(pack)
+                    if self.settings.radial.icons and self.wheel.icons is None:
+                        self.errors.append("Wheel icons unavailable (check wheel_icons.npz)")
                 except (OSError, ValueError, cv2.error):
                     source = "model" if self.settings.radial.model else "reference"
                     self.errors.append(f"Radial menu unavailable (check the {source})")
@@ -90,6 +92,8 @@ class DetectionManager:
         self.capture_errors = ()
         self.hold_until = 0.
         self.wheel_selection = None
+        self.wheel_item = None
+        self.saw_highlight = False
         self.result = (None, "Paused · game is in the background" + self.last_match)
 
     def _menu(self, frame, now):
@@ -98,6 +102,7 @@ class DetectionManager:
             # Let the remaining working sources continue independently.
             self.wheel.reset()
             self.wheel_selection = None
+            self.wheel_item = None
             return False
         was_open = self.wheel.visible
         try:
@@ -105,16 +110,20 @@ class DetectionManager:
         except (ValueError, cv2.error):
             self.wheel = None
             self.wheel_selection = None
+            self.wheel_item = None
             self.errors.append("Radial menu output unavailable")
             return False
         if reading.visible:
             if not was_open:
                 self.wheel_selection = None
+                self.saw_highlight = False
                 self.last_wheel = ""
                 # A pre-menu frame must never confirm a post-menu match.
                 for source in (self.detector, self.equipment):
                     if source:
                         source.reset()
+            if reading.highlight:
+                self.saw_highlight = True
             position = f" · {reading.highlight}" if reading.highlight else ""
             self.result = (self.result[0], f"Radial menu open{position} · keeping current effect")
             return True
@@ -123,7 +132,13 @@ class DetectionManager:
             if reading.selection:
                 # This display string can survive focus loss. The live selection cannot.
                 self.last_wheel = f" · Last wheel position: {reading.selection}"
-            if self.detector or self.equipment:
+            if self.settings.radial.icons and self.saw_highlight:
+                # Another tab leaves the previous selection alone. An unclear new icon
+                # must not leave the old resistance latched onto a different selection.
+                self.wheel_item = ({"name": "Wheel", "preset": reading.preset}
+                                   if reading.preset else None)
+                self.hold_until = 0.
+            elif self.detector or self.equipment:
                 self.hold_until = now + MATCH_GRACE_SECONDS
         return False
 
@@ -171,7 +186,7 @@ class DetectionManager:
         self._choose(frames, view, now)
 
     def _choose(self, frames, view, now):
-        """Only gameplay images can establish which item is equipped."""
+        """A gameplay match takes precedence over a provisional wheel choice."""
         item, status = None, "Base profile"
         if self.detector and frames:
             item, score = self.detector.update_regions(frames, now)
@@ -187,9 +202,14 @@ class DetectionManager:
             elif not item and not frames:
                 status = f"Held item · no match · {score:.0%}"
         if item:
+            self.wheel_item = None
             self.hold_until = 0.
             if not self.driving.active:
                 self.last_match = f" · Last match: {item['name']} · {item['preset']}"
+        elif self.wheel_item and not self.driving.active:
+            item = self.wheel_item
+            status = f"Wheel icon · {item['preset']}"
+            self.last_match = f" · Last match: {status}"
         elif now < self.hold_until:
             item = self.result[0]
             status = "Waiting for equipped item"
@@ -197,7 +217,8 @@ class DetectionManager:
             status = ("Driving ready · use L2 or R2 in chase view" if self.settings.drive_requires_pedal
                       else "Watching for chase view")
         elif self.wheel and self.settings.radial.tracks_marker and not (self.detector or self.equipment):
-            status = "Watching for the wheel marker"
+            status = ("No stable wheel icon · base profile" if self.wheel_selection and self.settings.radial.icons
+                      else "Watching for the wheel marker")
         self.result = (item, status + (" · " + self.driving_error if self.driving_error else ""))
 
     def observe(self, frame, now):

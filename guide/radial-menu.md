@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [Held item view](first-person.md) · [Example game profile](../profiles/README.md#a-portable-game-folder)
 
-**The effect follows what the character equips.** Selecting an entry on a wheel can change the item, do nothing or cancel the selection. DualSenseBridge waits for the resulting gameplay view. The highlighted sector has no assigned effect.
+Most profiles wait for the gameplay view after a wheel closes. The [RDR2 profile](../profiles/red_dead_redemption_2/README.md) can also use the highlighted icon itself. A position alone has no assigned effect.
 
 ## During play
 
@@ -21,7 +21,7 @@ Suppose your character is holding a scanner and you open the menu to switch to m
 | A different item occupies the same sector next time | The newly equipped item supplies its own effect. |
 | No known item or HUD icon appears | After a short grace period the configured idle effect or base profile takes over. |
 
-A HUD icon or a recognizable held item must be visible after closing the wheel. The app cannot infer a choice from an empty HUD. If **Radial menu** is absent from **Automatic feedback**, the current game profile does not include that method.
+Profiles without a wheel icon matcher need a visible HUD icon or recognizable held item after the wheel closes. If **Radial menu** is absent from **Automatic feedback**, the current game profile does not include that method.
 
 ## How it works
 
@@ -79,11 +79,13 @@ The [RDR2 wheel replay](../training/games/red_dead_redemption_2/cnn/README.md) i
 
 ### Track a highlighted direction
 
-The [RDR2 profile](../profiles/red_dead_redemption_2/profile.json) adds two optional settings to `detection.radial`.
+The [RDR2 profile](../profiles/red_dead_redemption_2/profile.json) adds three optional settings to `detection.radial`.
 
 - `model_region` is the model input rectangle **inside the capture**, in fractions of its width and height. The desktop captures the centered square once. The smaller region keeps the original CNN framing while the full square retains the tab heading.
 - `marker` set to `red_arc` enables the [cursor reader](../src/detection/wheel_marker.py) for an eight-way wheel with a bright first tab. It uses the brightness of the banner and the red outer arc. The menu model must confirm that the wheel is open first.
 
-This mode can run without a HUD or held item source. It reports a direction after two matching highlights and two closed frames. Changing tabs or losing focus clears a pending choice. The direction does not confirm the item or change trigger effects. Leave out `marker` for games with a different layout.
+- `icons` enables matching against `wheel_icons.npz` beside the menu model. This requires the red arc reader. The switch in **Automatic feedback** lets players keep only direction tracking.
+
+This mode can run without a HUD or held item source. It reports a direction after two matching highlights and two closed frames. A preset also needs two matching icon readings. Changing tabs or losing focus clears a pending choice. Leaving the wheel can mean either selection or cancellation. Leave out `marker` and `icons` for games with a different layout.
 
 The [menu detector](../src/detection/radial.py) measures visibility. The [detection manager](../src/detection/manager.py) combines it with the game’s item sources. During play the app keeps captured images in memory.

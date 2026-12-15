@@ -43,9 +43,13 @@ def test_reviewed_rdr2_tabs_and_outer_cursor(pack):
         reading = manager.wheel.inspect(frame)
         assert reading.visible, row["file"]
         assert reading.highlight == (row["selected_direction"] or None), row["file"]
+        assert reading.preset == (row["preset"] or None), row["file"]
         assert not manager.wheel.visible
         dim = ImageEnhance.Brightness(frame).enhance(.72)
-        assert manager.wheel.inspect(dim).highlight == reading.highlight, row["file"]
+        for variant in (dim, frame.resize((1080, 1080))):
+            replay = manager.wheel.inspect(variant)
+            assert replay.highlight == reading.highlight, row["file"]
+            assert replay.preset == reading.preset, row["file"]
 
 
 def simulated_marker(*angles, first_tab=True, border=False):
@@ -100,10 +104,59 @@ def test_final_highlight_needs_stability_and_two_closed_frames(pack):
         assert decision.item is None and decision.wheel_selection is None
     decision = step(closed, 5)
     assert decision.wheel_selection == "top" and "top" in decision.status
-    assert not decision.suspend_buttons and decision.item is None
+    assert not decision.suspend_buttons and decision.item["preset"] == "gun_old"
     assert grabs == [True] * 6
     assert step(closed, 6).wheel_selection == "top"
     assert step(left, 7).wheel_selection is None
+
+
+def test_same_direction_requires_two_votes_for_the_final_icon(pack):
+    manager = DetectionManager(pack)
+    first = square("wheel-l036.jpg")
+    second = square("wheel-m105.jpg")
+    closed = square("ppr003-005.jpg")
+
+    def play(*frames):
+        for frame in frames:
+            manager.process(lambda **kwargs: frame, 0)
+        return manager.output()
+
+    assert play(first, first, closed, closed).item["preset"] == "gun_old"
+    assert play(second, second, closed).item["preset"] == "gun_old"
+    assert play(closed).item["preset"] == "bow"
+    manager.process(lambda **kwargs: closed, 60)
+    assert manager.output().item["preset"] == "bow"
+    # A last-second change within one direction must discard the previous candidate.
+    result = play(first, first, second, closed, closed)
+    assert result.wheel_selection == "left" and result.item is None
+    assert play(first, first, closed, closed).item["preset"] == "gun_old"
+    assert play(None).item is None
+
+
+def test_marker_alone_and_uncertain_icons_never_choose_a_preset(pack):
+    manager = DetectionManager(pack)
+    left = square("wheel-l036.jpg")
+    closed = square("ppr003-005.jpg")
+    # Simulate another effect with exactly the same artwork.
+    icons = manager.wheel.icons
+    index = DIRECTIONS.index("left")
+    templates = icons.templates[index]
+    templates.extend([(x, y, patch, "off") for x, y, patch, _ in templates])
+    for frame in (left, left, closed, closed):
+        manager.process(lambda **kwargs: frame, 0)
+    assert manager.output().wheel_selection == "left"
+    assert manager.output().item is None
+
+
+def test_missing_icon_archive_still_allows_direction_tracking(pack, tmp_path):
+    profile = tmp_path / "external"
+    profile.mkdir()
+    for filename in ("profile.json", "menu.onnx"):
+        (profile / filename).write_bytes((pack.shared / filename).read_bytes())
+    manager = DetectionManager(Pack(tmp_path, "rdr2.exe", profile / "profile.json"))
+    assert "wheel_icons.npz" in manager.warnings
+    reading = manager.wheel.inspect(square("wheel-m105.jpg"))
+    assert reading.highlight == "left" and reading.preset is None
 
 
 @pytest.mark.parametrize("interrupt", ["other_tab", "unstable", "capture_error", "focus_loss"])
@@ -146,6 +199,8 @@ def test_marker_profile_can_be_disabled_and_restored_without_copying_weights(pac
 @pytest.mark.parametrize("settings", [
     {"marker": "invalid"},
     {"marker": "red_arc"},
+    {"model": "menu.onnx", "icons": True},
+    {"model": "menu.onnx", "marker": "red_arc", "icons": "yes"},
     {"model_region": [0, 0, .6, .6]},
     {"model": "menu.onnx", "model_region": [0, .5, 1, .6]},
 ])

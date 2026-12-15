@@ -1,7 +1,7 @@
 {
   "_exe": ["rdr2.exe"],
   "_auto_apply": false,
-  "_controls": "Track the red marker on the Weapons tab. Item names suggest DualSense effects in the HUD editor.",
+  "_controls": "On the Weapons tab, keep a known icon highlighted until the wheel closes to switch trigger effects.",
   "preset": "off",
   "detection": {
     "radial": {
@@ -10,7 +10,8 @@
       "model_region": [0.1266667, 0.155, 0.7466667, 0.75],
       "input_size": [64, 64],
       "open_threshold": 0.85,
-      "marker": "red_arc"
+      "marker": "red_arc",
+      "icons": true
     }
   },
   "choices": {

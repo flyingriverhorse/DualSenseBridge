@@ -2,7 +2,7 @@
 
 [Game overview](../README.md) · [Screenshots](screenshots/) · [Data and sources](csv/frames.csv)
 
-The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenCV reader](../../../../src/detection/wheel_marker.py) checks for a bright first tab and a red arc around the rim. It reports a direction. The [desktop profile](../../../../profiles/red_dead_redemption_2/README.md) keeps the last stable direction when the wheel closes. Neither step confirms what the character equipped.
+The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenCV reader](../../../../src/detection/wheel_marker.py) checks for a bright first tab, finds the red arc and matches the selected icon to a trigger preset. The [desktop profile](../../../../profiles/red_dead_redemption_2/README.md) applies a stable match when the wheel closes. This cannot confirm what the character equipped.
 
 ## Check the saved model
 
@@ -33,7 +33,7 @@ The second part of the replay runs the shipped profile on all 541 original scree
 
 | Screen state | Expected result | Observed |
 | --- | --- | ---: |
-| Weapons tab active | Reviewed direction | 22 of 22 |
+| Weapons tab active | Reviewed direction and trigger group | 22 of 22 |
 | Items, Horse or Fishing tab active | No direction | 28 of 28 |
 | Menu closed | No direction | 491 of 491 |
 
@@ -41,11 +41,19 @@ For example, the [left marker](screenshots/rmenu04-001.jpg) and [top marker](scr
 
 The [desktop tests](../../../../tests/test_wheel_marker.py) check all eight directions with drawn markers. They also cover darkened screenshots, interrupted captures, competing highlights and changes just before closing. A hidden tab heading, a changed interface scale or a very quick selection can still prevent a reading. A replay of still images cannot verify a live game session.
 
+## Wheel icon references
+
+The [builder](../../../../scripts/rdr2_wheel_icons.py) reads 61 transparent 256 × 128 PNGs from the `multiwheel_weapons` section of the [RDR2 texture index](https://github.com/femga/rdr3_discoveries/tree/master/useful_info_from_rpfs/textures/inventory_items). It groups the artwork into nine trigger presets and accounts for rotation, mirroring and size. Seven small examples from the 22 reviewed frames help with overlapping prompts and low resolution. The replay is a regression check on those same scenes. It does not validate every texture independently.
+
+The desktop reads [wheel_icons.npz](../../../../profiles/red_dead_redemption_2/wheel_icons.npz) offline. Each key records sector, left, top, sample number and preset. The reader normalizes the highlighted area to 64 × 64, then uses normalized correlation. The best group needs a score of at least 0.70 and a lead of at least 0.035 over another group. These scores are separate from the CNN's visibility threshold.
+
+To rebuild the archive, place the transparent wheel PNGs listed in `GROUPS` under `build/rdr-textures`, keeping the `weapon_` prefix and original names. From the repository root run `build/cnn/Scripts/python.exe -m scripts.rdr2_wheel_icons build/rdr-textures`. This replaces the profile's icon archive and leaves the menu ONNX unchanged.
+
 ## Files and data
 
 - [screenshots/](screenshots/) contains 541 screenshots. The closed examples include ordinary gameplay and other menus that could resemble a wheel.
 - [csv/frames.csv](csv/frames.csv) records the split, visibility, source page, original URL and checksums for each image. `trim` counts pixels removed from both the top and bottom before resizing. The saved JPEGs keep the original proportions and are at most 768 pixels wide.
-- [csv/wheel_tabs.csv](csv/wheel_tabs.csv) records the manually reviewed headings of the 50 visible menus. The `selected_direction` column is blank on other tabs. The CNN trainer reads only the visibility label.
+- [csv/wheel_tabs.csv](csv/wheel_tabs.csv) records the manually reviewed headings of the 50 visible menus. The `selected_direction` and `preset` columns are blank on other tabs. The CNN trainer reads only the visibility label.
 - [data.py](data.py) loads the manifest and checks for missing or changed files, similar images and test publishers shared with training or validation.
 - [models/menu.onnx](models/menu.onnx) is the retained model. [models/training.json](models/training.json) records the crop, input size, threshold, device, model checksum and validation results. [csv/menu.csv](csv/menu.csv) lists the training and validation losses for each epoch.
 - [test_wheels.py](test_wheels.py) checks the dataset, the training split, a short CPU training run and the recorded desktop results.

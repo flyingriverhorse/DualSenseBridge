@@ -60,14 +60,18 @@ def measure_cursor(frames: list[Frame]) -> Counter[str]:
     config = RadialMenu().override(profile["detection"]["radial"])
     reader = RadialDetector(config, model_path=manifest.with_name(config.model))
     with (ROOT / "csv/wheel_tabs.csv").open(newline="", encoding="utf-8") as file:
-        expected = {r["file"]: r["selected_direction"] for r in csv.DictReader(file)}
+        expected = {r["file"]: (r["selected_direction"], r["preset"]) for r in csv.DictReader(file)}
     result: Counter[str] = Counter()
     for frame in frames:
-        target = expected.get(frame.path.name, "")
+        target, preset = expected.get(frame.path.name, ("", ""))
         with Image.open(frame.path) as source:
             reading = reader.inspect_window(source)
         if reading.visible != (frame.menu == "open"):
             result["wrong_visibility"] += 1
+        if (reading.preset or "") != preset:
+            result["wrong_preset" if reading.preset else "missed_preset"] += 1
+        elif preset:
+            result["correct_preset"] += 1
         if (reading.highlight or "") != target:
             result["wrong_direction" if reading.highlight else "missed_direction"] += 1
         elif target:

@@ -161,6 +161,9 @@ class DynamicTab(ttk.Frame):
 
     def feedback_note(self):
         pack = self.pack_data
+        if pack.feedback.radial.tracks_marker and pack.feedback.radial.icons:
+            return ("Wheel icon switching enabled. Keep the game in front while selecting an item."
+                    if pack.enabled else "Turn on automatic switching above to use wheel icons.")
         if pack.marker_only:
             return ("Wheel tracking is on. Check the last position here after closing the menu."
                     if pack.enabled else "Enable wheel tracking above to see the last marked position.")

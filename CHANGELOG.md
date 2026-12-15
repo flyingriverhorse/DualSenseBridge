@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-- Added a separate Red Dead Redemption 2 profile with red wheel marker tracking and 71 English Story Mode item suggestions. The app can show the last marked direction. Starting the game leaves the current Xbox mode and trigger profile unchanged unless you save a personal rule.
+- Added optional Red Dead Redemption 2 trigger switching from highlighted wheel icons. The profile also supports direction-only tracking and 71 English Story Mode suggestions in the HUD editor. Starting the game leaves the current Xbox mode and trigger profile unchanged unless you save a personal rule.
 - Added automatic per-game recognition for moving HUD icons, radial menus, held items and chase cameras. Supported profiles load their own images, regions and model settings.
 - The selection wheel holds the current effect while browsing. After it closes, the equipped item or HUD icon determines the effect. Older wheel images still work and the app ignores previous slot presets.
 - Added automatic detection for centered wheels without reference images and a first-person RGB training guide with PyTorch and OpenCV export checks.

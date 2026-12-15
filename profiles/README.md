@@ -1,6 +1,6 @@
 # Automatic feedback for each game
 
-DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First Light](007_first_light/README.md) includes automatic HUD and driving feedback. [Red Dead Redemption 2](red_dead_redemption_2/README.md) tracks the red wheel marker and supplies its own Story Mode item suggestions.
+DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First Light](007_first_light/README.md) includes automatic HUD and driving feedback. [Red Dead Redemption 2](red_dead_redemption_2/README.md) switches effects from highlighted wheel icons and supplies its own Story Mode item suggestions.
 
 The `choices` table pairs game menu names with DualSense presets in the HUD editor. Personal items take priority. Set `_auto_apply` to `false` to list a game without automatically applying its base profile or changing Xbox mode when it opens. The default is `true`. Your own saved game rules still work.
 
@@ -42,7 +42,7 @@ When an item wheel opens, the app holds the current effect and pauses item detec
 
 A centered wheel is recognized by its rim and dividing lines. The game profile can also supply a different area, a reference image or a binary ONNX menu model. Older slot presets and highlight settings are ignored.
 
-Ordinary wheels pause an existing item detector. A profile with a supported marker reader can also track a direction on its own. For example, [RDR2](red_dead_redemption_2/README.md) shows the last stable position after the wheel closes. See the [automatic menu guide](../guide/radial-menu.md).
+Ordinary wheels pause an existing item detector. [RDR2](red_dead_redemption_2/README.md) also uses the marker to locate an icon and match its shape against `wheel_icons.npz`. Two different icons in the same position can produce different effects. See the [automatic menu guide](../guide/radial-menu.md).
 
 ## First-person view
 
