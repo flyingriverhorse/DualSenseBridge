@@ -14,7 +14,7 @@ from src.games.bridge_profiles import game_folders
 from src.games.vision import RadialMenu
 
 
-ROOT = Path(__file__).resolve().parents[1] / "training/experiments/red_dead_redemption_2"
+ROOT = Path(__file__).resolve().parents[1] / "training/red_dead_redemption_2/cnn"
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def pack(tmp_path):
 
 def square(name):
     """Recreate one centered capture regardless of the desktop aspect ratio."""
-    with Image.open(ROOT / "images" / name) as image:
+    with Image.open(ROOT / "screenshots" / name) as image:
         side = min(image.size)
         x, y = (image.width - side) // 2, (image.height - side) // 2
         return image.crop((x, y, x + side, y + side)).convert("RGB")

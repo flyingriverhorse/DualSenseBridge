@@ -19,7 +19,7 @@ def test_archived_screenshots_and_menu_labels() -> None:
         "confirmation": 54,
         "additional": 123,
     }
-    assert {row.path for row in rows} == set((ROOT / "images").glob("*.jpg"))
+    assert {row.path for row in rows} == set((ROOT / "screenshots").glob("*.jpg"))
     assert sum(r.menu == "open" and r.split == "train" for r in rows) == 15
     assert sum(r.menu == "open" and r.split == "validation" for r in rows) == 4
     with (ROOT / "csv/wheel_tabs.csv").open(newline="", encoding="utf-8") as file:

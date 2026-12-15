@@ -1,4 +1,6 @@
-# RDR2 wheel visibility and marker replay
+# RDR2 CNN training and wheel replay
+
+[Game overview](../README.md) · [Screenshots](screenshots/) · [Data and sources](csv/frames.csv)
 
 The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenCV reader](../../../src/detection/wheel_marker.py) checks for a bright first tab and a red arc around the rim. It reports a direction. The [desktop profile](../../../profiles/red_dead_redemption_2/README.md) keeps the last stable direction when the wheel closes. Neither step confirms what the character equipped.
 
@@ -7,11 +9,13 @@ The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenC
 Use the [training environment](../../README.md#check-the-saved-models) and run these commands from the repository root. They use local files and require no game or controller.
 
 ```powershell
-build/cnn/Scripts/python.exe -m training.experiments.red_dead_redemption_2.replay
-build/cnn/Scripts/python.exe -m pytest -q training/experiments/red_dead_redemption_2
+build/cnn/Scripts/python.exe -m training.red_dead_redemption_2.cnn.replay
+build/cnn/Scripts/python.exe -m pytest -q training/red_dead_redemption_2 tests/test_wheel_marker.py
 ```
 
 [replay.py](replay.py) checks the model checksum and sends each test image through the [desktop menu detector](../../../src/detection/radial.py). The replay scores each frame independently. It also removes some screen edges in four ways to simulate incomplete window captures.
+
+The CNN receives an RGB crop from each JPEG. The crop is resized in memory and scaled to the range 0–1. This project needs no separate PGM files. The marker reader checks the full centered square so that it can see the tab heading above the wheel.
 
 | Split | Open | Closed | Purpose |
 | --- | ---: | ---: | --- |
@@ -33,13 +37,13 @@ The second part of the replay runs the shipped profile on all 541 original scree
 | Items, Horse or Fishing tab active | No direction | 28 of 28 |
 | Menu closed | No direction | 491 of 491 |
 
-For example, the [left marker](images/rmenu04-001.jpg) and [top marker](images/wheel-l018.jpg) have different directions. The [Horse tab](images/wheel-a056.jpg) also has a red arc, but the first tab is dim. The reader ignores it.
+For example, the [left marker](screenshots/rmenu04-001.jpg) and [top marker](screenshots/wheel-l018.jpg) have different directions. The [Horse tab](screenshots/wheel-a056.jpg) also has a red arc, but the first tab is dim. The reader ignores it.
 
 The [desktop tests](../../../tests/test_wheel_marker.py) check all eight directions with drawn markers. They also cover darkened screenshots, interrupted captures, competing highlights and changes just before closing. A hidden tab heading, a changed interface scale or a very quick selection can still prevent a reading. A replay of still images cannot verify a live game session.
 
 ## Files and data
 
-- [images/](images/) contains 541 screenshots. The closed examples include ordinary gameplay and other menus that could resemble a wheel.
+- [screenshots/](screenshots/) contains 541 screenshots. The closed examples include ordinary gameplay and other menus that could resemble a wheel.
 - [csv/frames.csv](csv/frames.csv) records the split, visibility, source page, original URL and checksums for each image. `trim` counts pixels removed from both the top and bottom before resizing. The saved JPEGs keep the original proportions and are at most 768 pixels wide.
 - [csv/wheel_tabs.csv](csv/wheel_tabs.csv) records the manually reviewed headings of the 50 visible menus. The `selected_direction` column is blank on other tabs. The CNN trainer reads only the visibility label.
 - [data.py](data.py) loads the manifest and checks for missing or changed files, similar images and test publishers shared with training or validation.
@@ -53,9 +57,15 @@ The [desktop tests](../../../tests/test_wheel_marker.py) check all eight directi
 Choose a new output directory. The script refuses to overwrite an existing one.
 
 ```powershell
-build/cnn/Scripts/python.exe -m training.experiments.red_dead_redemption_2.train --device cpu --output build/rdr2-menu-check
+build/cnn/Scripts/python.exe -m training.red_dead_redemption_2.cnn.train --device cpu --output build/rdr2-menu-check
 ```
 
-For the original device, use the [CUDA environment](../../README.md#choose-a-training-device), its Python executable and `--device cuda`. Training verifies the exported ONNX outputs in OpenCV on the validation images. Different devices or library versions can change the weights.
+To repeat the original GPU run, use the [CUDA environment](../../README.md#choose-a-training-device).
+
+```powershell
+build/cnn-cuda/Scripts/python.exe -m training.red_dead_redemption_2.cnn.train --device cuda --output build/rdr2-menu-cuda
+```
+
+Both commands write `models/menu.onnx`, `models/training.json` and `csv/menu.csv` inside the chosen output folder. Training verifies the exported ONNX outputs in OpenCV on the validation images. Different devices or library versions can change the weights. The app reads [profiles/red_dead_redemption_2/menu.onnx](../../../profiles/red_dead_redemption_2/menu.onnx). A new run never overwrites that file.
 
 See the [radial menu guide](../../../guide/radial-menu.md) for how the app handles an open or closing wheel.

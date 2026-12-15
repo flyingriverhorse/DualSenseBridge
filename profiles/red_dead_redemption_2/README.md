@@ -18,4 +18,4 @@ The [game profile](profile.json) contains 71 English Story Mode labels. The name
 
 The base preset is `off`. Opening the game leaves your current profile and Xbox mode alone unless you have saved your own game rule. Profile suggestions and personal settings belong to `rdr2.exe` only.
 
-See the [offline replay](../../training/experiments/red_dead_redemption_2/README.md) for the recorded screenshots, results and limitations.
+See the [offline replay](../../training/red_dead_redemption_2/cnn/README.md) for the recorded screenshots, results and limitations.

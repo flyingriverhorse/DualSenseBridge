@@ -1,4 +1,4 @@
-"""Read the archived RDR2 screenshots used to check menu visibility."""
+"""Load and verify RDR2 screenshots for menu visibility training and replay."""
 
 from collections import Counter
 import csv
@@ -47,7 +47,7 @@ def load() -> list[Frame]:
             if record["menu"] not in LABELS or record["split"] not in SPLITS:
                 raise ValueError(f"Invalid label or split for {name}")
             trim = int(record.pop("trim"))
-            frames.append(Frame(ROOT / "images" / name, trim=trim, **record))
+            frames.append(Frame(ROOT / "screenshots" / name, trim=trim, **record))
     return frames
 
 

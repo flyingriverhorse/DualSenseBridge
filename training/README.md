@@ -2,6 +2,13 @@
 
 DualSenseBridge loads packaged ONNX models from [game profile folders](../profiles/README.md). Training tools, Python dependencies, source screenshots and experiments stay outside the desktop executable.
 
+## Game training projects
+
+| Game | What the model reads | Training data and code |
+| --- | --- | --- |
+| [007 First Light](007_first_light/README.md) | Active HUD icon | [CNN guide](007_first_light/cnn/README.md) · [Screenshots](007_first_light/cnn/screenshots/) |
+| [Red Dead Redemption 2](red_dead_redemption_2/README.md) | Wheel visibility, followed by a separate marker check | [CNN guide](red_dead_redemption_2/cnn/README.md) · [Screenshots](red_dead_redemption_2/cnn/screenshots/) |
+
 ## Train a model for your own game
 
 For games without a stable HUD icon, follow the [first-person RGB guide](../guide/first-person.md). Its [trainer and file reference](first_person/README.md) use the same session labels as the HUD project and keep color and texture. Both trainers use the [shared ONNX graph builder](onnx_graph.py).
@@ -38,6 +45,7 @@ $python = "build/cnn/Scripts/python.exe"
 & $python -m pip install -r training/requirements.txt pytest
 & $python -m training.007_first_light.cnn.prepare --audit
 & $python -m training.007_first_light.cnn.evaluate
+& $python -m training.red_dead_redemption_2.cnn.replay
 & $python -m training.experiments.kernel_ridge.train 007_first_light --check
 & $python -m pytest -q training
 ```
