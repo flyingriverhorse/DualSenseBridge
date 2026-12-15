@@ -9,7 +9,9 @@ Use your own gameplay screenshots to teach DualSenseBridge when to change contro
 | A bright icon changes shape in a fixed slot | Follow the seven steps below. |
 | The icon is in another corner or the interface has a different scale | Measure your own region and check several frames in [step 3](03-prepare-images.md). |
 | States differ only by color, text or animation | Check their grayscale masks first. If two states produce the same pixels, this model cannot separate them. |
-| You need to recognize a whole scene, a vehicle or a character action | That requires a different detector or another signal. This guide covers HUD icons. |
+| The game has no HUD, but buttons select actions or fixed item slots | Set up [controller input](../profiles/README.md#example-without-a-hud) without screen capture or training. |
+| You drive in third-person chase view | Try [driving detection](../profiles/README.md#optional-screen-sources). The shared car model works independently of this HUD model. |
+| You need to recognize another scene or character animation | The HUD model uses a small icon crop. Whole scenes require a different detector. |
 
 ## From a screenshot to a game profile
 

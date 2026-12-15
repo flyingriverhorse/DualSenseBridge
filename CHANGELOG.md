@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- Added independent controller, driving and HUD options per game. Games without a HUD can use press and hold actions, two-button combinations and persistent item slots without automatic screen capture.
 - Focused the built-in catalog and automatic game recognition on 007 First Light. Removed 51 other bundled profiles and the native game list. Saved personal profiles and preferences stay in place.
 - Added opt-in dynamic trigger switching in Xbox mode, local HUD calibration and automatic driving detection with NanoDet.
 - Trained a 5,692-parameter PyTorch CNN on 007 gameplay HUD crops. OpenCV runs the packaged ONNX export locally. Personal templates take priority and an unknown class rejects unfamiliar icons.

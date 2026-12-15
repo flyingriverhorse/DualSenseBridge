@@ -10,7 +10,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Xbox mode** can be turned off to restore native DualSense support.
 - **007 First Light** is the only bundled game in 0.4.0. Dynamic triggers follow the HUD, driving camera and controller input.
 - **Profile editor** lets you build and save personal trigger effects.
-- **Dynamic triggers** can switch effects when the active item icon changes. Teach the app the icons for your game and HUD layout.
+- **Dynamic triggers** can follow mapped buttons, direct item slots, a chase camera or HUD icons. Each game has its own settings. Button rules work without screen capture.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
 - **Controls**: stick and trigger deadzones (stick drift), and remap any button (e.g. Touchpad → Back)
 - **Sound to vibration (experimental)**: feel the game's audio.
@@ -93,27 +93,45 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 ## Dynamic triggers (experimental)
 
-Use a DualSense in Xbox mode and a game that shows a distinct active item icon. The 007 profile comes with built-in detection. Personal profiles can use saved HUD examples.
+Connect a DualSense and turn on **Xbox mode**. Each game can use any combination of controller input, driving detection and HUD icons. Automatic feedback pauses when the game loses focus, the controller disconnects or Xbox mode stops. Leave the automatic switch off to use only your base profile.
 
-**007 First Light** is preselected. In **Dynamic triggers**, enable **Switch triggers automatically for this game in Xbox mode**. No initial capture is required. The app finds the active icon in the lower-right HUD. A small [007 CNN](profiles/007_first_light/README.md) assigns one of three effect presets or skips an uncertain icon. The 24 names in the dropdown suggest presets for manual corrections. Earlier custom regions and manually saved matches take priority.
+### Play without a HUD
 
-**007 training.** With the built-in detector enabled, tap Square (mapped Xbox X) for a brief pulse or hold for at least 0.38 seconds and release for a stronger pulse. This follows the button, so menus and other actions bound to X can also produce feedback. Holding L2 suppresses it. Without a recognized item, the triggers relax.
+1. In **Profile editor**, choose the **Game .exe** and press **Automatic feedback…**. You can also select the executable directly under **Dynamic triggers → Automatic feedback**.
+2. Select **Controller input**. Leave **Driving detection** and **HUD icons** off for zero automatic screen capture. You can set this up before starting the game.
+3. Use **Edit…** to change the initial X rule or **Add…** to assign another button. Choose the Xbox input after remapping. By default X is Square. A held button changes to its second preset after 0.38 seconds.
+4. If the game has fixed item slots, assign each slot's normal button and check **Keep preset after release**. For example, assign D-pad Left to `light_all` and D-pad Right to `charge_hold`. Pick the same preset for press and hold on each row. This works when each button selects a known slot. The app cannot infer a changing inventory from a single cycle button.
+5. Enable **Switch triggers automatically for this game in Xbox mode**. Play normally. No extra shortcut, screenshot or training is needed.
 
-**007 driving.** Use the usual accelerator or brake in third-person chase view. While either mapped trigger is pressed, the built-in detector checks the center square of the game window about three times a second. Two consecutive views of a large car in the lower center activate the racing preset and suspend melee feedback. The app keeps checking while you coast. After roughly a second without a match, normal item and melee detection resume. No extra key or manual capture is needed.
+An ordinary button effect ends after release and returns to the selected slot or base profile. Another kept rule replaces the slot. A confirmed visual match, loss of focus or disabling the rules clears the selection. If you switch back to the game, select the slot again. The bridge follows your controls, so the same buttons can also produce effects in menus.
+
+Changes save separately for each executable. If a profile lists several games, use the game dropdown to configure each one. Save the base profile in **Profile editor** if you also want its default trigger settings applied at launch. See [game folders](profiles/README.md) for a complete JSON example.
+
+### Driving without an icon
+
+Enable **Driving detection** and choose a preset under **Automatic feedback**. This option uses screen capture even with **HUD icons** off. Use the usual accelerator or brake in third-person chase view. While either mapped trigger is pressed, the detector checks the center square of the game window about three times a second. Two consecutive views of a large car in the lower center activate the chosen preset and pause button effects. The app keeps checking while you coast. After roughly a second without a match, normal feedback resumes.
 
 The [NanoDet model](profiles/_models/README.md) runs locally. Driving frames are never saved or uploaded. The app infers driving from the camera and controller input. A nearby parked car can look similar, and first-person views, occlusion or a different camera distance can prevent recognition.
 
+### Built-in 007 First Light profile
+
+**007 First Light** is preselected. In **Dynamic triggers**, enable **Switch triggers automatically for this game in Xbox mode**. No initial capture is required. The app finds the active icon in the lower-right HUD. A small [007 CNN](profiles/007_first_light/README.md) assigns one of three effect presets or skips an uncertain icon. The 24 names in the dropdown suggest presets for manual corrections. Earlier custom regions and manually saved matches take priority.
+
+**007 training.** With **Controller input** enabled, tap Square (mapped Xbox X) for a brief pulse or hold for at least 0.38 seconds and release for a stronger pulse. Holding L2 suppresses it. With **HUD icons** enabled, the triggers relax when no item is recognized. **Driving detection** uses the `racing` preset by default. **Restore game defaults** restores all three sources and keeps personal icons.
+
 The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the ONNX export. Gameplay screenshots and PyTorch stay outside the app package.
 
-1. Start the game, then select **Dynamic triggers → Last game** or browse to its actual game executable. Use the same HUD scale for all items.
+### Teach the app a HUD icon
+
+1. Start the game, then select **Dynamic triggers → Last game** or browse to its actual game executable. Open the **HUD icons** tab. Use the same HUD scale for all items.
 2. Click **Capture in 5 s** and switch back to the game. If the game is still in the background after five seconds, capture waits up to 25 more seconds for it. Alternatively, check **F8 in game** and press F8 with the game in front, or open a screenshot of the entire game client.
 3. On the first image, drag tightly around the active icon. Exclude counters, changing text and other slots. Name the item, pick a preset and **Save item**.
 4. Change items and capture again. Later captures reuse the same area. Try `gun_semi` and `gun_auto` for two distinct R2 effects. Open another screenshot to check the match without a controller.
-5. Check **Switch triggers automatically for this game in Xbox mode**. For an unlisted game, choose a base profile on the Controller tab and use **Remember for this game**. Return to the game. The tab shows the last match when you switch back.
+5. In **Automatic feedback**, check **HUD icons** and **Switch triggers automatically for this game in Xbox mode**. For an unlisted game, choose a base profile on the Controller tab and use **Remember for this game**. Return to the game. The tab shows the last match when you switch back.
 
 Item detection samples the selected rectangle about every 150 ms while the game is in front. Two consecutive matches select an effect. Ambiguous matches are ignored. After one second without confirmation the base effect returns. Switching away pauses detection and clears the override. If capture is blank, try borderless windowed mode. Hidden or moving icons, different HUD scales and changing backgrounds can prevent recognition.
 
-Calibration uses a full game image in memory for the initial selection. Only saved icon crops and their mappings go to `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. **Open folder** shows the local pack. Select an item and save under the same name to update its preset. Removing every item lets you select a new region. The F8 option lasts for the current editing session and does not block the game's own F8 action.
+Calibration uses a full game image in memory for the initial selection. The app stores feedback settings, saved icon crops and their mappings in `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. **Open folder** shows the local pack. Select an item and save under the same name to update its preset. Removing every custom item lets you select a new region in games without a built-in model. The F8 option lasts for the current editing session and does not block the game's own F8 action.
 
 ## Trigger profiles (experimental)
 
@@ -227,7 +245,9 @@ DualSenseBridge/
 │   ├── output.py          rumble, trigger effects, Bluetooth CRC32
 │   ├── hiding.py          HidHide control
 │   ├── bridge_profiles.py reads shared presets and game folders
-│   ├── dynamic.py         HUD extraction and manual icon matching
+│   ├── dynamic.py         per-game settings, HUD extraction and manual icon matching
+│   ├── feedback.py        feedback sources, Xbox button rules and direct slots
+│   ├── feedback_panel.py  Windows controls for per-game feedback
 │   ├── hud_cnn.py         shared HUD icon preparation and CNN prediction with OpenCV
 │   ├── hud_model.py       legacy classifier for 6 × 4 grids
 │   ├── driving.py         NanoDet and driving transitions

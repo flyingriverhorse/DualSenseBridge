@@ -2,6 +2,10 @@
 
 The application selects feedback from the game window and mapped controller input.
 
+Choose `007firstlight.exe` in **Dynamic triggers → Automatic feedback**. The profile offers all three sources by default. Turn on **Switch triggers automatically for this game in Xbox mode** to start. For training without a HUD, leave **Controller input** on and turn off **HUD icons** and **Driving detection**. This configuration uses no automatic screen capture. You can enable driving independently later.
+
+The [profile](profile.json) stores button, driving and icon switches in `detection`. The separate `hud` object describes the icon model. See [game folders](../README.md) to configure your own actions or fixed item slots.
+
 | Input | Decision |
 | --- | --- |
 | HUD | Extract the bright icon in the lower right. Check personal templates, then run `model.onnx`. Require two consecutive matches. |

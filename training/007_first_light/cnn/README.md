@@ -25,10 +25,10 @@ To repeat this run, follow the [007 worked example](../../../guide/examples/007_
 
 1. Connect the controller. In DualSenseBridge, turn on **Xbox mode**.
 2. Open **Dynamic triggers** and choose `007firstlight.exe` for **007 First Light**.
-3. Enable **Switch triggers automatically for this game in Xbox mode**.
+3. Under **Automatic feedback**, select **HUD icons** and **Switch triggers automatically for this game in Xbox mode**.
 4. Switch back to the game. Keep the lower-right icon visible. Change to an item with a different preset and give the detector two consecutive frames.
 
-**Capture in 5 s** is optional. Use it when you want to teach the app a personal match. A saved template takes priority over a prediction. A custom region uses personal matching only. Saving a template changes local settings and leaves the trained weights alone.
+**HUD icons → Capture in 5 s** is optional. Use it when you want to teach the app a personal match. A saved template takes priority over a prediction. A custom region uses personal matching only. Saving a template changes local settings and leaves the trained weights alone.
 
 The [live detector](../../../src/dynamic.py) requires a known preset score of at least **0.80** on two consecutive matches. If it loses the match for about a second, it releases the temporary effect. The manual list has 24 suggestions. The model has only three feedback groups and one rejection class. [Driving and melee](../../../profiles/007_first_light/README.md) follow separate rules.
 
