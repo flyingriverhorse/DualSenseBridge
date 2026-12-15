@@ -219,6 +219,7 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ## Developing
 
+- [Work with an agent](agent.md) to trace a profile, reproduce a detection issue or add a game using the [GitHub Copilot skill](.github/skills/dualsensebridge-profiles/SKILL.md).
 - [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
 - [Train a visual model for your game](guide/README.md). Choose a HUD icon or a [first-person RGB model](guide/first-person/README.md), label screenshots and test the exported model with OpenCV.
 - [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.
