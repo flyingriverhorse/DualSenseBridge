@@ -2,12 +2,13 @@
 
 ## 0.4.0
 
+- Added a separate Red Dead Redemption 2 profile with 71 English Story Mode item suggestions. Starting the game leaves the current Xbox mode and trigger profile unchanged unless you save a personal rule.
 - Added automatic per-game recognition for moving HUD icons, radial menus, held items and chase cameras. Supported profiles load their own images, regions and model settings.
 - The selection wheel holds the current effect while browsing. After it closes, the equipped item or HUD icon determines the effect. Older wheel images still work and the app ignores previous slot presets.
 - Added automatic detection for centered wheels without reference images and a first-person RGB training guide with PyTorch and OpenCV export checks.
 - Moved optional input actions, combinations and persistent slots to Button rules. New visual profiles work without controller shortcuts. Driving can start without a pedal press.
 - Grouped the source into controller, detection, games, haptics, UI and Windows packages while preserving the original launchers.
-- Focused the built-in catalog and automatic game recognition on 007 First Light. Removed 51 other bundled profiles and the native game list. Saved personal profiles and preferences stay in place.
+- Kept 007 First Light as the default game for automatic feedback. Removed the old static catalog and native game list. Saved personal profiles and preferences stay in place.
 - Added opt-in dynamic trigger switching in Xbox mode, local HUD calibration and automatic driving detection with NanoDet.
 - Trained a 5,692-parameter PyTorch CNN on 007 gameplay HUD crops. OpenCV runs the packaged ONNX export locally. Personal templates take priority and an unknown class rejects unfamiliar icons.
 - Kept automatic discovery for new game folders. Each game can supply its own model and ordered effect labels.

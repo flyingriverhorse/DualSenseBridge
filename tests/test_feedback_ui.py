@@ -31,6 +31,25 @@ def tab(tk_window, tmp_path, monkeypatch):
         widget.destroy()
 
 
+def test_rdr2_menu_choices_do_not_replace_the_initial_game(tab, tk_window):
+    """Exercise the actual game and suggestion dropdowns without opening either game."""
+    assert tab.games.get() == "007firstlight.exe"
+    assert "rdr2.exe" in tab.games["values"]
+    tab.games.set("rdr2.exe")
+    tab.games.event_generate("<<ComboboxSelected>>")
+    tk_window.update()
+    assert "Camera" in tab.names["values"]
+    assert "Service Pistol" not in tab.names["values"]
+    tab.names.set("Camera")
+    tab.names.event_generate("<<ComboboxSelected>>")
+    tk_window.update()
+    assert tab.preset.get() == "investigate"
+    assert not tab.enabled.get() and not tab.pack_data.path.exists()
+    tab.open_game("007firstlight.exe")
+    assert "Camera" not in tab.names["values"]
+    assert "Service Pistol" in tab.names["values"]
+
+
 def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypatch):
     from src.controller.mapping import XBOX
 
@@ -399,6 +418,8 @@ def test_app_stops_automatic_capture_until_a_dualsense_is_ready(tk_window, tmp_p
     engine = Engine()
     try:
         ui = app.App(root, engine, True)
+        assert ui.game_rule("007firstlight.exe") == ("built-in", "007_first_light", True)
+        assert ui.game_rule("rdr2.exe") is None
         ui.editor.add_exe("example.exe")
         ui.editor.feedback_button.invoke()
         tab = ui.dynamic

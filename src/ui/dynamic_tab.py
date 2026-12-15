@@ -40,7 +40,7 @@ class DynamicTab(ttk.Frame):
         row = ttk.Frame(box)
         row.pack(fill="x")
         self.games = ttk.Combobox(row, width=28, state="readonly")
-        self.refresh_games(profiles)
+        bundled = self.refresh_games(profiles)
         self.games.pack(side="left", fill="x", expand=True)
         self.games.bind("<<ComboboxSelected>>", lambda _: self.open_game(self.games.get()))
         ttk.Button(row, text="Browse…", command=self.browse).pack(side="left", padx=4)
@@ -102,18 +102,22 @@ class DynamicTab(ttk.Frame):
         ttk.Label(self, textvariable=self.note, wraplength=460, justify="left",
                   foreground="#245995").pack(anchor="w", pady=(4, 0))
         ttk.Label(self, textvariable=self.live, wraplength=460, justify="left").pack(anchor="w", pady=4)
-        bundled = [exe for exe, source in self.sources.items() if source]
         if len(bundled) == 1:
             self.open_game(bundled[0])
 
     def refresh_games(self, profiles):
-        """Keep new personal games discoverable without shadowing a bundled detector."""
+        """List every game, but only preselect a game that supports automatic activation."""
         self.sources = dict.fromkeys(known_games(profiles))
+        automatic = []
         for key, path in game_folders().items():
-            for exe in profiles.get(key, {}).get("_exe", []):
+            entry = profiles.get(key, {})
+            for exe in entry.get("_exe", []):
                 self.sources[exe.lower()] = path
+                if entry.get("_auto_apply", True):
+                    automatic.append(exe.lower())
         saved = {p.parent.name for p in self.root.glob("*.exe/profile.json")}
         self.games["values"] = sorted(saved | set(self.sources))
+        return automatic
 
     def load(self, exe):
         return Pack(self.root, exe, self.sources.get(exe))

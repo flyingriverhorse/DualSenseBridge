@@ -44,6 +44,36 @@ def test_shipped_catalog():
     assert known_games(bridge_profiles.read_profiles())["007firstlight.exe"] == "007_first_light"
 
 
+def test_rdr2_choices_are_game_specific_and_allow_local_changes(tmp_path):
+    """RDR2 has its own English menu labels and never takes suggestions from 007."""
+    from src.detection.dynamic import Pack
+    from src.windows.game_watch import known_games
+
+    catalog = bridge_profiles.read_profiles()
+    key = known_games(catalog)["rdr2.exe"]
+    assert key == "red_dead_redemption_2"
+    source = bridge_profiles.game_folders()[key]
+    pack = Pack(tmp_path, "RDR2.EXE", source)
+    assert not pack.enabled
+    assert not pack.feedback.controller and not pack.feedback.driving
+    assert catalog[key]["preset"] == "off"
+    assert len(pack.choices) >= 64
+    assert len({name.strip().casefold() for name in pack.choices}) == len(pack.choices)
+    assert all(name.strip() == name and name for name in pack.choices)
+    assert set(pack.choices.values()) <= catalog["_presets"].keys()
+    assert pack.choices["Lancaster Repeater"] == "gun_old"
+    assert pack.choices["Pump-Action Shotgun"] == "gun_heavy"
+    assert pack.choices["Camera"] == "investigate"
+    assert "Service Pistol" not in pack.choices
+    pack.region = [.1, .2, .3, .2]
+    pack.learn("Camera", "light_all", icon())
+    pack.save()
+    restored = Pack(tmp_path, "rdr2.exe", source)
+    assert restored.item_presets()["Camera"] == "light_all"
+    assert restored.choices == pack.choices
+    assert restored.item_presets()["Binoculars"] == "investigate"
+
+
 def test_second_game_loads_its_own_classifier_and_output_mapping(tmp_path):
     """Prove model discovery and preset assignment are independent of the executable."""
     from src.detection.dynamic import Detector, Pack

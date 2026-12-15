@@ -564,7 +564,7 @@ class App:
             return "your profile", made, True
         if exe in self.native:
             return "native DualSense game", None, False
-        if exe in self.known:
+        if exe in self.known and self.profiles[self.known[exe]].get("_auto_apply", True):
             return "built-in", self.known[exe], True
         return None
 

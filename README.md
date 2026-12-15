@@ -8,7 +8,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Rumble** from the game goes to the DualSense, over USB and Bluetooth
 - **No double input**: the real DualSense is hidden from games while Xbox mode is on ([HidHide](https://github.com/nefarius/HidHide))
 - **Xbox mode** can be turned off to restore native DualSense support.
-- **007 First Light** is the only bundled game in 0.4.0. The built-in models watch its HUD and driving camera.
+- **007 First Light** includes automatic HUD and driving feedback. **Red Dead Redemption 2** includes its own Story Mode item suggestions.
 - **Profile editor** lets you build and save personal trigger effects.
 - **Dynamic triggers** follow an equipped item or a chase camera. The app can pause item recognition while a selection wheel covers the game.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
@@ -132,7 +132,7 @@ Automatic capture reads selected areas of the foreground game and keeps the fram
 
 ## Trigger profiles (experimental)
 
-The [007 First Light profile](profiles/007_first_light/profile.json) is the only game included in 0.4.0. Existing personal profiles and remembered preferences stay in your user folder. Add a game by creating `profiles/<game>/profile.json`. See the [game folder guide](profiles/README.md). External folders take precedence over the bundled copy. Existing legacy catalog entries also work. The editor and general Xbox controller features remain available.
+The [007 First Light profile](profiles/007_first_light/profile.json) applies automatically when game switching is enabled. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) leaves your current settings in place until you opt in. Existing personal profiles and remembered preferences stay in your user folder. Add a game by creating `profiles/<game>/profile.json`. See the [game folder guide](profiles/README.md). External folders take precedence over the bundled copy. Existing legacy catalog entries also work. The editor and general Xbox controller features remain available.
 
 [Shared presets](profiles.json) describe trigger effects. The 007 profile maps the detected state to a preset.
 

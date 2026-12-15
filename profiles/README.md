@@ -1,6 +1,8 @@
 # Automatic feedback for each game
 
-DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First Light](007_first_light/README.md) is the only game included in 0.4.0. Other games can supply their own detection methods, example images and trained models.
+DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First Light](007_first_light/README.md) includes automatic HUD and driving feedback. [Red Dead Redemption 2](red_dead_redemption_2/README.md) supplies its own Story Mode item suggestions.
+
+The `choices` table pairs game menu names with DualSense presets in the HUD editor. Personal items take priority. Set `_auto_apply` to `false` to list a game without automatically applying its base profile or changing Xbox mode when it opens. The default is `true`. Your own saved game rules still work.
 
 ## Automatic feedback for any game
 
