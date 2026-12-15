@@ -95,7 +95,7 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 Use a DualSense in Xbox mode and a game that shows a distinct active item icon. The 007 profile comes with built-in detection. Personal profiles can use saved HUD examples.
 
-**007 First Light** has an experimental built-in detector. Choose `007firstlight.exe` and enable automatic switching. No initial capture is required. The app searches the lower-right HUD for a bright item symbol and compares its proportions and density with six examples across three effect presets. The 24 names in the item list suggest presets for manual corrections. They do not represent 24 individually recognized icons. Earlier custom regions are preserved.
+**007 First Light** is preselected. In **Dynamic triggers**, enable **Switch triggers automatically for this game in Xbox mode**. No initial capture is required. The app finds the active icon in the lower-right HUD. A small [007 classifier](profiles/007_first_light/README.md) assigns one of three effect presets or skips an uncertain icon. The 24 names in the dropdown suggest presets for manual corrections. Earlier custom regions and manually saved matches take priority.
 
 **007 training.** With the built-in detector enabled, tap Square (mapped Xbox X) for a brief pulse or hold for at least 0.38 seconds and release for a stronger pulse. This follows the button, so menus and other actions bound to X can also produce feedback. Holding L2 suppresses it. Without a recognized item, the triggers relax.
 
@@ -117,7 +117,7 @@ Calibration uses a full game image in memory for the initial selection. Only sav
 
 ## Trigger profiles (experimental)
 
-The [007 First Light profile](profiles/007_first_light/profile.json) is the only game included in 0.4.0. Existing personal profiles and remembered preferences stay in your user folder. Older game folders and game entries in a legacy portable catalog are ignored. The editor and general Xbox controller features remain available.
+The [007 First Light profile](profiles/007_first_light/profile.json) is the only game included in 0.4.0. Existing personal profiles and remembered preferences stay in your user folder. Add a game by creating `profiles/<game>/profile.json`. See the [game folder guide](profiles/README.md). External folders take precedence over the bundled copy. Existing legacy catalog entries also work. The editor and general Xbox controller features remain available.
 
 [Shared presets](profiles.json) describe trigger effects. The 007 profile maps the detected state to a preset.
 
@@ -200,6 +200,9 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ## Developing
 
+- [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
+- [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.
+- [Run the CI checks](.github/CI.md) locally or through the reusable Backend workflow.
 - `scripts\setup.bat` once, then `scripts\build.bat` to build.
 - **Auto-build while developing:** start `scripts\dev_watch.bat` (as administrator) and leave it open. Creating an empty file named `.rebuild` in the project folder closes the app, rebuilds `dist\DualSenseBridge.exe` and starts it again (`build_log.txt`, `build_status.txt`). An empty `.rundiag` runs `scripts\diag.py` and writes `diag_out.txt`.
 - **Tests:** `scripts\test.bat` (or `python -m pytest tests`). They need no controller, driver or Windows: `hid` and `vgamepad` are replaced by fakes. They cover the USB / Bluetooth report parsing, output reports and CRC, trigger effects, every profile, mapping, deadzones, gyro, Bluetooth haptics and the engine loop with a scripted controller. GitHub Actions runs them on every push, and a release is only built if they pass.
@@ -211,7 +214,8 @@ For scripting or debugging, everything also works without the window (run as adm
 ```
 DualSenseBridge/
 ├── profiles.json          shared trigger presets
-├── profiles/              007 First Light profile and model files
+├── profiles/              game folders, profiles and runtime models
+├── training/              labeled grids, preparation, fitting and export checks
 ├── requirements.txt
 ├── src/
 │   ├── app.py             window + tray icon (entry point)
@@ -221,7 +225,9 @@ DualSenseBridge/
 │   ├── output.py          rumble, trigger effects, Bluetooth CRC32
 │   ├── hiding.py          HidHide control
 │   ├── bridge_profiles.py reads shared presets and game folders
-│   ├── dynamic.py         per-game icons and OpenCV matching
+│   ├── dynamic.py         HUD extraction and manual icon matching
+│   ├── hud_model.py       007 icon classification with ONNX
+│   ├── driving.py         NanoDet and driving transitions
 │   ├── hud_capture.py     foreground game capture worker
 │   ├── dynamic_tab.py     item calibration and automatic switching
 │   ├── audio_haptics.py   sound to vibration (WASAPI loopback → motors / HD haptics)

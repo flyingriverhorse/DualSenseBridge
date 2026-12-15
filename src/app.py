@@ -541,7 +541,7 @@ class App:
             if entry.get("_native_dualsense"):
                 lines.append("This game supports DualSense natively: for its own effects, "
                              "turn Xbox mode off and play over USB.")
-            self.lbl_prof.config(text="\n".join(l for l in lines if l))
+            self.lbl_prof.config(text="\n".join(line for line in lines if line))
         if save:
             self.settings["profile"] = key
             save_settings(self.settings)

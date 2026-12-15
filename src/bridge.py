@@ -15,8 +15,6 @@ Run (as administrator):
 Test:   Win+R → joy.cpl → only "Controller (Xbox 360 For Windows)" should be listed
 """
 
-import json
-import os
 import sys
 import time
 

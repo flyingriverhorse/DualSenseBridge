@@ -28,6 +28,7 @@ class CarDetector:
         self.outputs = self.net.getUnconnectedOutLayersNames()
 
     def score(self, image):
+        """Score the strongest car proposal that fits the chase camera geometry."""
         rgb = cv2.resize(np.asarray(image), (416, 416))
         pixels = rgb[:, :, ::-1].astype(np.float32)
         pixels -= (103.53, 116.28, 123.675)
@@ -46,10 +47,10 @@ class CarDetector:
                     continue
                 bins = distances[i].reshape(4, 8)
                 weights = np.exp(bins - bins.max(axis=1, keepdims=True))
-                l, t, r, b = (weights @ np.arange(8)) / weights.sum(axis=1)
+                left, top, right, bottom = (weights @ np.arange(8)) / weights.sum(axis=1)
                 y, x = divmod(int(i), size)
-                if in_driving_view((x + .5 - l) / size, (y + .5 - t) / size,
-                                   (x + .5 + r) / size, (y + .5 + b) / size):
+                if in_driving_view((x + .5 - left) / size, (y + .5 - top) / size,
+                                   (x + .5 + right) / size, (y + .5 + bottom) / size):
                     best = max(best, float(scores[i, 2]))
         return best
 
