@@ -55,7 +55,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/ci.lock
       # tests/conftest.py provides fake HID and ViGEm devices on both runners.
-      - run: python -m pip install --only-binary :all: --require-hashes -r requirements/ci.lock
+      - run: >-
+          python -m pip install --only-binary :all: --require-hashes -r requirements/ci.lock
       - name: Run controller, profile and UI tests
         if: ${{ !inputs.coverage }}
         run: python -m pytest -q --durations=10 tests
