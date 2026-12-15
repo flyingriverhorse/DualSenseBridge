@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1272" height="934" viewBox="0 0 1272 934" font-family="Segoe UI, DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">007 First Light CNN iş akışı</title>
+<desc id="desc">2015 oyun karesi taranır, 435 PGM üç gruba ayrılır. Eğitim PyTorch ile yapılır. OpenCV, ONNX modelini kullanır.</desc>
+<rect x="0" y="0" width="1272" height="934" rx="0" fill="#f3f5ef" stroke="none"/>
+<rect x="0" y="0" width="1272" height="118" rx="0" fill="#10201D" stroke="none"/>
+<text x="40" y="39" font-size="15" fill="#a8e3c9" font-weight="700">DUALSENSEBRIDGE    /    007 FIRST LIGHT    /    0.4.0</text>
+<text x="40" y="87" font-size="38" fill="#ffffff" font-weight="700">Oyun karesinden tetik efektine</text>
+<text x="40" y="162" font-size="21" fill="#10201D" font-weight="700">Görüntüleri hazırlama</text>
+<rect x="40" y="180" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="60" y="200" width="4" height="19" rx="0" fill="#17614A" stroke="none"/>
+<text x="75" y="215" font-size="15" fill="#17614A" font-weight="700">01   KAYNAK</text>
+<text x="60" y="259" font-size="27" fill="#10201D" font-weight="700">2.015 oyun karesi</text>
+<text x="60" y="292" font-size="17" fill="#465952" font-weight="400">8 yayıncıdan 49 rehber sayfası</text>
+<text x="60" y="319" font-size="17" fill="#465952" font-weight="400">Her dosyanın SHA-256 özeti kayıtlı.</text>
+<path d="M414 262h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="454" y="180" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="474" y="200" width="4" height="19" rx="0" fill="#17614A" stroke="none"/>
+<text x="489" y="215" font-size="15" fill="#17614A" font-weight="700">02   SEÇİM</text>
+<text x="474" y="259" font-size="27" fill="#10201D" font-weight="700">465 simge adayı</text>
+<text x="474" y="292" font-size="17" fill="#465952" font-weight="400">Sağ alt bölge · 190 / 130 / 100</text>
+<text x="474" y="319" font-size="17" fill="#465952" font-weight="400">3 belirsiz, 27 benzer örnek elendi.</text>
+<path d="M828 262h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="868" y="180" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="888" y="200" width="4" height="19" rx="0" fill="#17614A" stroke="none"/>
+<text x="903" y="215" font-size="15" fill="#17614A" font-weight="700">03   ETİKET</text>
+<text x="888" y="259" font-size="27" fill="#10201D" font-weight="700">435 PGM dosyası</text>
+<text x="888" y="292" font-size="17" fill="#465952" font-weight="400">Tek kanal · 40 × 20 piksel</text>
+<text x="888" y="319" font-size="17" fill="#465952" font-weight="400">3 efekt grubu ve bilinmeyen sınıfı</text>
+<text x="40" y="403" font-size="21" fill="#10201D" font-weight="700">Yayıncıya göre ayrılmış veri bölümleri</text>
+<rect x="40" y="421" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="60" y="441" width="4" height="19" rx="0" fill="#244F78" stroke="none"/>
+<text x="75" y="456" font-size="15" fill="#244F78" font-weight="700">A   EĞİTİM</text>
+<text x="60" y="500" font-size="27" fill="#10201D" font-weight="700">257 örnek</text>
+<text x="60" y="533" font-size="17" fill="#465952" font-weight="400">Sadece bu veriler ağırlıkları günceller.</text>
+<text x="60" y="560" font-size="17" fill="#465952" font-weight="400">60 tur · 32’lik gruplar · AdamW</text>
+<rect x="454" y="421" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="474" y="441" width="4" height="19" rx="0" fill="#244F78" stroke="none"/>
+<text x="489" y="456" font-size="15" fill="#244F78" font-weight="700">B   DOĞRULAMA</text>
+<text x="474" y="500" font-size="27" fill="#10201D" font-weight="700">90 örnek</text>
+<text x="474" y="533" font-size="17" fill="#465952" font-weight="400">En iyi sonuç 24. turda alındı.</text>
+<text x="474" y="560" font-size="17" fill="#465952" font-weight="400">86 doğru · Makro F1 0,963</text>
+<rect x="868" y="421" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="888" y="441" width="4" height="19" rx="0" fill="#244F78" stroke="none"/>
+<text x="903" y="456" font-size="15" fill="#244F78" font-weight="700">C   SON TEST</text>
+<text x="888" y="500" font-size="27" fill="#10201D" font-weight="700">88 örnek</text>
+<text x="888" y="533" font-size="17" fill="#465952" font-weight="400">Model seçiminden sonra ölçüldü.</text>
+<text x="888" y="560" font-size="17" fill="#465952" font-weight="400">84 doğru · 4 hata · Makro F1 0,851</text>
+<text x="40" y="644" font-size="21" fill="#10201D" font-weight="700">Eğitilen modeli uygulamada çalıştırma</text>
+<rect x="40" y="662" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="60" y="682" width="4" height="19" rx="0" fill="#8B5416" stroke="none"/>
+<text x="75" y="697" font-size="15" fill="#8B5416" font-weight="700">PYTORCH</text>
+<text x="60" y="741" font-size="27" fill="#10201D" font-weight="700">3 evrişim bloğu</text>
+<text x="60" y="774" font-size="17" fill="#465952" font-weight="400">8 → 16 → 24 özellik haritası</text>
+<text x="60" y="801" font-size="17" fill="#465952" font-weight="400">5.692 öğrenilebilir parametre</text>
+<path d="M414 744h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="454" y="662" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="474" y="682" width="4" height="19" rx="0" fill="#8B5416" stroke="none"/>
+<text x="489" y="697" font-size="15" fill="#8B5416" font-weight="700">ONNX</text>
+<text x="474" y="741" font-size="27" fill="#10201D" font-weight="700">23.737 bayt</text>
+<text x="474" y="774" font-size="17" fill="#465952" font-weight="400">90 doğrulama kararının tümü</text>
+<text x="474" y="801" font-size="17" fill="#465952" font-weight="400">PyTorch ile OpenCV’de aynı.</text>
+<path d="M828 744h29m-8 -7l8 7 -8 7" fill="none" stroke="#69837a" stroke-width="2.5"/>
+<rect x="868" y="662" width="364" height="165" rx="10" fill="#ffffff" stroke="#d4ded6"/>
+<rect x="888" y="682" width="4" height="19" rx="0" fill="#8B5416" stroke="none"/>
+<text x="903" y="697" font-size="15" fill="#8B5416" font-weight="700">OPENCV</text>
+<text x="888" y="741" font-size="27" fill="#10201D" font-weight="700">Otomatik geçiş</text>
+<text x="888" y="774" font-size="17" fill="#465952" font-weight="400">Profil puanı en az %80 olmalı.</text>
+<text x="888" y="801" font-size="17" fill="#465952" font-weight="400">İki ardışık eşleşme aranır.</text>
+<rect x="40" y="863" width="1192" height="1" rx="0" fill="#c6d1c9" stroke="none"/>
+<text x="40" y="899" font-size="18" fill="#465952" font-weight="400">Test yalnızca seçilen simge kırpımlarını kapsar. Araç görünümü ve yakın dövüş geri bildirimi ayrı çalışır.</text>
+</svg>

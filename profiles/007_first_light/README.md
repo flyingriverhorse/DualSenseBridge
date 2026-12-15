@@ -10,10 +10,8 @@ The application selects feedback from the game window and mapped controller inpu
 
 ## HUD model
 
-The [training set](../../training/experiments/kernel_ridge/007_first_light/README.md) contains six labeled measurements. Each example provides a 6 × 4 grid of icon coverage and an aspect ratio. Three examples map to `gun_semi`, two to `gun_auto` and one to `gun_heavy`. These are effect groups. Individual item names in the UI are manual suggestions.
+The [007 pipeline](../../training/007_first_light/README.md) fits a compact convolutional neural network in PyTorch. The desktop app uses OpenCV to run the [ONNX export](model.onnx) locally. The model input is a single 40 × 20 grayscale mask. The output order follows the three classes in [profile.json](profile.json) plus an unknown class. A known preset needs a softmax score of at least 0.80 and two consecutive matches. Unrecognized frames let the previous preset expire after one second.
 
-The training script fits a regularized radial basis kernel classifier. The output scores measure similarity and are uncalibrated. Low scores and close ties leave the item unknown. OpenCV runs inference locally using the packaged model. If the model fails to load, manual templates still work.
+The 24 item names are manual suggestions. The CNN only predicts three effect groups or no match. Manual templates still work if loading the model fails. Changing the capture area to a custom region preserves personal template matching.
 
-The small dataset limits generalization, particularly for the group with a single example. Use independent play sessions, HUD scales and scenes with no active item to evaluate changes. Include menus and subtitles to check for false matches.
-
-See the [training guide](../../training/README.md) to prepare data, train, and verify an export.
+The [evaluation](../../training/007_first_light/cnn/metrics.json) recorded 84 correct decisions on 88 held-out candidate masks. Two backgrounds activated effects. The heavy group had a single test example. These results do not measure capture success, driving detection or live play. See [training](../../training/README.md) for reproduction and the archived 6 × 4 comparison.

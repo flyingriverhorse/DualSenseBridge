@@ -1,26 +1,32 @@
-# HUD model experiments
+# DualSenseBridge model training
 
-The application loads ONNX models from [game folders](../profiles/README.md). Offline experiments live under [experiments](experiments/). Each has separate input data, preprocessing, training instructions and evaluation. The desktop executable contains only runtime assets.
+The app loads packaged ONNX models from [game folders](../profiles/README.md). Training dependencies, source screenshots and experiments stay outside the desktop executable.
 
-## Baseline
+## 007 First Light
 
-[Experiment 1](experiments/kernel_ridge/README.md) preserves the original 6 × 4 grids, labels, fitting code and ONNX model. Its check command reads the archived profile, so later changes to the game cannot silently change the baseline.
+**[Türkçe başlangıç rehberi ve diyagram](007_first_light/README.md)** · [Training and export](007_first_light/cnn/README.md) · [Local image gallery](007_first_light/cnn/gallery/index.html) · [Source index](007_first_light/cnn/csv/README.md)
 
-## Setup
+The active [CNN](007_first_light/cnn/) holds the game-specific Python code, 435 reviewed screenshots, the exact 40 × 20 grayscale inputs and the frozen model. The [007 experiments](007_first_light/experiments/README.md) preserve source selection, visual review sheets, two extraction passes and the no-augmentation control. The original [kernel ridge experiment](experiments/kernel_ridge/README.md) retains its own 6 × 4 grids, labels, code, profile and reference export.
 
-From the repository root, create a development environment with Python 3.12. The commands below use PowerShell.
+## Run locally
+
+From the repository root, create a Python 3.12 environment. The commands below use PowerShell.
 
 ```powershell
-py -3.12 -m venv build/train
-build/train/Scripts/python.exe -m pip install -r training/requirements.txt pytest
-build/train/Scripts/python.exe -m training.experiments.kernel_ridge.train 007_first_light --check
-build/train/Scripts/python.exe -m pytest -q training
+py -3.12 -m venv build/cnn
+$python = "build/cnn/Scripts/python.exe"
+& $python -m pip install -r training/requirements.txt pytest
+& $python -m pip install -r training/007_first_light/cnn/requirements.txt
+& $python -m training.007_first_light.cnn.prepare --audit
+& $python -m training.007_first_light.cnn.evaluate
+& $python -m training.experiments.kernel_ridge.train 007_first_light --check
+& $python -m pytest -q training
 ```
 
-On Linux use `python3.12 -m venv build/train` and `build/train/bin/python`. Experiment instructions assume you have activated this environment.
+On Linux use `python3.12 -m venv build/cnn` and `build/cnn/bin/python`. The CPU PyTorch installation is only needed for training and the two PyTorch-specific tests. The main training command is `python -m training.007_first_light.cnn.train` in the activated environment. It updates only the game’s training artifacts. Review the [promotion steps](007_first_light/cnn/README.md) before changing any shipped profile.
 
 ## Data handling
 
-Keep full screenshots in an ignored `raw/` or `build/` folder. Commit only reviewed measurements, their label manifest, source references and experiment notes. Reserve separate scenes or sources for evaluation. Keep related frames together and never count augmented copies as independent examples.
+Keep new, unreviewed full screenshots in an ignored `raw/` folder. Record origins and hashes before accepting a source. Separate related frames by publisher or recording session. Preserve negative examples, validation and test images. Count augmented views separately from independent images.
 
-HUD classifiers only select icon feedback. The [vehicle detector](../profiles/_models/README.md) uses separate pretrained weights. Melee feedback follows controller input.
+The 007 CNN only classifies HUD icons. The [vehicle detector](../profiles/_models/README.md) uses separate pretrained weights. Melee feedback follows controller input.

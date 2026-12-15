@@ -4,9 +4,9 @@
 
 - Focused the built-in catalog and automatic game recognition on 007 First Light. Removed 51 other bundled profiles and the native game list. Saved personal profiles and preferences stay in place.
 - Added opt-in dynamic trigger switching in Xbox mode, local HUD calibration and automatic driving detection with NanoDet.
-- Trained a small ONNX classifier for three 007 HUD effect groups. Saved icon matches take priority.
+- Trained a 5,692-parameter PyTorch CNN on 007 gameplay HUD crops. OpenCV runs the packaged ONNX export locally. Personal templates take priority and an unknown class rejects unfamiliar icons.
 - Kept automatic discovery for new game folders. Each game can supply its own model and ordered effect labels.
-- Added offline training data, model export checks and a reusable Windows and Ubuntu test workflow.
+- Added 435 reviewed screenshots and matching PGM inputs, an offline visual gallery, a separate kernel ridge archive and a reusable Windows and Ubuntu test workflow.
 - Added tap and hold feedback for Square / Xbox X and relaxed triggers when no item is recognized.
 
 ## 0.3.0

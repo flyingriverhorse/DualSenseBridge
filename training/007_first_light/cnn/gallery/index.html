@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>007 First Light · CNN veri galerisi</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="records.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M1 29V1H16a14 14 0 0 1 0 28H1Zm7-7h8a7 7 0 0 0 0-14H8ZM33 1h8v28h-8Z"/></svg>DualSenseBridge</div>
+      <span class="micro">007 First Light <strong>/</strong> v0.4.0</span>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="flag">Görüntü sınıflandırma <i></i> CNN</p>
+          <h1>Model ne gördü?</h1>
+          <p class="lede">Bir oyun karesi seç. İşaretli bölgenin nasıl 800 piksele dönüştüğünü incele.</p>
+        </div>
+        <div class="headline-score"><b id="totalScore"></b><span>doğru test kararı</span></div>
+      </div>
+      <section class="controls" aria-label="Örnekleri filtrele">
+        <div id="splits" role="group" aria-label="Veri bölümü"></div>
+        <div class="filters">
+          <label><span class="sr">Gerçek etiket</span><select id="group"></select></label>
+          <label class="mistakes"><input id="mistakes" type="checkbox"> Sadece hatalar</label>
+        </div>
+      </section>
+      <p id="blank" hidden>Bu seçimde görüntü yok. <button id="reset">Filtreleri temizle</button></p>
+      <div id="viewer">
+        <div class="grid">
+          <section class="framePanel">
+            <div class="titlebar"><h2><b>01</b> Kaynak kare</h2><span id="frameId"></span></div>
+            <a id="open" class="scene" target="_blank" rel="noopener" title="Görüntüyü tam boy aç">
+              <img id="scene" alt="İncelenen oyun karesi">
+              <span id="outline" aria-hidden="true"></span>
+            </a>
+            <div class="caption"><a id="source" target="_blank" rel="noopener noreferrer"></a><span id="size"></span></div>
+          </section>
+          <section class="inspector">
+            <div class="titlebar"><h2><b>02</b> Simge ve model girdisi</h2></div>
+            <div class="views">
+              <div><div class="preview crop"><img id="detail" alt="Kaynak görüntüde seçilen alan"></div><p id="cropInfo"></p></div>
+              <div><div class="preview"><canvas id="grid" width="40" height="20" aria-label="Gerçek PGM pikselleri"></canvas></div><p><a id="pgm" download>40 × 20 PGM ↓</a></p></div>
+            </div>
+            <p class="note" id="threshold"></p>
+            <div class="titlebar result"><h2><b>03</b> Modelin kararı</h2><span id="match"></span></div>
+            <dl aria-live="polite">
+              <div><dt>Elle verilen etiket</dt><dd id="label"></dd></div>
+              <div><dt>CNN çıktısı</dt><dd id="decision"></dd></div>
+            </dl>
+            <div class="meterTitle"><span>En yüksek profil puanı</span><span id="confidence"></span></div>
+            <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+            <p class="note" id="rule"></p>
+          </section>
+        </div>
+        <div class="nav">
+          <div class="entry"><h2>Kareler</h2><span class="micro" id="position"></span></div>
+          <div class="buttons">
+            <button type="button" id="prev" aria-label="Önceki kare" title="Önceki kare (←)">←</button>
+            <button type="button" id="next" aria-label="Sonraki kare" title="Sonraki kare (→)">→</button>
+          </div>
+        </div>
+        <div id="strip" role="group" aria-label="Görüntü listesi"></div>
+      </div>
+    </main>
+    <footer><span>Ölçümler kayıtlı ONNX modelinden alındı. Bu sayfa çevrimdışı çalışır.</span>
+      <div><a href="../csv/samples.csv">CSV ↓</a> <a href="../metrics.json">Sonuçlar ↗</a> <a href="../README.md">Yöntem ↗</a></div>
+    </footer>
+  </div>
+</body>
+</html>
