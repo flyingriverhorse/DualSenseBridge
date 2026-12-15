@@ -80,15 +80,15 @@ def test_separate_driving_and_controller_sources_without_hud(tab, monkeypatch):
     tab.enabled.set(True)
     tab.toggle()
     tab.tick("example.exe", True)
-    assert tab.monitor and tab.monitor.detector is None
+    assert tab.monitor and tab.monitor.manager.detector is None
     assert tab.engine._melee and tab.engine._item is None
-    tab.monitor.driving.observe(.8, 1)
-    tab.monitor.driving.observe(.8, 1.4)
+    tab.monitor.manager.driving.observe(.8, 1)
+    tab.monitor.manager.driving.observe(.8, 1.4)
     tab.tick("example.exe", True, pedal=True)
     assert tab.engine._item == tab.effects["driving_rough"] and tab.engine._melee is None
     monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "desktop.exe")
     tab.tick("example.exe", True)
-    assert tab.engine._item is None and not tab.monitor.driving.active
+    assert tab.engine._item is None and not tab.monitor.manager.driving.active
     monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "example.exe")
     tab.tick("example.exe", True)
     assert tab.engine._melee and tab.engine._item is None
@@ -194,9 +194,9 @@ def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monke
     assert tab.monitor is None and tab.engine._melee
     assert tab.engine._item is None
     panel.defaults_button.invoke()
-    assert tab.load(exe).feedback == tab.load(exe).defaults
+    assert tab.load(exe).feedback == tab.load(exe).defaults, tab.note.get()
     tab.tick(exe, True)
-    assert tab.monitor and tab.monitor.detector and panel.hud.get()
+    assert tab.monitor and tab.monitor.manager.detector and panel.hud.get()
 
 
 def test_kept_rules_survive_edits_until_removed_and_clear_on_focus_loss(tab, monkeypatch):
@@ -255,9 +255,9 @@ def test_missing_personal_icon_keeps_independent_sources_available(tab, driving,
     assert tab.engine._item is None and "HUD unavailable" in tab.live.get()
     assert len(started) == int(driving)
     if driving:
-        assert tab.monitor.detector is None
-        tab.monitor.driving.observe(.8, 1)
-        tab.monitor.driving.observe(.8, 1.4)
+        assert tab.monitor.manager.detector is None
+        tab.monitor.manager.driving.observe(.8, 1)
+        tab.monitor.manager.driving.observe(.8, 1.4)
         tab.tick("example.exe", True, pedal=True)
         assert tab.engine._item == tab.effects["racing"]
 

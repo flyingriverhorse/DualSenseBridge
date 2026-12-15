@@ -397,7 +397,7 @@ class DynamicTab(ttk.Frame):
             self.actions = pack.feedback.actions(self.effects)
             if pack.needs_capture:
                 self.monitor = Monitor(pack)
-                if self.monitor.detector or self.monitor.check_driving:
+                if self.monitor.manager.available:
                     self.monitor.start()
             self.active_pack = pack
         except (ValueError, OSError, TypeError) as exc:
@@ -428,37 +428,25 @@ class DynamicTab(ttk.Frame):
         if foreground_exe() != target:
             visual_note = ""
             if self.monitor:
-                self.monitor.pedal = False
-                if self.monitor.detector or self.monitor.check_driving:
-                    self.monitor.observe(None, 0)
-                visual_note = self.monitor.last_match + self.monitor.hud_error
+                self.monitor.pause()
+                visual_note = self.monitor.manager.last_match + self.monitor.manager.warnings
             self.engine.set_actions(())
             self.engine.set_item(None)
             self.live.set(f"{target} · paused in the background{visual_note}{button_note}")
             return
-        if self.monitor:
-            self.monitor.pedal = pedal
-            if pack.feedback.driving and self.monitor.driving.active:
-                self.engine.set_actions(())
-                self.engine.set_item(self.effects[pack.feedback.drive_preset])
-                self.live.set(f"{target} · Driving · automatic")
-                return
-        self.engine.set_actions(self.actions)
         if not self.monitor:
+            self.engine.set_actions(self.actions)
             self.live.set(f"{target} · Controller input · no screen capture{button_note}")
             return
-        item, status = self.monitor.result
-        hud = pack.hud if self.monitor.detector and pack.hud else {}
-        idle = not item and hud.get("idle") in self.effects
-        if idle:
-            item = {"preset": hud["idle"]}
-            if status.startswith("Base profile"):
-                status = "On foot · " + ("normal triggers" if hud["idle"] == "off" else hud["idle"])
-                status += self.monitor.driving_error + self.monitor.detector.model_error
-        if self.actions:
+        self.monitor.resume(pedal)
+        decision = self.monitor.manager.output()
+        self.engine.set_actions(() if decision.suspend_buttons else self.actions)
+        status = decision.status
+        if self.actions and not decision.suspend_buttons:
             status += button_note or " · Controller input"
-        self.live.set(f"{target} · {status}{self.monitor.hud_error}")
+        self.live.set(f"{target} · {status}")
+        item = decision.item
         effects = self.effects.get(item["preset"]) if item else None
         if item and effects is None:
             self.live.set(f"Unknown preset: {item['preset']}")
-        self.engine.set_item(effects, idle=idle)
+        self.engine.set_item(effects, idle=decision.idle)

@@ -78,17 +78,17 @@ def test_one_decision_per_frame_follows_a_moving_icon_and_rejects_conflicts(tmp_
     monkeypatch.setattr(hud_capture, "grab_game", grab)
     worker = hud_capture.Monitor(pack)
     worker.sample(None, 0)
-    assert worker.result[0] is None
+    assert worker.manager.result[0] is None
     worker.sample(None, .16)
-    assert worker.result[0]["preset"] == "bow" and "Right" in worker.result[1]
+    assert worker.manager.result[0]["preset"] == "bow" and "Right" in worker.manager.result[1]
     worker.sample(None, .32)
-    assert worker.result[0]["preset"] == "bow" and "Left" in worker.result[1]
+    assert worker.manager.result[0]["preset"] == "bow" and "Left" in worker.manager.result[1]
     worker.sample(None, .48)
-    assert "conflict" in worker.result[1].lower()
+    assert "conflict" in worker.manager.result[1].lower()
     worker.sample(None, 1.5)
-    assert worker.result[0] is None
+    assert worker.manager.result[0] is None
     worker.sample(None, 1.7)
-    assert worker.result[0] is None and "Paused" in worker.result[1]
+    assert worker.manager.result[0] is None and "Paused" in worker.manager.result[1]
     assert requested == [a["region"] for a in AREAS] * 5 + [AREAS[0]["region"]]
 
 

@@ -157,16 +157,16 @@ def test_monitor_loses_focus_and_recovers(tmp_path):
     pack.learn("First", "bow", icon())
     pack.learn("Second", "light_all", icon(True))
     monitor = Monitor(pack)
-    monitor.observe(icon(), 0)
-    monitor.observe(icon(), .15)
-    assert monitor.result[0]["preset"] == "bow"
-    monitor.observe(None, .16)
-    assert monitor.result[0] is None
-    monitor.observe(icon(), .2)
-    assert monitor.result[0] is None
-    monitor.observe(icon(True), .35)
-    monitor.observe(icon(True), .5)
-    assert monitor.result[0]["preset"] == "light_all"
+    monitor.manager.observe(icon(), 0)
+    monitor.manager.observe(icon(), .15)
+    assert monitor.manager.result[0]["preset"] == "bow"
+    monitor.manager.observe(None, .16)
+    assert monitor.manager.result[0] is None
+    monitor.manager.observe(icon(), .2)
+    assert monitor.manager.result[0] is None
+    monitor.manager.observe(icon(True), .35)
+    monitor.manager.observe(icon(True), .5)
+    assert monitor.manager.result[0]["preset"] == "light_all"
 
 
 def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
@@ -181,20 +181,20 @@ def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
         return Image.new("RGB", (416, 416))
 
     monkeypatch.setattr(hud_capture, "grab_game", capture)
-    monkeypatch.setattr(hud_capture.CarDetector, "score", lambda self, frame: .65)
+    monkeypatch.setattr("src.detection.manager.CarDetector.score", lambda self, frame: .65)
     monitor.sample(None, 0)
-    assert samples == [False] and monitor.car_model is None
+    assert samples == [False] and monitor.manager.car_model is None
     monitor.pedal = True
     monitor.sample(None, 1)
-    assert not monitor.driving.active
+    assert not monitor.manager.driving.active
     monitor.sample(None, 1.4)
-    assert monitor.driving.active and samples == [False, False, True, False, True]
+    assert monitor.manager.driving.active and samples == [False, False, True, False, True]
     monitor.pedal = False
     monitor.sample(None, 2)
-    assert monitor.driving.active and samples[-1]
+    assert monitor.manager.driving.active and samples[-1]
     monkeypatch.setattr(hud_capture, "grab_game", lambda *args, **kwargs: None)
     monitor.sample(None, 3)
-    assert not monitor.driving.active
+    assert not monitor.manager.driving.active
 
 
 def test_missing_car_model_preserves_hud_detection(tmp_path, monkeypatch):
@@ -204,13 +204,13 @@ def test_missing_car_model_preserves_hud_detection(tmp_path, monkeypatch):
                                       bridge_profiles.game_folders()["007_first_light"]))
     def missing():
         raise OSError("no model")
-    monkeypatch.setattr(hud_capture, "CarDetector", missing)
+    monkeypatch.setattr("src.detection.manager.CarDetector", missing)
     monkeypatch.setattr(hud_capture, "grab_game", lambda *args, **kwargs: icon())
     monitor.pedal = True
     monitor.sample(None, 1)
-    assert "Driving unavailable" in monitor.result[1]
-    assert "match" in monitor.result[1]
-    assert not monitor.driving.active
+    assert "Driving unavailable" in monitor.manager.result[1]
+    assert "match" in monitor.manager.result[1]
+    assert not monitor.manager.driving.active
 
 
 def test_imported_templates_stay_local(tmp_path):

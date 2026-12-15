@@ -72,6 +72,7 @@ class Feedback:
     block_lt: bool = False
     driving: bool = False
     drive_preset: str = "racing"
+    drive_requires_pedal: bool = True
     hud: bool = True
     hud_regions: tuple = ()
     radial: RadialMenu = RadialMenu()
@@ -120,6 +121,7 @@ class Feedback:
             block_lt=_flag(controller, "block_lt", self.block_lt),
             driving=_flag(driving, "enabled", self.driving),
             drive_preset=_preset(driving.get("preset", self.drive_preset)),
+            drive_requires_pedal=_flag(driving, "require_pedal", self.drive_requires_pedal),
             hud=_flag(icons, "enabled", self.hud),
             hud_regions=read_areas(icons["regions"]) if "regions" in icons else self.hud_regions,
             radial=self.radial.override(detection["radial"]) if "radial" in detection else self.radial,
@@ -137,7 +139,8 @@ class Feedback:
         return {
             "controller": {"enabled": self.controller, "bindings": values, "block_lt": self.block_lt,
                            "keep_after_release": list(self.keep_after_release)},
-            "driving": {"enabled": self.driving, "preset": self.drive_preset},
+            "driving": {"enabled": self.driving, "preset": self.drive_preset,
+                        "require_pedal": self.drive_requires_pedal},
             "hud": {"enabled": self.hud, "regions": [a.as_dict() for a in self.hud_regions]},
             "radial": self.radial.as_dict(),
             "equipment": self.equipment.as_dict(),

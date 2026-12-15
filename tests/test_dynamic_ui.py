@@ -50,8 +50,8 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         assert monitor is not None, tab.live.get()
         for i, preset in enumerate(("bow", "light_all")):
             crop = frames[i].crop((10, 10, 30, 30))
-            monitor.observe(crop, i)
-            monitor.observe(crop, i + .15)
+            monitor.manager.observe(crop, i)
+            monitor.manager.observe(crop, i + .15)
             tab.tick("sample.exe", True)
             assert engine._triggers(5)[1] == effect_from_dict(profiles["_presets"][preset]["R2"])
         monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
@@ -59,7 +59,7 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         assert engine._item is None and "background" in tab.live.get()
         assert "Last match" in tab.live.get() and "light_all" in tab.live.get()
         monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "sample.exe")
-        monitor.observe(None, 2)
+        monitor.manager.observe(None, 2)
         tab.tick("sample.exe", True)
         assert "Last" in tab.live.get() and "light_all" in tab.live.get()
         assert engine._triggers(5)[1] == b"b"
@@ -96,26 +96,26 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         tab.tick("007firstlight.exe", True)
         assert engine._melee == (tab.effects["melee_hits"], tab.effects["melee_swing"])
         assert engine._item == tab.effects["off"]
-        tab.monitor.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
+        tab.monitor.manager.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
         tab.tick("007firstlight.exe", True)
         assert engine._item == tab.effects["gun_auto"]
-        tab.monitor.driving.observe(.62, 1)
-        tab.monitor.driving.observe(.65, 1.4)
+        tab.monitor.manager.driving.observe(.62, 1)
+        tab.monitor.manager.driving.observe(.65, 1.4)
         tab.tick("007firstlight.exe", True, pedal=True)
         assert engine._item == tab.effects["racing"] and engine._melee is None
         assert tab.monitor.pedal and "Driving" in tab.live.get()
-        tab.monitor.driving.observe(0, 2.6)
+        tab.monitor.manager.driving.observe(0, 2.6)
         tab.tick("007firstlight.exe", True)
         assert engine._item == tab.effects["gun_auto"] and engine._melee is not None
-        tab.monitor.driving.observe(.62, 3)
-        tab.monitor.driving.observe(.65, 3.4)
+        tab.monitor.manager.driving.observe(.62, 3)
+        tab.monitor.manager.driving.observe(.65, 3.4)
         monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.tick("007firstlight.exe", True)
         assert engine._item is None and engine._melee is None
         monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
-        tab.monitor.observe(None, 4)
-        assert not tab.monitor.driving.active
-        tab.monitor.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
+        tab.monitor.manager.observe(None, 4)
+        assert not tab.monitor.manager.driving.active
+        tab.monitor.manager.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
         tab.tick("007firstlight.exe", True)
         assert engine._item == tab.effects["gun_auto"]
         switch.invoke()

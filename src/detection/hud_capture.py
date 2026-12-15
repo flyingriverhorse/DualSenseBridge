@@ -7,8 +7,8 @@ import time
 
 from PIL import Image, ImageGrab
 
-from src.detection.dynamic import bounds, Detector
-from src.detection.driving import CarDetector, DrivingState
+from src.detection.dynamic import bounds
+from src.detection.manager import DetectionManager
 from src.windows.game_watch import foreground_exe
 
 
@@ -72,79 +72,59 @@ def capture_once(exe, region):
     return image
 
 
+class FocusLost(Exception):
+    """Stop the complete cycle if the game stops owning the foreground window."""
+
+
 class Monitor(threading.Thread):
-    """Sample only the visual sources enabled for this game."""
+    """Own the Windows capture handle and share identical crops within a single cycle."""
 
     def __init__(self, pack):
         super().__init__(daemon=True)
-        self.exe, self.region = pack.exe, pack.region
-        self.hud_areas = pack.hud_areas
-        self.detector = None
-        self.hud_error = ""
-        if pack.uses_icons:
-            try:
-                self.detector = Detector(pack)
-            except (OSError, ValueError):
-                # A missing personal crop must not disable the other two sources.
-                self.hud_error = " · HUD unavailable (check saved icons)"
-        self.check_driving = pack.feedback.driving
+        self.exe = pack.exe
+        self.manager = DetectionManager(pack)
         self.done = threading.Event()
-        self.result = (None, "Waiting for game…" if self.detector or self.check_driving else "No screen capture")
-        self.last_match = ""
-        self.driving = DrivingState()
         self.pedal = False
-        self.car_model = None
-        self.driving_error = ""
+        self.paused = False
+        self._lock = threading.Lock()
+
+    def pause(self):
+        """Clear pending selections exactly once when leaving a game."""
+        if not self.paused:
+            self.paused = True
+            self.pedal = False
+            with self._lock:
+                self.manager.reset()
+
+    def resume(self, pedal):
+        """Restore the game's idle state while waiting for the first fresh capture."""
+        self.pedal = pedal
+        if self.paused:
+            with self._lock:
+                if self.manager.result[1].startswith("Paused"):
+                    self.manager.result = (None, "Waiting for game…" + self.manager.last_match)
+                self.paused = False
 
     def sample(self, screen, now):
-        """A driving-only game never requests a full frame or an icon crop."""
-        frames = []
-        if self.detector:
-            for area in self.hud_areas:
-                frame = grab_game(screen, self.exe, list(area.region))
+        """Readers are scoped to this frame. Identical rectangles use a single capture."""
+        cache = {}
+
+        def grab(region=None, *, center=False):
+            key = (tuple(region) if region else None, center)
+            if key not in cache:
+                frame = grab_game(screen, self.exe, list(region) if region else None, center=center)
                 if frame is None:
-                    self.observe(None, now)
-                    return
-                frames.append((area.name, frame))
-        if self.check_driving and not self.driving_error and self.driving.due(now, self.pedal):
-            scene = grab_game(screen, self.exe, center=True)
-            if scene is None:
-                self.observe(None, now)
+                    raise FocusLost
+                cache[key] = frame
+            return cache[key]
+
+        with self._lock:
+            if self.paused:
                 return
             try:
-                if self.car_model is None:
-                    self.car_model = CarDetector()
-                self.driving.observe(self.car_model.score(scene), now)
-                if self.driving.active:
-                    self.last_match = " · Last match: Driving"
-            except Exception:
-                # Model initialization/inference can fail independently of HUD matching.
-                self.driving.reset()
-                self.driving_error = " · Driving unavailable"
-        if self.detector:
-            self.observe(frames, now)
-        else:
-            self.result = (None, "Driving ready · use L2 or R2 in chase view" if not self.driving_error
-                           else self.driving_error.lstrip(" ·"))
-
-    def observe(self, frame, now):
-        if frame is None:
-            if self.detector:
-                self.detector.reset()
-            self.driving.reset()
-            self.result = (None, "Paused · game is in the background" + self.last_match)
-            return
-        if not self.detector:
-            return
-        frames = frame if isinstance(frame, list) else [("HUD", frame)]
-        item, score = self.detector.update_regions(frames, now)
-        name = f"{item['name']} · {item['preset']}" if item else "Base profile"
-        if self.driving.active:
-            self.last_match = " · Last match: Driving"
-        elif item and item == self.detector.previous:
-            self.last_match = f" · Last match: {name}"
-        location = f" · {self.detector.location}" if self.detector.location else ""
-        self.result = (item, f"{name}{location} · match {score:.0%}" + self.driving_error + self.detector.model_error)
+                self.manager.process(grab, now, self.pedal)
+            except FocusLost:
+                self.manager.reset()
 
     def run(self):
         try:
@@ -156,9 +136,11 @@ class Monitor(threading.Thread):
                     try:
                         self.sample(screen, time.monotonic())
                     except Exception as exc:
-                        self.observe(None, time.monotonic())
-                        self.result = (None, f"Capture paused · {exc}")
+                        self.manager.reset()
+                        self.manager.result = (None, f"Capture paused · {exc}")
                         self.done.wait(.85)
-                    self.done.wait(.15)
+                    # A quickly dismissed wheel needs a few more observations than an icon.
+                    self.done.wait(.08 if self.manager.wheel else .15)
         except Exception as exc:
-            self.result = (None, f"Cannot start capture · {exc}")
+            self.manager.reset()
+            self.manager.result = (None, f"Cannot start capture · {exc}")
