@@ -1,0 +1,13 @@
+{
+  "seed": 4511,
+  "backgrounds": 435,
+  "false_opens": [],
+  "overlays_detected": 430,
+  "missed_overlays": [
+    "gsc04-025.png",
+    "gsc07-022.webp",
+    "qd03-132.jpg",
+    "qd05-019.jpg",
+    "qd08a-007.jpg"
+  ]
+}

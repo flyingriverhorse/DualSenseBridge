@@ -1,1 +1,1 @@
-"""Reproducible, independently packaged HUD classification experiments."""
+"""Reproducible, offline experiments for visual detection."""

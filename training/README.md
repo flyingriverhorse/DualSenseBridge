@@ -10,6 +10,10 @@ Follow the [step-by-step guide](../guide/README.md) to create a separate project
 
 The [starter tests](test_guide.py) use simple geometric shapes and a different HUD region to check the workflow independently of the bundled game's data. With the CPU training environment and pytest installed, run `python -m pytest -q training/test_guide.py` from the repository root.
 
+## Offline experiments
+
+See the [experiment index](experiments/README.md) for screen detection checks that do not require a running game or a connected controller.
+
 ## 007 First Light
 
 | Task | Guide |
