@@ -156,7 +156,15 @@ def verify(model: nn.Sequential, job: Task, path: Path, frames: list[Frame]) -> 
     }
 
 
-def fit(job: Task, frames: list[Frame], folder: Path, device: str, epochs: int) -> dict:
+def fit(
+    job: Task,
+    frames: list[Frame],
+    folder: Path,
+    device: str,
+    epochs: int,
+    *,
+    fixed_threshold: bool = False,
+) -> dict:
     """Balance training classes and select an epoch using mean per-class validation loss."""
     if epochs < 1:
         raise ValueError("At least one epoch is required.")
@@ -207,7 +215,10 @@ def fit(job: Task, frames: list[Frame], folder: Path, device: str, epochs: int) 
     path = folder / f"{job.name}.onnx"
     onnx.save(graph, path)
     scores = rank(job, job.model(folder), val)
-    winner = min(scores, key=lambda r: r["cost"])
+    candidates = [s for s in scores if not fixed_threshold or s["confidence"] == job.confidence]
+    if not candidates:
+        raise ValueError("The fixed threshold must be one of the recorded validation thresholds.")
+    winner = min(candidates, key=lambda r: r["cost"])
     selected_job = replace(job, confidence=winner["confidence"])
     return {
         "task": asdict(selected_job),
@@ -242,12 +253,8 @@ def compare(base: Task, rows: list[Frame], folder: Path, device: str, epochs: in
     return best
 
 
-def train(
-    game: str, output: Path, device: str, epochs: int, *, layout_jitter: bool = False
-) -> None:
-    """Produce a fresh run without overwriting a staged model or personal profile."""
-    if output.exists():
-        raise FileExistsError(f"Choose a fresh location: {output}")
+def configure_device(device: str) -> None:
+    """Keep the original runs and their controlled follow-up experiments deterministic."""
     if device == "cuda":
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         if not torch.cuda.is_available():
@@ -256,6 +263,15 @@ def train(
     elif device != "cpu":
         raise ValueError(f"Unrecognized device {device}")
     torch.use_deterministic_algorithms(True)
+
+
+def train(
+    game: str, output: Path, device: str, epochs: int, *, layout_jitter: bool = False
+) -> None:
+    """Produce a fresh run without overwriting a staged model or personal profile."""
+    if output.exists():
+        raise FileExistsError(f"Choose a fresh location: {output}")
+    configure_device(device)
     rows = load(game)
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as temp:

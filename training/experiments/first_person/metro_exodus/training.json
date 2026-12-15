@@ -1,0 +1,132 @@
+{
+  "game": "metro_exodus",
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.10.0+cu130",
+  "opencv": "5.1.0",
+  "epochs": 60,
+  "seed": 704,
+  "reference": "wide",
+  "results": {
+    "wide": {
+      "task": {
+        "name": "equipment",
+        "region": [
+          0.045,
+          0.065,
+          0.91,
+          0.79
+        ],
+        "size": [
+          96,
+          64
+        ],
+        "labels": [
+          "map",
+          "unknown"
+        ],
+        "confidence": 0.8,
+        "features": "rgb",
+        "layout_jitter": false
+      },
+      "cost": 0.009757068896853842,
+      "examples": {
+        "train": 127,
+        "validation": 71
+      },
+      "selected_epoch": 54,
+      "max_logit_error": 5.245208740234375e-06,
+      "validation": {
+        "map": {
+          "map": 9,
+          "unknown": 0
+        },
+        "unknown": {
+          "map": 0,
+          "unknown": 62
+        }
+      },
+      "model_sha256": "6b4eb1b24eaf4014bfce38a548c512aa24cd8501e8fc14763c20a26f2cca53be"
+    },
+    "middle": {
+      "task": {
+        "name": "equipment",
+        "region": [
+          0.2,
+          0.275,
+          0.6,
+          0.45
+        ],
+        "size": [
+          96,
+          64
+        ],
+        "labels": [
+          "map",
+          "unknown"
+        ],
+        "confidence": 0.8,
+        "features": "rgb",
+        "layout_jitter": false
+      },
+      "cost": 0.09299084030266826,
+      "examples": {
+        "train": 127,
+        "validation": 71
+      },
+      "selected_epoch": 5,
+      "max_logit_error": 1.430511474609375e-06,
+      "validation": {
+        "map": {
+          "map": 8,
+          "unknown": 1
+        },
+        "unknown": {
+          "map": 2,
+          "unknown": 60
+        }
+      },
+      "model_sha256": "aa072fc4f9484d0dd11499d604c9118ffb2cada5fe99a0ebc61c7a9e8ac49f41"
+    },
+    "lower": {
+      "task": {
+        "name": "equipment",
+        "region": [
+          0.2,
+          0.55,
+          0.6,
+          0.45
+        ],
+        "size": [
+          96,
+          64
+        ],
+        "labels": [
+          "map",
+          "unknown"
+        ],
+        "confidence": 0.8,
+        "features": "rgb",
+        "layout_jitter": false
+      },
+      "cost": 0.11071286340103544,
+      "examples": {
+        "train": 127,
+        "validation": 71
+      },
+      "selected_epoch": 11,
+      "max_logit_error": 3.5762786865234375e-06,
+      "validation": {
+        "map": {
+          "map": 7,
+          "unknown": 2
+        },
+        "unknown": {
+          "map": 3,
+          "unknown": 59
+        }
+      },
+      "model_sha256": "9203eff9d23ec2d9f95423c4fbf277bb3fbba2b17ca699551f1004ee4ca8b5f0"
+    }
+  }
+}
