@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from src.detection.wheel_marker import locate_arc, sector_pixels
+from src.games.red_dead_redemption_2 import locate_arc, sector_pixels
 
 ROOT = Path(__file__).resolve().parents[1]
 # Group game UI texture IDs by the controller response. Several variants use identical art.

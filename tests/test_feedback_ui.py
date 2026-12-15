@@ -87,6 +87,31 @@ def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
     assert not tab.enabled.get() and not tab.monitor
 
 
+@pytest.mark.parametrize("bluetooth,offset", [(False, 1), (True, 3)])
+def test_rdr2_pistol_reaches_dualsense_report_after_closure(tab, monkeypatch, bluetooth, offset):
+    from test_wheel_marker import square
+    from src.controller.output import OFF_LEFT_TRIGGER, OFF_RIGHT_TRIGGER, TRIGGER_LEN
+
+    written = []
+    tab.engine._device = SimpleNamespace(write=written.append)
+    tab.engine.set_profile("off", *tab.effects["off"])
+    tab.open_game("rdr2.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "rdr2.exe")
+    tab.switch.invoke()
+    tab.tick("rdr2.exe", True)
+    opened, closed = square("wheel-i001.jpg"), square("ppr003-005.jpg")
+    for i, frame in enumerate((opened, opened, closed, closed)):
+        monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *a, **k: frame)
+        tab.monitor.sample(None, i * .08)
+        tab.tick("rdr2.exe", True)
+        tab.engine._send_output(bluetooth)
+        assert len(written) == (1 if i < 3 else 2)
+        effects = tuple(written[-1][offset + pos:offset + pos + TRIGGER_LEN]
+                        for pos in (OFF_LEFT_TRIGGER, OFF_RIGHT_TRIGGER))
+        assert effects == tab.effects["off" if i < 3 else "gun_semi"]
+    assert "gun_semi" in tab.live.get()
+
+
 def test_rdr2_final_icon_switches_both_trigger_effects_after_closure(tab, monkeypatch):
     from test_wheel_marker import square
 

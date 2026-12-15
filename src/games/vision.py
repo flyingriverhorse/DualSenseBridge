@@ -83,6 +83,17 @@ def input_dimensions(value):
     return tuple(value)
 
 
+def wheel_reader(marker):
+    """Only registered readers can be selected by a game profile."""
+    if marker == "red_arc":
+        from src.games.red_dead_redemption_2 import WheelReader
+
+        return WheelReader
+    if marker == "":
+        return None
+    raise ValueError("Unsupported wheel marker.")
+
+
 @dataclass(frozen=True)
 class RadialMenu:
     """Keep the menu crop and optional cursor tracking specific to one game."""
@@ -131,8 +142,7 @@ class RadialMenu:
         model = model_name(section.get("model", self.model))
         model_region = rectangle(section["model_region"]) if "model_region" in section else self.model_region
         marker = section.get("marker", self.marker)
-        if marker not in ("", "red_arc"):
-            raise ValueError("Unsupported wheel marker.")
+        wheel_reader(marker)
         icons = flag(section.get("icons", self.icons))
         if icons and not marker:
             raise ValueError("Wheel icons require a marker reader.")

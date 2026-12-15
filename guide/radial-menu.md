@@ -82,7 +82,7 @@ The [RDR2 wheel replay](../training/games/red_dead_redemption_2/cnn/README.md) i
 The [RDR2 profile](../profiles/red_dead_redemption_2/profile.json) adds three optional settings to `detection.radial`.
 
 - `model_region` is the model input rectangle **inside the capture**, in fractions of its width and height. The desktop captures the centered square once. The smaller region keeps the original CNN framing while the full square retains the tab heading.
-- `marker` set to `red_arc` enables the [cursor reader](../src/detection/wheel_marker.py) for an eight-way wheel with a bright first tab. It uses the brightness of the banner and the red outer arc. The menu model must confirm that the wheel is open first.
+- `marker` set to `red_arc` enables the [cursor reader](../src/games/red_dead_redemption_2.py) for an eight-way wheel with a bright first tab. It uses the brightness of the banner and the red outer arc. The menu model must confirm that the wheel is open first.
 
 - `icons` enables matching against `wheel_icons.npz` beside the menu model. This requires the red arc reader. The switch in **Automatic feedback** lets players keep only direction tracking.
 

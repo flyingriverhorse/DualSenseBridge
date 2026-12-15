@@ -52,8 +52,8 @@ class DetectionManager:
                     or (self.equipment and self.equipment.available)):
                 try:
                     self.wheel = RadialDetector.from_pack(pack)
-                    if self.settings.radial.icons and self.wheel.icons is None:
-                        self.errors.append("Wheel icons unavailable (check wheel_icons.npz)")
+                    if self.wheel.reader and self.wheel.reader.warning:
+                        self.errors.append(self.wheel.reader.warning)
                 except (OSError, ValueError, cv2.error):
                     source = "model" if self.settings.radial.model else "reference"
                     self.errors.append(f"Radial menu unavailable (check the {source})")

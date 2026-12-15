@@ -2,7 +2,7 @@
 
 [Game overview](../README.md) · [Screenshots](screenshots/) · [Data and sources](csv/frames.csv)
 
-The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenCV reader](../../../../src/detection/wheel_marker.py) checks for a bright first tab, finds the red arc and matches the selected icon to a trigger preset. The [desktop profile](../../../../profiles/red_dead_redemption_2/README.md) applies a stable match when the wheel closes. This cannot confirm what the character equipped.
+The [binary CNN](models/menu.onnx) reports `open` or `closed`. A separate [OpenCV reader](../../../../src/games/red_dead_redemption_2.py) checks for a bright first tab, finds the red arc and matches the selected icon to a trigger preset. The [desktop profile](../../../../profiles/red_dead_redemption_2/README.md) applies a stable match when the wheel closes. This cannot confirm what the character equipped.
 
 ## Check the saved model
 

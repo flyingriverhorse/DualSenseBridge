@@ -4,6 +4,8 @@ DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First 
 
 The `choices` table pairs game menu names with DualSense presets in the HUD editor. Personal items take priority. Set `_auto_apply` to `false` to list a game without automatically applying its base profile or changing Xbox mode when it opens. The default is `true`. Your own saved game rules still work.
 
+Game models and settings live in each profile. Shared detection code in [src/detection](../src/detection/) handles HUD recognition, wheel visibility, template matching and timing. When a layout needs custom code, [src/games/vision.py](../src/games/vision.py) selects a reader by its registered marker. The [RDR2 reader](../src/games/red_dead_redemption_2.py) handles its tab, arc and icon positions. 007 uses the shared HUD reader with its own model.
+
 ## Automatic feedback for any game
 
 1. Open **Dynamic triggers**. Choose the supported game with **Browse…** or **Last game**. You can also use **Profile editor → Game .exe → Automatic feedback…**.

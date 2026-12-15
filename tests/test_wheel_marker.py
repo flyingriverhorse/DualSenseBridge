@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 from src.detection.dynamic import Pack
 from src.detection.manager import DetectionManager
-from src.detection.wheel_marker import DIRECTIONS, red_arc
+from src.games.red_dead_redemption_2 import DIRECTIONS, WheelReader
 from src.games.bridge_profiles import game_folders
 from src.games.vision import RadialMenu
 
@@ -50,6 +50,10 @@ def test_reviewed_rdr2_tabs_and_outer_cursor(pack):
             replay = manager.wheel.inspect(variant)
             assert replay.highlight == reading.highlight, row["file"]
             assert replay.preset == reading.preset, row["file"]
+
+
+def red_arc(image):
+    return WheelReader(None, icons=False).read(image)[0]
 
 
 def simulated_marker(*angles, first_tab=True, border=False):
@@ -138,7 +142,7 @@ def test_marker_alone_and_uncertain_icons_never_choose_a_preset(pack):
     left = square("wheel-l036.jpg")
     closed = square("ppr003-005.jpg")
     # Simulate another effect with exactly the same artwork.
-    icons = manager.wheel.icons
+    icons = manager.wheel.reader.icons
     index = DIRECTIONS.index("left")
     templates = icons.templates[index]
     templates.extend([(x, y, patch, "off") for x, y, patch, _ in templates])

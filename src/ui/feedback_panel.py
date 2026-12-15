@@ -4,6 +4,7 @@ from dataclasses import replace
 import tkinter as tk
 from tkinter import ttk
 
+from src.games.vision import wheel_reader
 from src.games.feedback import BUTTONS, DEFAULT_BINDING, Feedback, button_mask
 
 
@@ -198,7 +199,7 @@ class FeedbackPanel(ttk.Frame):
             self.radial_check.grid(row=2, column=0, sticky="w", pady=(10, 0))
             self.wheel_hint.grid(row=2, column=1, columnspan=2, sticky="w", pady=(10, 0))
             if wheel.marker:
-                self.wheel_hint.configure(text="Follows the red marker on the first tab.")
+                self.wheel_hint.configure(text=wheel_reader(wheel.marker).hint)
             else:
                 hint = ("Keeps the current effect while browsing." if pack.uses_icons or view.enabled
                         else "Paused until item detection is on.")
@@ -228,7 +229,7 @@ class FeedbackPanel(ttk.Frame):
             summary = ("Driving checks chase view on pedal input and while coasting." if settings.drive_requires_pedal
                        else "Driving checks chase view automatically, even without pedal input.")
         elif wheel.tracks_marker and wheel.icons:
-            summary = "Hold a highlighted icon on the Weapons tab, then close the wheel. Cancelling can also switch effects."
+            summary = wheel_reader(wheel.marker).instructions
         elif wheel.tracks_marker and not (self.hud.get() or view.enabled):
             summary = "Tracks the last marked direction. A direction alone cannot confirm an equipped item."
         elif self.hud.get() or view.enabled:
