@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 from src.games.feedback import Feedback
+from src.games.vision import Area, rectangle
 from src.detection.hud_cnn import CnnModel, candidate
 from src.detection.hud_model import HudModel
 
@@ -18,9 +19,7 @@ from src.detection.hud_model import HudModel
 def bounds(client, region):
     """Normalized x, y, width, height to desktop pixels for this game window."""
     left, top, w, h = client
-    x, y, rw, rh = region
-    if not (0 <= x < x + rw <= 1.000001 and 0 <= y < y + rh <= 1.000001):
-        raise ValueError("Select an area inside the game window.")
+    x, y, rw, rh = rectangle(region)
     width, height = round(w * rw), round(h * rh)
     if min(width, height) < 8:
         raise ValueError("Select an icon at least 8 pixels across.")
@@ -61,7 +60,7 @@ class Pack:
         if not isinstance(self.choices, dict):
             raise ValueError("Invalid preset suggestions.")
         if self.hud is not None:
-            if (not isinstance(self.hud, dict) or not self.hud.get("region")
+            if (not isinstance(self.hud, dict) or not (self.hud.get("region") or self.hud.get("regions"))
                     or not (self.hud.get("classes") or self.hud.get("shapes"))):
                 raise ValueError("Incomplete HUD settings.")
             classifier = self.hud.get("classifier", "kernel_ridge")
@@ -89,8 +88,12 @@ class Pack:
             raise ValueError("Invalid detection settings.")
         self.defaults = Feedback.from_game(defaults) if source else Feedback()
         self.feedback = self.defaults.override(detection) if path == self.path else self.defaults
-        self.region = detection.get("region") or (self.hud and self.hud["region"])
-        if self.hud and self.region != self.hud["region"]:
+        if self.hud and not self.hud.get("region"):
+            self.hud = dict(self.hud, region=list(self.defaults.hud_regions[0].region))
+        locations = self.feedback.hud_regions
+        self.region = (detection.get("region") or (self.hud and self.hud["region"])
+                       or (list(locations[0].region) if locations else None))
+        if self.hud and self.region != self.hud["region"] and not locations:
             self.hud = None  # preserve an existing manually selected region
         if self.region is not None:
             bounds((0, 0, 10000, 10000), self.region)
@@ -105,9 +108,16 @@ class Pack:
         self.local_icons = {i["icon"] for i in self.items} if path == self.path else set()
 
     @property
+    def hud_areas(self):
+        """Resolve the legacy single rectangle and the configurable list in one place."""
+        if self.feedback.hud_regions:
+            return self.feedback.hud_regions
+        return (Area("HUD", tuple(self.region)),) if self.region else ()
+
+    @property
     def uses_icons(self):
         """Only run HUD inference if an icon source is configured and selected."""
-        return bool(self.feedback.hud and self.region and (self.hud or self.items))
+        return bool(self.feedback.hud and self.hud_areas and (self.hud or self.items))
 
     @property
     def needs_capture(self):
@@ -235,6 +245,7 @@ class Detector:
     def reset(self):
         self.active = self.previous = None
         self.last_seen = 0
+        self.location = ""
 
     def match(self, image):
         if self.hud:
@@ -264,7 +275,20 @@ class Detector:
         return item, best
 
     def update(self, image, now):
-        candidate, score = self.match(image)
+        return self.update_regions([("HUD", image)], now)
+
+    def update_regions(self, images, now):
+        """Collapse every search area into a single vote per frame before debouncing."""
+        results = [(name, *self.match(image)) for name, image in images]
+        found = [(name, item, score) for name, item, score in results if item]
+        self.location = ""
+        if found and len({item["preset"] for _, item, _ in found}) == 1:
+            self.location, candidate, score = max(found, key=lambda match: match[2])
+        else:
+            if found:
+                self.location = "HUD conflict"
+            candidate = None
+            score = max((score for _, _, score in results), default=0.)
         if candidate and candidate == self.previous:
             self.active = candidate
             self.last_seen = now

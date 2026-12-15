@@ -78,6 +78,7 @@ class Monitor(threading.Thread):
     def __init__(self, pack):
         super().__init__(daemon=True)
         self.exe, self.region = pack.exe, pack.region
+        self.hud_areas = pack.hud_areas
         self.detector = None
         self.hud_error = ""
         if pack.uses_icons:
@@ -97,12 +98,14 @@ class Monitor(threading.Thread):
 
     def sample(self, screen, now):
         """A driving-only game never requests a full frame or an icon crop."""
-        frame = None
+        frames = []
         if self.detector:
-            frame = grab_game(screen, self.exe, self.region)
-            if frame is None:
-                self.observe(None, now)
-                return
+            for area in self.hud_areas:
+                frame = grab_game(screen, self.exe, list(area.region))
+                if frame is None:
+                    self.observe(None, now)
+                    return
+                frames.append((area.name, frame))
         if self.check_driving and not self.driving_error and self.driving.due(now, self.pedal):
             scene = grab_game(screen, self.exe, center=True)
             if scene is None:
@@ -119,7 +122,7 @@ class Monitor(threading.Thread):
                 self.driving.reset()
                 self.driving_error = " · Driving unavailable"
         if self.detector:
-            self.observe(frame, now)
+            self.observe(frames, now)
         else:
             self.result = (None, "Driving ready · use L2 or R2 in chase view" if not self.driving_error
                            else self.driving_error.lstrip(" ·"))
@@ -133,13 +136,15 @@ class Monitor(threading.Thread):
             return
         if not self.detector:
             return
-        item, score = self.detector.update(frame, now)
+        frames = frame if isinstance(frame, list) else [("HUD", frame)]
+        item, score = self.detector.update_regions(frames, now)
         name = f"{item['name']} · {item['preset']}" if item else "Base profile"
         if self.driving.active:
             self.last_match = " · Last match: Driving"
         elif item and item == self.detector.previous:
             self.last_match = f" · Last match: {name}"
-        self.result = (item, f"{name}   ·   match {score:.0%}" + self.driving_error + self.detector.model_error)
+        location = f" · {self.detector.location}" if self.detector.location else ""
+        self.result = (item, f"{name}{location} · match {score:.0%}" + self.driving_error + self.detector.model_error)
 
     def run(self):
         try:

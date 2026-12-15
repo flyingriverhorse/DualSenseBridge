@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from src.controller.mapping import XBOX
+from src.games.vision import read_areas
 
 # The two extra bits exist only in the match mask. The gamepad report is never changed.
 LT, RT = 1 << 16, 1 << 17
@@ -63,7 +64,7 @@ class Action:
 
 @dataclass(frozen=True)
 class Feedback:
-    """Three independent sources. A personal switch still gates the whole profile."""
+    """Independent sources. A personal switch still gates the whole profile."""
 
     controller: bool = False
     bindings: tuple = ()
@@ -72,6 +73,7 @@ class Feedback:
     driving: bool = False
     drive_preset: str = "racing"
     hud: bool = True
+    hud_regions: tuple = ()
 
     @classmethod
     def from_game(cls, profile):
@@ -87,6 +89,7 @@ class Feedback:
             block_lt=bool(melee),
             driving=bool(driving),
             drive_preset=_preset(driving) if driving else "racing",
+            hud_regions=read_areas(hud.get("regions", [])),
         )
         return legacy.override(profile.get("detection", {}))
 
@@ -116,6 +119,7 @@ class Feedback:
             driving=_flag(driving, "enabled", self.driving),
             drive_preset=_preset(driving.get("preset", self.drive_preset)),
             hud=_flag(icons, "enabled", self.hud),
+            hud_regions=read_areas(icons["regions"]) if "regions" in icons else self.hud_regions,
         )
 
     def as_dict(self):
@@ -129,7 +133,7 @@ class Feedback:
             "controller": {"enabled": self.controller, "bindings": values, "block_lt": self.block_lt,
                            "keep_after_release": list(self.keep_after_release)},
             "driving": {"enabled": self.driving, "preset": self.drive_preset},
-            "hud": {"enabled": self.hud},
+            "hud": {"enabled": self.hud, "regions": [a.as_dict() for a in self.hud_regions]},
         }
 
     def validate_presets(self, presets):
