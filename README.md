@@ -27,9 +27,9 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 | --- | --- | --- |
 | ![Controller tab](docs/screenshot-controller.png) | ![Profile editor tab](docs/screenshot-editor.png) | ![Controls tab](docs/screenshot-controls.png) |
 
-| Gyro | Settings |
-| --- | --- |
-| ![Gyro tab](docs/screenshot-gyro.png) | ![Settings tab](docs/screenshot-settings.png) |
+| Gyro | Dynamic triggers | Settings |
+| --- | --- | --- |
+| ![Gyro tab](docs/screenshot-gyro.png) | ![Automatic feedback with two fixed slots and no screen capture](docs/screenshot-feedback.png) | ![Settings tab](docs/screenshot-settings.png) |
 
 ![How it works](docs/how-it-works.svg)
 
@@ -100,7 +100,7 @@ Connect a DualSense and turn on **Xbox mode**. Each game can use any combination
 1. In **Profile editor**, choose the **Game .exe** and press **Automatic feedback…**. You can also select the executable directly under **Dynamic triggers → Automatic feedback**.
 2. Select **Controller input**. Leave **Driving detection** and **HUD icons** off for zero automatic screen capture. You can set this up before starting the game.
 3. Use **Edit…** to change the initial X rule or **Add…** to assign another button. Choose the Xbox input after remapping. By default X is Square. A held button changes to its second preset after 0.38 seconds.
-4. If the game has fixed item slots, assign each slot's normal button and check **Keep preset after release**. For example, assign D-pad Left to `light_all` and D-pad Right to `charge_hold`. Pick the same preset for press and hold on each row. This works when each button selects a known slot. The app cannot infer a changing inventory from a single cycle button.
+4. If the game has fixed item slots, assign each slot's normal button and check **Keep preset after release**. For example, assign D-pad Left to `light_all` and [D-pad Right to `charge_hold`](docs/screenshot-feedback-button.png). Pick the same preset for press and hold on each row. This works when each button selects a known slot. The app cannot infer a changing inventory from a single cycle button.
 5. Enable **Switch triggers automatically for this game in Xbox mode**. Play normally. Switch back to **Dynamic triggers** to see the last matched Xbox input and preset. No extra shortcut, screenshot or training is needed.
 
 An ordinary button effect ends after release and returns to the selected slot or base profile. Another kept rule replaces the slot. A confirmed visual match, loss of focus or disabling the rules clears the selection. If you switch back to the game, select the slot again. The bridge follows your controls, so the same buttons can also produce effects in menus.

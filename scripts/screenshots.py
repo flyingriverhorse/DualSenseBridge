@@ -2,9 +2,11 @@
 Uses a demo engine with fixed values, so it needs no controller and changes nothing.
 Run: .venv\\Scripts\\python.exe scripts\\screenshots.py   → docs\\*.png, docs\\demo.gif"""
 import ctypes
+import json
 import math
 import os
 import sys
+import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,16 +21,15 @@ except Exception:
 from PIL import ImageGrab  # noqa: E402
 
 import app  # noqa: E402
+from feedback import Feedback  # noqa: E402
 
-app.SETTINGS_FILE = os.path.join(os.environ.get("TEMP", "."), "dsb_screenshot_settings.json")
-app.USER_PROFILES = os.path.join(os.environ.get("TEMP", "."), "dsb_screenshot_profiles.json")  # never yours
+# Keep the demo's per-game settings and button rules separate from the user's profiles.
+demo_dir = tempfile.TemporaryDirectory(prefix="dsb-screenshots-")
+app.SETTINGS_DIR = demo_dir.name
+app.SETTINGS_FILE = os.path.join(app.SETTINGS_DIR, "settings.json")
+app.USER_PROFILES = os.path.join(app.SETTINGS_DIR, "my_profiles.json")
 app.autostart_enabled = lambda: False
 app.set_autostart = lambda on: True
-try:
-    os.remove(app.SETTINGS_FILE)
-except OSError:
-    pass
-import json  # noqa: E402
 with open(app.SETTINGS_FILE, "w") as f:
     json.dump({"profile": "007_first_light", "xbox": True, "audio": True, "audio_hd": True,
                "react": True, "check_updates": False,
@@ -39,16 +40,17 @@ with open(app.SETTINGS_FILE, "w") as f:
                "gyro": {"enabled": True, "activate": "While L2 is held", "full_speed": 120,
                         "game_deadzone": 20}}, f)
 with open(app.USER_PROFILES, "w") as f:
-    json.dump({"my_heavy_shotgun": {"_name": "Heavy shotgun", "_exe": ["shooter.exe"],
-                                    "L2": {"mode": "slope", "start": 1, "end": 6, "start_strength": 1,
-                                           "end_strength": 5},
-                                    "R2": {"mode": "weapon", "start": 2, "end": 4, "strength": 8}}}, f)
+    json.dump({"my_exploration": {"_name": "Exploration", "_exe": ["example.exe"],
+                                  "L2": {"mode": "feedback", "start": 1, "strength": 2},
+                                  "R2": {"mode": "slope", "start": 1, "end": 8, "start_strength": 1,
+                                         "end_strength": 7}}}, f)
 import game_watch  # noqa: E402
 game_watch.foreground_exe = lambda: None
 
 
 class DemoEngine:
     want_xbox = True
+    last_input = ""
 
     def __init__(self):
         self.t = 0.0
@@ -56,8 +58,8 @@ class DemoEngine:
 
     def set_xbox(self, on): self.want_xbox = on
     def set_profile(self, *a): pass
-    def set_item(self, *a): pass
-    def set_melee(self, *a): pass
+    def set_item(self, *a, **kwargs): pass
+    def set_actions(self, actions): pass
     def set_light(self, *a): pass
     def set_react(self, on): pass
     def set_audio(self, *a): pass
@@ -122,26 +124,43 @@ def main():
     a.tick()
     nb.select(0)
     grab(root, os.path.join(DOCS, "screenshot-controller.png"))
-    a.editor.load("my_heavy_shotgun")
+    a.editor.load("my_exploration")
+    a.editor.feedback_button.invoke()
+    a.dynamic.change_feedback(Feedback(
+        controller=True, hud=False,
+        bindings=(("X", "melee_hits", "melee_swing"), ("D-pad Left", "light_all", "light_all"),
+                  ("D-pad Right", "charge_hold", "charge_hold")),
+        keep_after_release=("D-pad Left", "D-pad Right"),
+    ))
+    a.dynamic.enabled.set(True)
+    a.dynamic.toggle()
+    a.on_game("example.exe")
     for tab, name in ((a.editor, "editor"), (a.controls, "controls"), (a.gyro, "gyro"),
-                      (nb.tabs()[-1], "settings")):
+                      (a.dynamic, "feedback"), (nb.tabs()[-1], "settings")):
         nb.select(tab)
         a.tick()
         grab(root, os.path.join(DOCS, f"screenshot-{name}.png"))
 
+    nb.select(a.dynamic)
+    button = a.dynamic.options.edit_binding(2)
+    grab(button, os.path.join(DOCS, "screenshot-feedback-button.png"))
+    button.destroy()
+
     # demo GIF: Controller tab with moving triggers and rumble
+    a.on_game("007firstlight.exe")
     nb.select(0)
     engine.still = False
     frames = []
     for i in range(48):
         engine.t = i * 0.13
         a.tick()
-        frames.append(grab(root, os.path.join(os.environ.get("TEMP", "."), "dsb_frame.png")).convert("P", palette=1, colors=128))
+        frames.append(grab(root, os.path.join(app.SETTINGS_DIR, "frame.png")).convert("P", palette=1, colors=128))
     frames[0].save(os.path.join(DOCS, "demo.gif"), save_all=True, append_images=frames[1:], duration=90, loop=0, optimize=True)
     root.destroy()
-    print("saved docs/screenshot-{controller,editor,controls,gyro,settings}.png and docs/demo.gif")
+    print("saved docs/screenshot-{controller,editor,controls,gyro,feedback,feedback-button,settings}.png and docs/demo.gif")
 
 
 main()
+demo_dir.cleanup()
 sys.stdout.flush()
 os._exit(0)      # the tray icon thread would otherwise keep the process alive
