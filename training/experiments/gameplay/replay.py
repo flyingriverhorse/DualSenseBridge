@@ -91,7 +91,13 @@ def output_state(manager: DetectionManager) -> tuple[str, bool]:
     return held, decision.suspend_buttons
 
 
-def run_sequence(game: str, frames: list[Frame], manager: DetectionManager) -> list[dict]:
+def run_sequence(
+    game: str,
+    frames: list[Frame],
+    manager: DetectionManager,
+    *,
+    scenes: tuple[str, str] | None = None,
+) -> list[dict]:
     """Build controlled sequences from stills. Repeated observations only test timing."""
     keyed = {frame.path.stem: frame for frame in frames}
     extra = {
@@ -99,7 +105,7 @@ def run_sequence(game: str, frames: list[Frame], manager: DetectionManager) -> l
         "red_dead_redemption_2": ("rvid05-001", "rxt01-001"),
     }
     fixtures = extra if frames[0].split == "confirmation" else SCENES
-    idle, held = (keyed[name] for name in fixtures[game])
+    idle, held = (keyed[name] for name in (scenes or fixtures[game]))
     if idle.equipment != "unknown" or held.equipment != "map":
         raise ValueError("Check sequence labels.")
     log = []

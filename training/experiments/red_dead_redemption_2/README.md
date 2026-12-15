@@ -43,6 +43,8 @@ The [revised profile](layout_jitter/models/profile.json) keeps the hybrid map mo
 
 ## More wheel examples
 
+The [expanded wheel experiment](wheel_study/README.md) compares three runs on the same screens and measures misses on partial windows.
+
 The [third table](csv/wheels.csv) adds 193 gameplay views from 89 new pages across 31 source hosts. These bring the RDR2 set to 541 images with 50 open wheels. The first two runs use only the original tables, so their results remain reproducible.
 
 | Additional images | Open wheel | Other screens | Total |

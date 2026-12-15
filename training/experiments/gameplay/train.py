@@ -98,7 +98,9 @@ def flat_negatives(x: torch.Tensor, fallback: torch.Tensor) -> torch.Tensor:
     return torch.where(use, panel, x)
 
 
-def augment(x: torch.Tensor, job: Task, labels: torch.Tensor) -> torch.Tensor:
+def augment(
+    x: torch.Tensor, job: Task, labels: torch.Tensor, *, partial: bool = False
+) -> torch.Tensor:
     """Jitter exposure and framing on the training batch only. Never mirror the HUD."""
     n = len(x)
     device = x.device
@@ -120,6 +122,15 @@ def augment(x: torch.Tensor, job: Task, labels: torch.Tensor) -> torch.Tensor:
         # to 20% vertical movement while preserving the original orientation.
         transform[:, 0, 2] = 0.40 * (params[:, 1] - 0.5)
         transform[:, 1, 2] = (0.80 if job.name == "hud" else 0.48) * (params[:, 2] - 0.5)
+    if partial:
+        # A partial window can lose more of one side than the other. Keep
+        # half the original views and vary the two dimensions independently.
+        height, choose = torch.rand(2, n, device=device)
+        mask = choose < 0.5
+        transform[:, 0, 0] = torch.where(mask, 0.65 + 0.35 * params[:, 0], transform[:, 0, 0])
+        transform[:, 1, 1] = torch.where(mask, 0.74 + 0.26 * height, transform[:, 1, 1])
+        transform[:, 0, 2] = torch.where(mask, 0.76 * (params[:, 1] - 0.5), transform[:, 0, 2])
+        transform[:, 1, 2] = torch.where(mask, 0.50 * (params[:, 2] - 0.5), transform[:, 1, 2])
     grid = F.affine_grid(transform, list(x.size()), align_corners=False)
     moved = F.grid_sample(x, grid, padding_mode="border", align_corners=False)
     if job.layout_jitter:
@@ -164,6 +175,7 @@ def fit(
     epochs: int,
     *,
     fixed_threshold: bool = False,
+    partial: bool = False,
 ) -> dict:
     """Balance training classes and select an epoch using mean per-class validation loss."""
     if epochs < 1:
@@ -192,7 +204,7 @@ def fit(
             chosen = torch.multinomial(weights[y], 4 * len(y), replacement=True)
             for batch in chosen.split(BATCH):
                 optimizer.zero_grad(set_to_none=True)
-                output = model(augment(x[batch], job, y[batch]))
+                output = model(augment(x[batch], job, y[batch], partial=partial))
                 loss = F.cross_entropy(output, y[batch])
                 loss.backward()
                 optimizer.step()
