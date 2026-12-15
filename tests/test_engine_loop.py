@@ -10,6 +10,7 @@ import vgamepad as vg
 from conftest import dualsense_input
 import dualsense_reader as r
 import engine as eng
+import hiding
 import mapping as m
 import output as o
 
@@ -60,6 +61,9 @@ class ScriptedController:
 
 @pytest.fixture
 def run(monkeypatch):
+    # Engine.run and Hiding both discover the system CLI, even with fake HID devices.
+    # Keep tests from changing the user's live HidHide state on Windows.
+    monkeypatch.setattr(hiding, "CLI_PATHS", [])
     engines = []
 
     def start(bus):
