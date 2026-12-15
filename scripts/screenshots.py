@@ -22,6 +22,7 @@ from PIL import ImageGrab  # noqa: E402
 
 from src.ui import app  # noqa: E402
 from src.games.feedback import Feedback  # noqa: E402
+from scripts.demo_visuals import visual_examples  # noqa: E402
 
 # Keep the demo's per-game settings and button rules separate from the user's profiles.
 demo_dir = tempfile.TemporaryDirectory(prefix="dsb-screenshots-")
@@ -136,15 +137,21 @@ def main():
     a.dynamic.toggle()
     a.on_game("example.exe")
     for tab, name in ((a.editor, "editor"), (a.controls, "controls"), (a.gyro, "gyro"),
-                      (a.dynamic, "feedback"), (nb.tabs()[-1], "settings")):
+                      (nb.tabs()[-1], "settings")):
         nb.select(tab)
         a.tick()
         grab(root, os.path.join(DOCS, f"screenshot-{name}.png"))
 
     nb.select(a.dynamic)
+    a.dynamic.pages.select(a.dynamic.options.buttons)
+    grab(root, os.path.join(DOCS, "screenshot-feedback-rules.png"))
     button = a.dynamic.options.edit_binding(2)
     grab(button, os.path.join(DOCS, "screenshot-feedback-button.png"))
     button.destroy()
+    a.dynamic.pages.select(a.dynamic.options)
+    a.game = None
+    a.tick()
+    visual_examples(a.dynamic, lambda widget, key: grab(widget, os.path.join(DOCS, f"screenshot-{key}.png")))
 
     # demo GIF: Controller tab with moving triggers and rumble
     a.on_game("007firstlight.exe")
@@ -157,7 +164,7 @@ def main():
         frames.append(grab(root, os.path.join(app.SETTINGS_DIR, "frame.png")).convert("P", palette=1, colors=128))
     frames[0].save(os.path.join(DOCS, "demo.gif"), save_all=True, append_images=frames[1:], duration=90, loop=0, optimize=True)
     root.destroy()
-    print("saved docs/screenshot-{controller,editor,controls,gyro,feedback,feedback-button,settings}.png and docs/demo.gif")
+    print("Saved tab and calibration screenshots and demo.gif under docs/")
 
 
 main()

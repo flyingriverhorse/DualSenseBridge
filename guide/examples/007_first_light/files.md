@@ -76,7 +76,7 @@ The default output locations depend on the directory that holds the package. In 
 
 ### [`export.py`](../../../training/007_first_light/cnn/export.py)
 
-Called by the trainer. `graph` represents the supported PyTorch layers and their weights as an ONNX graph. `export` checks the graph, writes a temporary file, compares validation scores and decisions with OpenCV, and replaces the destination only after the checks pass. If you add a layer type to `network`, check whether `graph` can export it.
+Called by the trainer. `graph` passes the input shape and names to the [shared ONNX graph builder](../../../training/onnx_graph.py). The builder represents the supported PyTorch layers and their weights in ONNX. `export` writes a temporary file, compares validation scores and decisions with OpenCV, and replaces the destination only after the checks pass. The practice setup copies the builder to `$lab/training/onnx_graph.py`.
 
 ### [`evaluate.py`](../../../training/007_first_light/cnn/evaluate.py)
 

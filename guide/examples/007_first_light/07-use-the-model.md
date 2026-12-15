@@ -13,8 +13,8 @@ The training output is `model.onnx`. DualSenseBridge is the Windows program that
 | [training/007_first_light/cnn/model.onnx](../../../training/007_first_light/cnn/model.onnx) | The selected CPU-trained reference used for the recorded measurements and local gallery |
 | [training/007_first_light/experiments/cuda/model.onnx](../../../training/007_first_light/experiments/cuda/model.onnx) | The recorded GPU experiment, kept separate for comparison |
 | [profiles/007_first_light/](../../../profiles/007_first_light/) | The model and profile used by the source application and included by the build script |
-| `dist/0.4.0-feedback/DualSenseBridge.exe` | The local Windows build with the 007 CNN and independent feedback sources |
-| `dist/DualSenseBridge-0.4.0-feedback-portable-x64.zip` | The matching portable bundle. Extract the complete folder before launching. |
+| `dist/0.4.0-vision/DualSenseBridge.exe` | The local Windows build with the 007 CNN and per-game visual feedback |
+| `dist/DualSenseBridge-0.4.0-vision-portable-x64.zip` | The matching portable bundle. Extract the complete folder before launching. |
 
 The `dist/` directory contains local build outputs and is ignored by Git. A fresh checkout will not include those files. In the verified 0.4.0 CNN bundle, the embedded model and the external profile model match the selected CPU reference. A plain `dist/DualSenseBridge.exe` can be from a different build. Check the versioned folder first if both exist.
 
@@ -22,7 +22,7 @@ The `dist/` directory contains local build outputs and is ignored by Git. A fres
 
 1. Start the CNN-enabled app and connect a DualSense. Turn on **Xbox mode**.
 2. Open **Dynamic triggers**. Select `007firstlight.exe` for **007 First Light**.
-3. Under **Automatic feedback**, select **HUD icons** and enable **Switch triggers automatically for this game in Xbox mode**. Turn off the other two sources to test only the CNN and personal icons.
+3. Under **Automatic feedback**, select **HUD icons** and enable **Switch triggers automatically for this game in Xbox mode**. To isolate the CNN and personal icons, leave only HUD icons enabled. Button rules have their own tab.
 4. Bring the game window to the front. Wait for the active icon in the lower right, then change to an item that belongs to a different preset group.
 
 No setup capture is needed. The classifier returns one of three preset IDs or no match. Several items can share a preset. The list of 24 item names helps with personal corrections.
@@ -85,7 +85,7 @@ Use this only after [step 6](06-evaluate.md), with the desired `$run` and its `$
 Set `$exe` to the path of a compatible portable executable on your computer. The example uses the versioned 0.4.0 build. Quit any running copy from the tray before starting the test copy. Both copies use the same Windows account settings, so existing personal templates can still affect live tests.
 
 ```powershell
-$exe = "dist/0.4.0-feedback/DualSenseBridge.exe"
+$exe = "dist/0.4.0-vision/DualSenseBridge.exe"
 $testApp = Join-Path $lab "portable"
 $target = Join-Path $testApp "profiles/007_first_light"
 if (-not (Test-Path -LiteralPath $exe)) { throw "Choose a CNN-enabled portable executable." }

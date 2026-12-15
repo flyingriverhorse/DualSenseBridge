@@ -8,9 +8,9 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Rumble** from the game goes to the DualSense, over USB and Bluetooth
 - **No double input**: the real DualSense is hidden from games while Xbox mode is on ([HidHide](https://github.com/nefarius/HidHide))
 - **Xbox mode** can be turned off to restore native DualSense support.
-- **007 First Light** is the only bundled game in 0.4.0. Dynamic triggers follow the HUD, driving camera and controller input.
+- **007 First Light** is the only bundled game in 0.4.0. The built-in models watch its HUD and driving camera.
 - **Profile editor** lets you build and save personal trigger effects.
-- **Dynamic triggers** can follow mapped buttons, direct item slots, a chase camera or HUD icons. Each game has its own settings. Button rules work without screen capture.
+- **Dynamic triggers** follow HUD icons, radial menus, first-person views or a chase camera. Choose the sources once per game and play normally.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
 - **Controls**: stick and trigger deadzones (stick drift), and remap any button (e.g. Touchpad → Back)
 - **Sound to vibration (experimental)**: feel the game's audio.
@@ -29,7 +29,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 
 | Gyro | Dynamic triggers | Settings |
 | --- | --- | --- |
-| ![Gyro tab](docs/screenshot-gyro.png) | ![Automatic feedback with two fixed slots and no screen capture](docs/screenshot-feedback.png) | ![Settings tab](docs/screenshot-settings.png) |
+| ![Gyro tab](docs/screenshot-gyro.png) | ![Automatic visual feedback for 007 First Light](docs/screenshot-feedback.png) | ![Settings tab](docs/screenshot-settings.png) |
 
 ![How it works](docs/how-it-works.svg)
 
@@ -93,45 +93,42 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 ## Dynamic triggers (experimental)
 
-Connect a DualSense and turn on **Xbox mode**. Each game can use any combination of controller input, driving detection and HUD icons. Automatic feedback pauses when the game loses focus, the controller disconnects or Xbox mode stops. Leave the automatic switch off to use only your base profile.
-
-### Play without a HUD
-
-1. In **Profile editor**, choose the **Game .exe** and press **Automatic feedback…**. You can also select the executable directly under **Dynamic triggers → Automatic feedback**.
-2. Select **Controller input**. Leave **Driving detection** and **HUD icons** off for zero automatic screen capture. You can set this up before starting the game.
-3. Use **Edit…** to change the initial X rule or **Add…** to assign another button. Choose the Xbox input after remapping. By default X is Square. A held button changes to its second preset after 0.38 seconds.
-4. If the game has fixed item slots, assign each slot's normal button and check **Keep preset after release**. For example, assign D-pad Left to `light_all` and [D-pad Right to `charge_hold`](docs/screenshot-feedback-button.png). Pick the same preset for press and hold on each row. This works when each button selects a known slot. The app cannot infer a changing inventory from a single cycle button.
-5. Enable **Switch triggers automatically for this game in Xbox mode**. Play normally. Switch back to **Dynamic triggers** to see the last matched Xbox input and preset. No extra shortcut, screenshot or training is needed.
-
-An ordinary button effect ends after release and returns to the selected slot or base profile. Another kept rule replaces the slot. A confirmed visual match, loss of focus or disabling the rules clears the selection. If you switch back to the game, select the slot again. The bridge follows your controls, so the same buttons can also produce effects in menus.
-
-Changes save separately for each executable. If a profile lists several games, use the game dropdown to configure each one. Save the base profile in **Profile editor** if you also want its default trigger settings applied at launch. See [game folders](profiles/README.md) for a complete JSON example.
-
-### Driving without an icon
-
-Enable **Driving detection** and choose a preset under **Automatic feedback**. This option uses screen capture even with **HUD icons** off. Use the usual accelerator or brake in third-person chase view. While either mapped trigger is pressed, the detector checks the center square of the game window about three times a second. Two consecutive views of a large car in the lower center activate the chosen preset and pause button effects. The app keeps checking while you coast. After roughly a second without a match, normal feedback resumes.
-
-The [NanoDet model](profiles/_models/README.md) runs locally. Driving frames are never saved or uploaded. The app infers driving from the camera and controller input. A nearby parked car can look similar, and first-person views, occlusion or a different camera distance can prevent recognition.
+Connect a DualSense and turn on **Xbox mode**. In **Dynamic triggers → Automatic feedback**, select the game's actual executable. Choose the sources that match its interface, then enable **Switch triggers automatically for this game in Xbox mode**. Once set up, the app changes feedback while you play. You do not need a shortcut to tell it which item is active.
 
 ### Built-in 007 First Light profile
 
-**007 First Light** is preselected. In **Dynamic triggers**, enable **Switch triggers automatically for this game in Xbox mode**. No initial capture is required. The app finds the active icon in the lower-right HUD. A small [007 CNN](profiles/007_first_light/README.md) assigns one of three effect presets or skips an uncertain icon. The 24 names in the dropdown suggest presets for manual corrections. Earlier custom regions and manually saved matches take priority.
+Select `007firstlight.exe`. **HUD icons** and **Driving detection** are already configured. Turn on the master switch and bring the game to the foreground. You can skip calibration. The [007 CNN](profiles/007_first_light/README.md) checks the active icon in the lower right. It selects one of three effect groups or rejects an uncertain match. The triggers relax when no item is recognized. A separate [NanoDet model](profiles/_models/README.md) looks for a third-person chase camera and selects `racing` without requiring a pedal press.
 
-**007 training.** With **Controller input** enabled, tap Square (mapped Xbox X) for a brief pulse or hold for at least 0.38 seconds and release for a stronger pulse. Holding L2 suppresses it. With **HUD icons** enabled, the triggers relax when no item is recognized. **Driving detection** uses the `racing` preset by default. **Restore game defaults** restores all three sources and keeps personal icons.
+Earlier personal choices are kept. **Restore game defaults** returns to the bundled sources and button assignments. **Button rules → Controller input** is optional and off by default. The existing Square / Xbox X rule uses the press duration. The HUD model cannot infer a melee animation from a missing icon.
 
 The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the ONNX export. Gameplay screenshots and PyTorch stay outside the app package.
 
-### Teach the app a HUD icon
+### Set up another game
 
-1. Start the game, then select **Dynamic triggers → Last game** or browse to its actual game executable. Open the **HUD icons** tab. Use the same HUD scale for all items.
-2. Click **Capture in 5 s** and switch back to the game. If the game is still in the background after five seconds, capture waits up to 25 more seconds for it. Alternatively, check **F8 in game** and press F8 with the game in front, or open a screenshot of the entire game client.
-3. On the first image, drag tightly around the active icon. Exclude counters, changing text and other slots. Name the item, pick a preset and **Save item**.
-4. Change items and capture again. Later captures reuse the same area. Try `gun_semi` and `gun_auto` for two distinct R2 effects. Open another screenshot to check the match without a controller.
-5. In **Automatic feedback**, check **HUD icons** and **Switch triggers automatically for this game in Xbox mode**. For an unlisted game, choose a base profile on the Controller tab and use **Remember for this game**. Return to the game. The tab shows the last match when you switch back.
+Open **Profile editor → Automatic feedback…** or choose **Browse…** or **Last game** under **Dynamic triggers**. Use **Open screenshot…** when the game is closed. For a live calibration, click **Capture in 5 s** and switch to the running game. Set up only the methods you need.
 
-Item detection samples the selected rectangle about every 150 ms while the game is in front. Two consecutive matches select an effect. Ambiguous matches are ignored. After one second without confirmation the base effect returns. Switching away pauses detection and clears the override. If capture is blank, try borderless windowed mode. Hidden or moving icons, different HUD scales and changing backgrounds can prevent recognition.
+| What you see | One-time setup | What happens in play |
+| --- | --- | --- |
+| A small HUD icon, sometimes on the left and sometimes on the right | [Teach icons and add areas](profiles/README.md#hud-icons) | All configured locations share one icon library and one vote per frame. |
+| A selection wheel that disappears | [Set up selection wheel…](profiles/README.md#radial-menu) | The app follows the highlight and applies the stable slot when the wheel closes. It can wait for visual confirmation. |
+| An item in the first-person view with no useful icon | [Teach a view…](profiles/README.md#first-person-view) | The app compares local examples or uses a separate game-specific [RGB model](guide/first-person.md). |
+| A chase camera | [Driving detection](profiles/README.md#driving-detection) | Two matching views start driving feedback. A similar camera or parked vehicle can be misleading. |
 
-Calibration uses a full game image in memory for the initial selection. The app stores feedback settings, saved icon crops and their mappings in `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. **Open folder** shows the local pack. Select an item and save under the same name to update its preset. Removing every custom item lets you select a new region in games without a built-in model. The F8 option lasts for the current editing session and does not block the game's own F8 action.
+| HUD locations | Selection wheel | First-person view |
+| --- | --- | --- |
+| ![Two HUD areas](docs/screenshot-feedback-areas.png) | ![Calibrating a demonstration wheel](docs/screenshot-feedback-wheel.png) | ![Saving a demonstration scanner](docs/screenshot-feedback-view.png) |
+
+**If you use several sources**, driving has priority. The current effect stays in place while you browse a wheel. In regular play a confirmed HUD match takes priority over a first-person match. A selected wheel slot persists until another choice, a different confirmed visual preset or a reset. If cancelling looks like accepting a highlighted slot, enable the second-source confirmation option.
+
+A new game needs its own examples, wheel layout or model. The screenshots above use demonstration graphics for the wheel and first-person view. They are not additional bundled games. The [profile guide](profiles/README.md) explains the settings, compatibility, decision order and a complete JSON example.
+
+### Capture and privacy
+
+Open **HUD icons** to teach fixed icons. Drag around the active icon, enter a name, choose a preset and press **Save item**. Later captures use the first saved area. **F8 in game** is an optional shortcut for teaching icons only. The visual setup dialogs can **Test screenshot…** without a controller.
+
+Automatic capture reads selected areas of the foreground game and keeps the frames in memory. Leaving the game, disconnecting the controller or exiting Xbox mode clears the override. On a black frame, try borderless windowed mode. Personal settings and saved crops live under `%APPDATA%\DualSenseBridge\profiles\<game.exe>\`. Use **HUD icons → Open folder** to inspect them.
+
+**Button rules** remain available for people who want fixed actions or prefer to avoid screen capture. See the [optional input example](profiles/README.md#button-rules).
 
 ## Trigger profiles (experimental)
 
@@ -142,7 +139,7 @@ The [007 First Light profile](profiles/007_first_light/profile.json) is the only
 | State | Preset |
 | --- | --- |
 | On foot with no recognized item | `off` |
-| Short or charged melee input | `melee_hits` or `melee_swing` |
+| Optional Square / X button rule | `melee_hits` or `melee_swing` |
 | Recognized HUD icon | `gun_semi`, `gun_auto` or `gun_heavy` |
 | Driving in chase view | `racing` |
 
@@ -219,7 +216,7 @@ For scripting or debugging, everything also works without the window (run as adm
 ## Developing
 
 - [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
-- [Train a HUD model for your game](guide/README.md). Label your own screenshots, train with PyTorch and install an evaluated model in a new game folder.
+- [Train a visual model for your game](guide/README.md). Choose a HUD icon or a [first-person RGB model](guide/first-person.md), label screenshots and test the exported model with OpenCV.
 - [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.
 - [Run the CI checks](.github/CI.md) locally or through the reusable Backend workflow.
 - `scripts\setup.bat` once, then `scripts\build.bat` to build.
@@ -255,6 +252,7 @@ DualSenseBridge/
 │   ├── get_drivers.ps1    downloads the ViGEmBus / HidHide installers to bundle
 │   ├── test.bat           runs the tests
 │   ├── screenshots.py     README images from the real window
+│   ├── demo_visuals.py    original wheel and scanner examples
 │   ├── dev_watch.bat/.ps1 auto-rebuild helper for development
 │   └── diag.py            diagnostics run by dev_watch
 ├── tests/                 pytest, no hardware needed

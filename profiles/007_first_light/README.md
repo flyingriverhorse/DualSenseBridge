@@ -1,16 +1,18 @@
 # 007 First Light in 0.4.0
 
-The application selects feedback from the game window and mapped controller input.
+Choose `007firstlight.exe` under **Dynamic triggers**. Connect a DualSense, turn on **Xbox mode** and enable **Switch triggers automatically for this game in Xbox mode**. Bring the game to the foreground. The bundled [profile](profile.json) and two local models work without an initial capture.
 
-Choose `007firstlight.exe` in **Dynamic triggers → Automatic feedback**. The profile offers all three sources by default. Turn on **Switch triggers automatically for this game in Xbox mode** to start. For training without a HUD, leave **Controller input** on and turn off **HUD icons** and **Driving detection**. This configuration uses no automatic screen capture. You can enable driving independently later.
+| Source | Default | What happens |
+| --- | --- | --- |
+| HUD icons | On | Check the lower-right icon, try personal matches and then run `model.onnx`. Two consecutive matches change feedback. |
+| Driving detection | On | Check the chase camera using [NanoDet](../_models/README.md). Two qualifying views select `racing`. No pedal input is needed by default. |
+| Radial menu | Unconfigured | [Add a wheel](../README.md#radial-menu) only if you have a matching menu and slot assignments. |
+| First-person view | Unconfigured | [Save example views](../README.md#first-person-view) or supply a model trained for that view. |
+| Button rules | Off | The optional Square / Xbox X rule uses press duration for melee feedback. Other actions using that button can also trigger it. |
 
-The [profile](profile.json) stores button, driving and icon switches in `detection`. The separate `hud` object describes the icon model. See [game folders](../README.md) to configure your own actions or fixed item slots.
+**During a tutorial**, an empty HUD can be normal. The icon model has no visual evidence of the selected item until the icon appears. Unmatched frames relax the triggers. The two bundled models do not classify melee animations.
 
-| Input | Decision |
-| --- | --- |
-| HUD | Extract the bright icon in the lower right. Check personal templates, then run `model.onnx`. Require two consecutive matches. |
-| Chase camera and L2 or R2 | Use the separate [NanoDet model](../_models/README.md). Driving takes priority while the car remains visible. |
-| Square / Xbox X | Use press duration for melee feedback. Other actions on this button can trigger it too. |
+Use **Areas** if the icon can appear in another location. Use **Restore game defaults** to return to the settings above if you previously changed the sources. Personal crops remain available. Your master switch and learned items live in the [per-game settings folder](../README.md#local-settings-and-compatibility).
 
 ## HUD model
 

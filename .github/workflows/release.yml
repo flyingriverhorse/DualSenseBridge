@@ -78,8 +78,10 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path portable | Out-Null
-          Copy-Item dist/DualSenseBridge.exe, profiles.json, README.md, LICENSE portable/
+          Copy-Item dist/DualSenseBridge.exe, profiles.json, README.md, CHANGELOG.md, LICENSE portable/
           Copy-Item profiles portable/ -Recurse
+          New-Item -ItemType Directory -Force -Path portable/docs | Out-Null
+          Copy-Item docs/demo.gif, docs/how-it-works.svg, docs/screenshot-*.png portable/docs/
           Compress-Archive -Path portable/* -DestinationPath DualSenseBridge-portable-x64.zip
 
       - uses: actions/upload-artifact@v4

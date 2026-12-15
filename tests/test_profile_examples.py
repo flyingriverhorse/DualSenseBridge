@@ -1,0 +1,58 @@
+"""Replay the portable JSON examples from the user guide with artificial game frames."""
+
+import json
+from pathlib import Path
+import re
+
+from PIL import Image
+
+from scripts.demo_visuals import open_wheel, scanner
+from src.detection.dynamic import Pack
+from src.detection.manager import DetectionManager
+from src.games.bridge_profiles import read_profiles
+from src.games.feedback import Feedback
+from test_equipment import prop
+
+
+def examples():
+    """Read the actual guide, so examples stay compatible with profile validation."""
+    path = Path(__file__).resolve().parents[1] / "profiles" / "README.md"
+    blocks = re.findall(r"```json\n(.*?)\n```", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    return [json.loads(block) for block in blocks]
+
+
+def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_path):
+    profile, _, _ = examples()
+    game = tmp_path / "example_game"
+    visuals = game / "visuals"
+    visuals.mkdir(parents=True)
+    open_wheel().save(visuals / "wheel.png")
+    scanner().save(visuals / "scanner.png")
+    prop(22).save(visuals / "lantern.png")
+    path = game / "profile.json"
+    path.write_text(json.dumps(profile), encoding="utf-8")
+    pack = Pack(tmp_path / "user", profile["_exe"][0], path)
+    pack.feedback.validate_presets(read_profiles()["_presets"])
+    assert not pack.enabled and pack.needs_capture and not pack.feedback.controller
+    manager = DetectionManager(pack)
+    blank = Image.new("RGB", (240, 240), "#191919")
+    menu = iter([open_wheel(), open_wheel(), blank, blank, blank, blank])
+
+    def grab(region):
+        return next(menu) if region == pack.feedback.radial.region else scanner()
+
+    for i in range(6):
+        manager.process(grab, i * .1)
+        if i < 5:
+            assert manager.output().item is None
+    assert manager.output().item == {"name": "Slot 6", "preset": "investigate"}
+
+
+def test_documented_alternate_hud_areas_and_button_rules():
+    _, hud, buttons = examples()
+    settings = Feedback().override({"hud": hud})
+    assert [a.name for a in settings.hud_regions] == ["Right", "Left"]
+    rules = Feedback.from_game(buttons)
+    rules.validate_presets(read_profiles()["_presets"])
+    assert rules.controller and not rules.driving and not rules.hud
+    assert rules.keep_after_release == ("D-pad Left", "D-pad Right")

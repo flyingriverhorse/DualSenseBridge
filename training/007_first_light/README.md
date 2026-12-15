@@ -17,14 +17,14 @@ The Windows app already contains the [007 profile](../../profiles/007_first_ligh
 
 1. Connect a DualSense, start DualSenseBridge and enable **Xbox mode**.
 2. Open **Dynamic triggers**. Choose `007firstlight.exe` for **007 First Light** if it is not already selected.
-3. Under **Automatic feedback**, select **HUD icons** and **Switch triggers automatically for this game in Xbox mode**. For a test with no button or driving effects, turn off the other two sources.
+3. Under **Automatic feedback**, select **HUD icons** and **Switch triggers automatically for this game in Xbox mode**. For an isolated icon test, turn off the other visual sources and leave **Button rules → Controller input** off.
 4. Bring the game window to the front. Wait until the active item icon is visible in the lower right. Change items and watch the icon change.
 
 Two consecutive matches with a score of at least **0.80** select a preset. After about one second without a renewed match, the temporary effect expires. Two items in the same group can feel the same. The 24 names in the manual list are suggestions for saving personal matches. The CNN makes a much smaller choice between feedback groups.
 
 **If nothing changes**, first check that the game is in front, Xbox mode is on and the icon is visible. Personal templates take priority. A custom capture area uses your saved templates and bypasses the built-in CNN. **Capture in 5 s** and **Save item** are for personal corrections. They do not train the network. The [CNN guide](cnn/README.md#troubleshooting) covers common problems.
 
-Driving uses a separate [NanoDet model](../../profiles/_models/README.md) and controller input. Melee feedback depends on how long you press Square / Xbox X. The CNN does not learn either action. During a tutorial with no active item icon, there may be no CNN match at all.
+Driving uses a separate [NanoDet model](../../profiles/_models/README.md) and can work without pedal input. The optional Square / Xbox X button rule uses press duration for melee feedback. The CNN does not learn either action. During a tutorial with no active item icon, there may be no CNN match at all.
 
 ## Follow one screenshot
 

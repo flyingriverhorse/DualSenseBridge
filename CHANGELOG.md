@@ -2,13 +2,16 @@
 
 ## 0.4.0
 
-- Added independent controller, driving and HUD options per game. Games without a HUD can use press and hold actions, two-button combinations and persistent item slots without automatic screen capture.
+- Added per-game visual feedback for moving HUD icons, radial menus, first-person items and chase cameras. Calibration dialogs can test screenshots before saving.
+- Added optional confirmation for wheel selections and a first-person RGB training guide with PyTorch and OpenCV export checks.
+- Moved optional input actions, combinations and persistent slots to Button rules. New visual profiles work without controller shortcuts. Driving can start without a pedal press.
+- Grouped the source into controller, detection, games, haptics, UI and Windows packages while preserving the original launchers.
 - Focused the built-in catalog and automatic game recognition on 007 First Light. Removed 51 other bundled profiles and the native game list. Saved personal profiles and preferences stay in place.
 - Added opt-in dynamic trigger switching in Xbox mode, local HUD calibration and automatic driving detection with NanoDet.
 - Trained a 5,692-parameter PyTorch CNN on 007 gameplay HUD crops. OpenCV runs the packaged ONNX export locally. Personal templates take priority and an unknown class rejects unfamiliar icons.
 - Kept automatic discovery for new game folders. Each game can supply its own model and ordered effect labels.
 - Added 435 reviewed screenshots and matching PGM inputs, an offline visual gallery, a separate kernel ridge archive and a reusable Windows and Ubuntu test workflow.
-- Added tap and hold feedback for Square / Xbox X and relaxed triggers when no item is recognized.
+- Added an optional tap and hold rule for Square / Xbox X. The 007 HUD profile relaxes the triggers when no item is recognized.
 
 ## 0.3.0
 
