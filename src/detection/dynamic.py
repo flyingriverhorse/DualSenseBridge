@@ -135,12 +135,19 @@ class Pack:
 
     @property
     def needs_capture(self):
-        """The wheel pauses item recognition and never needs a capture thread on its own."""
-        return self.uses_icons or self.feedback.driving or self.feedback.equipment.enabled
+        """Only wheels with an explicit marker reader can monitor a selection alone."""
+        return (self.uses_icons or self.feedback.driving or self.feedback.equipment.enabled
+                or self.feedback.radial.tracks_marker)
 
     @property
     def can_switch(self):
         return self.feedback.controller or self.needs_capture
+
+    @property
+    def marker_only(self):
+        """A position is useful for previewing a menu but cannot select a trigger effect."""
+        return (self.feedback.radial.tracks_marker and not self.uses_icons
+                and not (self.feedback.controller or self.feedback.driving or self.feedback.equipment.enabled))
 
     def item_presets(self):
         """Offer the game’s existing effect labels for optional personal HUD corrections."""

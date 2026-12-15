@@ -50,6 +50,39 @@ def test_rdr2_menu_choices_do_not_replace_the_initial_game(tab, tk_window):
     assert "Service Pistol" in tab.names["values"]
 
 
+def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
+    """Replay the profile without a game, screen access or a connected controller."""
+    from pathlib import Path
+    from PIL import Image
+
+    images = Path(__file__).resolve().parents[1] / "training/experiments/red_dead_redemption_2/images"
+    tab.open_game("rdr2.exe")
+    assert "wheel position" in tab.switch.cget("text").lower()
+    assert "red" in tab.options.wheel_hint.cget("text").lower()
+    left = images / "rmenu04-001.jpg"
+    assert not tab.pack_data.path.exists() and not tab.monitor
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "rdr2.exe")
+    tab.switch.invoke()
+    tab.tick("rdr2.exe", True)
+    assert tab.monitor is not None
+    with Image.open(left) as image:
+        opened = image.crop((105, 0, 375, 270))
+    closed = Image.new("RGB", opened.size)
+    frames = iter([opened, opened, closed, closed])
+    monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *args, **kwargs: next(frames))
+    for i in range(4):
+        tab.monitor.sample(None, i * .08)
+        tab.tick("rdr2.exe", True)
+        assert tab.engine._item is None
+    assert "Last wheel position: left" in tab.live.get()
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "settings.exe")
+    tab.tick("rdr2.exe", True)
+    assert "Last wheel position: left" in tab.live.get()
+    assert tab.monitor.manager.output().wheel_selection is None
+    tab.options.radial_check.invoke()
+    assert not tab.enabled.get() and not tab.monitor
+
+
 def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypatch):
     from src.controller.mapping import XBOX
 

@@ -18,6 +18,9 @@ from src.controller.output import effect_from_dict
 
 
 class DynamicTab(ttk.Frame):
+    SWITCH_LABEL = "Switch triggers automatically for this game in Xbox mode"
+    MARKER_LABEL = "Track the wheel position automatically in Xbox mode"
+
     def __init__(self, parent, engine, profiles, root):
         super().__init__(parent, padding=10)
         self.engine, self.root = engine, Path(root)
@@ -45,8 +48,8 @@ class DynamicTab(ttk.Frame):
         self.games.bind("<<ComboboxSelected>>", lambda _: self.open_game(self.games.get()))
         ttk.Button(row, text="Browse…", command=self.browse).pack(side="left", padx=4)
         ttk.Button(row, text="Last game", command=lambda: self.open_game(self.last_game)).pack(side="left")
-        ttk.Checkbutton(box, text="Switch triggers automatically for this game in Xbox mode",
-                        variable=self.enabled, command=self.toggle).pack(anchor="w", pady=(6, 0))
+        self.switch = ttk.Checkbutton(box, text=self.SWITCH_LABEL, variable=self.enabled, command=self.toggle)
+        self.switch.pack(anchor="w", pady=(6, 0))
 
         self.pages = ttk.Notebook(self)
         self.pages.pack(fill="both", expand=True, pady=(8, 4))
@@ -158,6 +161,9 @@ class DynamicTab(ttk.Frame):
 
     def feedback_note(self):
         pack = self.pack_data
+        if pack.marker_only:
+            return ("Wheel tracking is on. Check the last position here after closing the menu."
+                    if pack.enabled else "Enable wheel tracking above to see the last marked position.")
         if not pack.can_switch:
             if pack.feedback.radial.enabled:
                 return "The wheel pauses recognition. Enable an available item source to use it."
@@ -201,6 +207,8 @@ class DynamicTab(ttk.Frame):
 
     def refresh(self):
         self.options.load(self.pack_data)
+        marker_only = self.pack_data and self.pack_data.marker_only
+        self.switch.configure(text=self.MARKER_LABEL if marker_only else self.SWITCH_LABEL)
         self.choices = self.pack_data.item_presets() if self.pack_data else {}
         self.names["values"] = sorted(self.choices)
         self.items.delete(*self.items.get_children())
@@ -368,7 +376,10 @@ class DynamicTab(ttk.Frame):
                 self.note.set(str(exc))
                 return
         self.pack_data.enabled = self.enabled.get()
-        self.persist("Automatic switching enabled." if self.enabled.get() else "Automatic switching off.")
+        if self.pack_data.marker_only:
+            self.persist(self.feedback_note() if self.enabled.get() else "Wheel tracking off.")
+        else:
+            self.persist("Automatic switching enabled." if self.enabled.get() else "Automatic switching off.")
 
     def stop(self):
         if self.monitor:
@@ -424,7 +435,8 @@ class DynamicTab(ttk.Frame):
             visual_note = ""
             if self.monitor:
                 self.monitor.pause()
-                visual_note = self.monitor.manager.last_match + self.monitor.manager.warnings
+                manager = self.monitor.manager
+                visual_note = manager.last_match + manager.last_wheel + manager.warnings
             self.engine.set_actions(())
             self.engine.set_item(None)
             self.live.set(f"{target} · paused in the background{visual_note}{button_note}")

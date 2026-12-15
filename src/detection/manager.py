@@ -23,6 +23,7 @@ class Decision:
     status: str
     suspend_buttons: bool = False
     idle: bool = False
+    wheel_selection: str | None = None
 
 
 class DetectionManager:
@@ -47,14 +48,12 @@ class DetectionManager:
         if self.settings.equipment.enabled:
             self.equipment = EquipmentDetector(pack)
         if self.settings.radial.enabled:
-            if self.detector or (self.equipment and self.equipment.available):
+            if (self.settings.radial.tracks_marker or self.detector
+                    or (self.equipment and self.equipment.available)):
                 try:
-                    cfg = self.settings.radial
-                    reference = pack.visual(cfg.reference) if cfg.reference else None
-                    model = pack.visual_model(cfg.model, pack.defaults.radial.model) if cfg.model else None
-                    self.wheel = RadialDetector(cfg, reference, model_path=model)
+                    self.wheel = RadialDetector.from_pack(pack)
                 except (OSError, ValueError, cv2.error):
-                    source = "model" if cfg.model else "reference"
+                    source = "model" if self.settings.radial.model else "reference"
                     self.errors.append(f"Radial menu unavailable (check the {source})")
             else:
                 self.errors.append("Radial menu needs HUD icons or a held item view")
@@ -62,12 +61,14 @@ class DetectionManager:
         self.driving_error = ""
         self.car_model = None
         self.last_match = ""
+        self.last_wheel = ""
         self.reset()
         self.result = (None, "Waiting for game…" if self.available else "No screen capture")
 
     @property
     def available(self):
         return bool(self.detector or (self.equipment and self.equipment.available)
+                    or (self.wheel and self.settings.radial.tracks_marker)
                     or (self.settings.driving and not self.driving_error))
 
     @property
@@ -88,6 +89,7 @@ class DetectionManager:
                 source.reset()
         self.capture_errors = ()
         self.hold_until = 0.
+        self.wheel_selection = None
         self.result = (None, "Paused · game is in the background" + self.last_match)
 
     def _menu(self, frame, now):
@@ -95,24 +97,34 @@ class DetectionManager:
         if frame is None:
             # Let the remaining working sources continue independently.
             self.wheel.reset()
+            self.wheel_selection = None
             return False
         was_open = self.wheel.visible
         try:
             reading = self.wheel.update(frame)
         except (ValueError, cv2.error):
             self.wheel = None
+            self.wheel_selection = None
             self.errors.append("Radial menu output unavailable")
             return False
         if reading.visible:
             if not was_open:
+                self.wheel_selection = None
+                self.last_wheel = ""
                 # A pre-menu frame must never confirm a post-menu match.
                 for source in (self.detector, self.equipment):
                     if source:
                         source.reset()
-                self.result = (self.result[0], "Radial menu open · keeping current effect")
+            position = f" · {reading.highlight}" if reading.highlight else ""
+            self.result = (self.result[0], f"Radial menu open{position} · keeping current effect")
             return True
         if was_open:
-            self.hold_until = now + MATCH_GRACE_SECONDS
+            self.wheel_selection = reading.selection
+            if reading.selection:
+                # This display string can survive focus loss. The live selection cannot.
+                self.last_wheel = f" · Last wheel position: {reading.selection}"
+            if self.detector or self.equipment:
+                self.hold_until = now + MATCH_GRACE_SECONDS
         return False
 
     def _drive(self, grab, now, pedal):
@@ -184,6 +196,8 @@ class DetectionManager:
         elif not frames and view is None and self.settings.driving:
             status = ("Driving ready · use L2 or R2 in chase view" if self.settings.drive_requires_pedal
                       else "Watching for chase view")
+        elif self.wheel and self.settings.radial.tracks_marker and not (self.detector or self.equipment):
+            status = "Watching for the wheel marker"
         self.result = (item, status + (" · " + self.driving_error if self.driving_error else ""))
 
     def observe(self, frame, now):
@@ -206,5 +220,8 @@ class DetectionManager:
                 status = "On foot · " + ("normal triggers" if self.idle == "off" else self.idle)
         if self.driving_error:
             status = status.removesuffix(" · " + self.driving_error)
+        if self.wheel_selection:
+            status += self.last_wheel
         return Decision(item, status + self.warnings,
-                        suspend_buttons=bool(self.wheel and self.wheel.visible), idle=idle)
+                        suspend_buttons=bool(self.wheel and self.wheel.visible), idle=idle,
+                        wheel_selection=self.wheel_selection)

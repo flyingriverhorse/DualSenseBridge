@@ -85,7 +85,7 @@ def input_dimensions(value):
 
 @dataclass(frozen=True)
 class RadialMenu:
-    """Recognize the open menu so its contents cannot be mistaken for equipped items."""
+    """Keep the menu crop and optional cursor tracking specific to one game."""
 
     enabled: bool = False
     region: tuple = ()
@@ -93,6 +93,12 @@ class RadialMenu:
     open_threshold: float = .48
     model: str = ""
     input_size: tuple = (64, 64)
+    model_region: tuple = ()
+    marker: str = ""
+
+    @property
+    def tracks_marker(self):
+        return bool(self.enabled and self.marker)
 
     @property
     def configured(self):
@@ -106,6 +112,10 @@ class RadialMenu:
             settings["reference"] = self.reference
         if self.model:
             settings.update(model=self.model, input_size=list(self.input_size))
+        if self.model_region:
+            settings["model_region"] = list(self.model_region)
+        if self.marker:
+            settings["marker"] = self.marker
         if self.reference or self.model or self.open_threshold != .48:
             settings["open_threshold"] = self.open_threshold
         return settings
@@ -117,6 +127,12 @@ class RadialMenu:
         reference = visual_name(section["reference"]) if "reference" in section else self.reference
         region = rectangle(section["region"]) if "region" in section else self.region
         model = model_name(section.get("model", self.model))
+        model_region = rectangle(section["model_region"]) if "model_region" in section else self.model_region
+        marker = section.get("marker", self.marker)
+        if marker not in ("", "red_arc"):
+            raise ValueError("Unsupported wheel marker.")
+        if (model_region or marker) and not model:
+            raise ValueError("A model region or marker needs a menu model.")
         if reference and model:
             raise ValueError("Choose either a menu model or a reference image.")
         if reference and not region:
@@ -126,7 +142,7 @@ class RadialMenu:
             threshold = .85 if model else .48
         return RadialMenu(
             enabled=flag(section.get("enabled", self.enabled or bool(region or model))),
-            region=region, reference=reference, model=model,
+            region=region, reference=reference, model=model, model_region=model_region, marker=marker,
             input_size=input_dimensions(section.get("input_size", self.input_size)),
             open_threshold=number(section.get("open_threshold", threshold),
                                   .5 if model else .1, 1, "Wheel threshold"),

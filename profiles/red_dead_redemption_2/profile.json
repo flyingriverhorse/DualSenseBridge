@@ -1,8 +1,18 @@
 {
   "_exe": ["rdr2.exe"],
   "_auto_apply": false,
-  "_controls": "Story Mode item suggestions. Choose an item under Dynamic triggers > HUD icons to see its suggested effect.",
+  "_controls": "Track the red marker on the Weapons tab. Item names suggest DualSense effects in the HUD editor.",
   "preset": "off",
+  "detection": {
+    "radial": {
+      "enabled": true,
+      "model": "menu.onnx",
+      "model_region": [0.1266667, 0.155, 0.7466667, 0.75],
+      "input_size": [64, 64],
+      "open_threshold": 0.85,
+      "marker": "red_arc"
+    }
+  },
   "choices": {
     "Algernon's Revolver": "gun_old",
     "Ancient Tomahawk": "melee_swing",

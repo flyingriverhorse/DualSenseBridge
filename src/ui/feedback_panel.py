@@ -188,8 +188,12 @@ class FeedbackPanel(ttk.Frame):
         if wheel.configured or self.defaults.radial.configured:
             self.radial_check.grid(row=2, column=0, sticky="w", pady=(10, 0))
             self.wheel_hint.grid(row=2, column=1, columnspan=2, sticky="w", pady=(10, 0))
-            self.wheel_hint.configure(text="Keeps the current effect while browsing." if pack.uses_icons or view.enabled
-                                      else "Paused until item detection is on.")
+            if wheel.marker:
+                self.wheel_hint.configure(text="Follows the red marker on the first tab.")
+            else:
+                hint = ("Keeps the current effect while browsing." if pack.uses_icons or view.enabled
+                        else "Paused until item detection is on.")
+                self.wheel_hint.configure(text=hint)
         else:
             self.radial_check.grid_remove()
             self.wheel_hint.grid_remove()
@@ -214,6 +218,8 @@ class FeedbackPanel(ttk.Frame):
         if settings.driving:
             summary = ("Driving checks chase view on pedal input and while coasting." if settings.drive_requires_pedal
                        else "Driving checks chase view automatically, even without pedal input.")
+        elif wheel.tracks_marker and not (self.hud.get() or view.enabled):
+            summary = "Tracks the last marked direction. A direction alone cannot confirm an equipped item."
         elif self.hud.get() or view.enabled:
             summary = "Only selected game areas are read. Automatic captures stay in memory."
         elif settings.controller:

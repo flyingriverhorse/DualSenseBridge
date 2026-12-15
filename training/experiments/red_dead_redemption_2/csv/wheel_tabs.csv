@@ -1,51 +1,51 @@
-file,tab,active_heading
-ppr004-005.jpg,fishing,Fishing
-ppr115-013.jpg,items,Items
-pprf-005.jpg,items,Items
-pprf-006.jpg,fishing,Fishing
-iig-r-031.jpg,fishing,Fishing
-iig-r-033.jpg,weapons,Weapons
-htv-fish-001.jpg,fishing,Fishing
-rdr-ux-003.jpg,items,Items
-ytr05-002.jpg,items,Items
-rmenu04-001.jpg,weapons,Weapons
-rwt03-001.jpg,weapons,Weapons
-wheel-a019.jpg,items,Items
-wheel-a047.jpg,items,Objets
-wheel-a051.jpg,items,Objets
-wheel-a052.jpg,fishing,Pêche
-wheel-a056.jpg,horse,Horse
-wheel-a069.jpg,items,アイテム
-wheel-a074.jpg,items,アイテム
-wheel-a079.jpg,fishing,釣り
-wheel-a088.jpg,fishing,釣り
-wheel-b023.jpg,items,Items
-wheel-b030.jpg,horse,Horse
-wheel-c008.jpg,items,Items
-wheel-c017.jpg,fishing,Fishing
-wheel-c027.jpg,horse,Horse
-wheel-c032.jpg,items,Items
-wheel-c050.jpg,fishing,Fishing
-wheel-c074.jpg,fishing,Pêche
-wheel-d005.jpg,items,Items
-wheel-d096.jpg,weapons,Weapons
-wheel-d098.jpg,weapons,Waffen
-wheel-g010.jpg,items,Items
-wheel-g011.jpg,fishing,Fishing
-wheel-y007.jpg,weapons,Weapons
-wheel-y010.jpg,weapons,Weapons
-wheel-i001.jpg,weapons,武器
-wheel-i004.jpg,weapons,武器
-wheel-i032.jpg,weapons,Weapons
-wheel-k032.jpg,weapons,武器
-wheel-l018.jpg,weapons,Weapons
-wheel-l022.jpg,weapons,Weapons
-wheel-l036.jpg,weapons,Weapons
-wheel-m017.jpg,weapons,Armes
-wheel-m032.jpg,weapons,Armes
-wheel-m046.jpg,weapons,Armes
-wheel-m086.jpg,weapons,Armes
-wheel-m094.jpg,weapons,武器
-wheel-m098.jpg,weapons,武器
-wheel-m105.jpg,weapons,武器
-wheel-m119.jpg,weapons,武器
+file,tab,active_heading,selected_direction
+ppr004-005.jpg,fishing,Fishing,
+ppr115-013.jpg,items,Items,
+pprf-005.jpg,items,Items,
+pprf-006.jpg,fishing,Fishing,
+iig-r-031.jpg,fishing,Fishing,
+iig-r-033.jpg,weapons,Weapons,upper right
+htv-fish-001.jpg,fishing,Fishing,
+rdr-ux-003.jpg,items,Items,
+ytr05-002.jpg,items,Items,
+rmenu04-001.jpg,weapons,Weapons,left
+rwt03-001.jpg,weapons,Weapons,lower right
+wheel-a019.jpg,items,Items,
+wheel-a047.jpg,items,Objets,
+wheel-a051.jpg,items,Objets,
+wheel-a052.jpg,fishing,Pêche,
+wheel-a056.jpg,horse,Horse,
+wheel-a069.jpg,items,アイテム,
+wheel-a074.jpg,items,アイテム,
+wheel-a079.jpg,fishing,釣り,
+wheel-a088.jpg,fishing,釣り,
+wheel-b023.jpg,items,Items,
+wheel-b030.jpg,horse,Horse,
+wheel-c008.jpg,items,Items,
+wheel-c017.jpg,fishing,Fishing,
+wheel-c027.jpg,horse,Horse,
+wheel-c032.jpg,items,Items,
+wheel-c050.jpg,fishing,Fishing,
+wheel-c074.jpg,fishing,Pêche,
+wheel-d005.jpg,items,Items,
+wheel-d096.jpg,weapons,Weapons,lower right
+wheel-d098.jpg,weapons,Waffen,lower right
+wheel-g010.jpg,items,Items,
+wheel-g011.jpg,fishing,Fishing,
+wheel-y007.jpg,weapons,Weapons,lower right
+wheel-y010.jpg,weapons,Weapons,top
+wheel-i001.jpg,weapons,武器,upper left
+wheel-i004.jpg,weapons,武器,upper right
+wheel-i032.jpg,weapons,Weapons,upper left
+wheel-k032.jpg,weapons,武器,top
+wheel-l018.jpg,weapons,Weapons,top
+wheel-l022.jpg,weapons,Weapons,top
+wheel-l036.jpg,weapons,Weapons,left
+wheel-m017.jpg,weapons,Armes,top
+wheel-m032.jpg,weapons,Armes,left
+wheel-m046.jpg,weapons,Armes,left
+wheel-m086.jpg,weapons,Armes,lower left
+wheel-m094.jpg,weapons,武器,top
+wheel-m098.jpg,weapons,武器,left
+wheel-m105.jpg,weapons,武器,left
+wheel-m119.jpg,weapons,武器,lower left

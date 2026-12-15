@@ -1,11 +1,13 @@
-"""Detect an open menu independently of the highlighted item."""
+"""Detect an open menu and optionally follow its highlighted direction."""
 
 from dataclasses import dataclass
 
 import cv2
 import numpy as np
 
+from src.detection.dynamic import bounds
 from src.detection.scene_cnn import SceneModel
+from src.detection.wheel_marker import red_arc
 from src.games.vision import RadialMenu
 
 
@@ -14,10 +16,12 @@ SIZE = 240
 
 @dataclass(frozen=True)
 class WheelReading:
-    """Visibility and outline similarity for a single preview or capture cycle."""
+    """A highlight is provisional. A stable direction is emitted once at closure."""
 
     visible: bool
     similarity: float
+    highlight: str | None = None
+    selection: str | None = None
 
 
 def _pixels(image):
@@ -62,6 +66,14 @@ def wheel_geometry(edges):
 class RadialDetector:
     """Pause item recognition as soon as the menu appears and debounce its disappearance."""
 
+    @classmethod
+    def from_pack(cls, pack):
+        """Resolve the same per-game assets for live capture and local previews."""
+        cfg = pack.feedback.radial
+        reference = pack.visual(cfg.reference) if cfg.reference else None
+        model = pack.visual_model(cfg.model, pack.defaults.radial.model) if cfg.model else None
+        return cls(cfg, reference, model_path=model)
+
     def __init__(self, config: RadialMenu, reference=None, *, model_path=None):
         self.config = config
         self.reset()
@@ -87,12 +99,29 @@ class RadialDetector:
         """Clear visibility and any partial closure on focus loss."""
         self.visible = False
         self._misses = 0
+        self._highlight = None
+        self._stable = None
+
+    def inspect_window(self, image):
+        """Extract the same capture as the desktop from a full game screenshot."""
+        if self.config.region:
+            x, y, w, h = bounds((0, 0, *image.size), self.config.region)
+        else:
+            w = h = min(image.size)
+            x, y = (image.width - w) // 2, (image.height - h) // 2
+        return self.inspect(image.crop((x, y, x + w, y + h)))
 
     def inspect(self, image):
         """Measure a screenshot without affecting the live session."""
         if self.classifier is not None:
-            index, score = self.classifier.predict(image)
-            return WheelReading(index == 0, score)
+            # Use a single capture for the banner, cursor and smaller CNN input.
+            view = image
+            if self.config.model_region:
+                x, y, w, h = bounds((0, 0, *image.size), self.config.model_region)
+                view = image.crop((x, y, x + w, y + h))
+            index, score = self.classifier.predict(view)
+            highlight = red_arc(image) if index == 0 and self.config.tracks_marker else None
+            return WheelReading(index == 0, score, highlight)
         edges = _edges(_pixels(image))
         if self.outline is None:
             score = wheel_geometry(edges)
@@ -105,13 +134,18 @@ class RadialDetector:
         return WheelReading(similarity >= self.config.open_threshold, similarity)
 
     def update(self, image):
-        """Wait for two consecutive closed frames before resuming the game view."""
+        """Require two equal highlights followed by two closed frames for a selection."""
         reading = self.inspect(image)
         if reading.visible:
+            repeated = not self._misses and self._highlight == reading.highlight
+            self._stable = reading.highlight if repeated else None
+            self._highlight = reading.highlight
             self.visible = True
             self._misses = 0
         elif self.visible:
             self._misses += 1
             if self._misses >= 2:
+                selection = self._stable
                 self.reset()
-        return WheelReading(self.visible, reading.similarity)
+                return WheelReading(False, reading.similarity, selection=selection)
+        return WheelReading(self.visible, reading.similarity, self._highlight)
