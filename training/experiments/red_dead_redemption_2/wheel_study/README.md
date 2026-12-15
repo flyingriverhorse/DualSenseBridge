@@ -2,7 +2,7 @@
 
 **Question.** Is a selection wheel visible? A positive answer pauses item changes until the wheel closes. It has no information about the selected slot. Recognition of a held map happens separately.
 
-[Frame gallery](../../gameplay/gallery/index.html#red_dead_redemption_2/menu/rmenu04-001.jpg) · [Screenshots and sources](../csv/wheels.csv) · [Reviewed active tabs](../csv/wheel_tabs.csv) · [Results](evaluation/summary.json)
+[Screenshots and sources](../csv/wheels.csv) · [Reviewed active tabs](../csv/wheel_tabs.csv) · [Results](evaluation/summary.json)
 
 ## Data and results
 

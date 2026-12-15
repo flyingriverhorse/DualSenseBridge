@@ -4,7 +4,7 @@
 
 ## What the two answers mean
 
-Look at the [open wheel in the gallery](../gameplay/gallery/index.html#red_dead_redemption_2/menu/rmenu04-001.jpg). The wheel model says **Open**. The map model says **No map**. In the CSV this is recorded as `open` and `unknown`. Both are correct. Choosing a menu entry does not prove which object the character actually picked up.
+Look at [this open wheel](images/rmenu04-001.jpg). The wheel model says **Open**. The map model says **No map**. In the CSV this is recorded as `open` and `unknown`. Both are correct. Choosing a menu entry does not prove which object the character actually picked up.
 
 ## Original set
 
