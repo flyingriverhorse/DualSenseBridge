@@ -119,3 +119,89 @@ class RadialMenu:
             open_threshold=number(values["open_threshold"], .1, 1, "Wheel threshold"),
             require_match=flag(values["require_match"]),
         )
+
+
+@dataclass(frozen=True)
+class Choice:
+    """The visible game state and the controller preset associated with it."""
+
+    name: str
+    preset: str
+
+    def item(self):
+        return {"name": self.name, "preset": self.preset}
+
+
+@dataclass(frozen=True)
+class Example(Choice):
+    """A local crop used to match a first-person view across frames."""
+
+    image: str
+
+
+def _choices(entries, *, samples=False):
+    if not isinstance(entries, list):
+        raise ValueError("Expected a list of first-person labels.")
+    if samples and len(entries) > 32:
+        raise ValueError("Use up to 32 reference images or train a first-person model.")
+    choices = []
+    for row in entries:
+        if not isinstance(row, dict):
+            raise ValueError("Provide a name and a preset for each game state.")
+        name, preset = label(row.get("name")), label(row.get("preset"), "preset")
+        if samples:
+            choices.append(Example(name, preset, visual_name(row.get("image"))))
+        else:
+            if any(other.name.casefold() == name.casefold() for other in choices):
+                raise ValueError("Choose a different name for each model class.")
+            choices.append(Choice(name, preset))
+    return tuple(choices)
+
+
+@dataclass(frozen=True)
+class Equipment:
+    """First-person recognition from learned views or a game-specific RGB model."""
+
+    enabled: bool = False
+    region: tuple = ()
+    samples: tuple = ()
+    model: str = ""
+    classes: tuple = ()
+    input_size: tuple = (160, 128)
+    confidence: float = .85
+
+    @property
+    def configured(self):
+        return bool(self.region and (self.samples or self.model))
+
+    def as_dict(self):
+        if not self.configured:
+            return {"enabled": False}
+        return dict(enabled=self.enabled, region=list(self.region),
+                    samples=[asdict(s) for s in self.samples], model=self.model,
+                    classes=[asdict(c) for c in self.classes], input_size=list(self.input_size),
+                    confidence=self.confidence)
+
+    def override(self, section):
+        """A personal override may disable recognition and retain all examples and model metadata."""
+        if not isinstance(section, dict):
+            raise ValueError("Invalid first-person settings.")
+        enabled = flag(section.get("enabled", self.enabled))
+        if not enabled and not self.configured and set(section) <= {"enabled"}:
+            return self
+        samples = _choices(section["samples"], samples=True) if "samples" in section else self.samples
+        classes = _choices(section["classes"]) if "classes" in section else self.classes
+        model = section.get("model", self.model)
+        if not isinstance(model, str) or (model and not re.fullmatch(r"[\w-][\w.-]*\.onnx", model)):
+            raise ValueError("Choose an ONNX file beside the game profile.")
+        if bool(model) != bool(classes):
+            raise ValueError("Specify the model and its ordered classes together.")
+        if not samples and not model:
+            raise ValueError("Add a first-person example or a model.")
+        size = section.get("input_size", self.input_size)
+        if (not isinstance(size, (list, tuple)) or len(size) != 2
+                or not all(type(v) is int and 32 <= v <= 512 for v in size)):
+            raise ValueError("Use integer model dimensions between 32 and 512.")
+        return Equipment(enabled=enabled, region=rectangle(section.get("region", self.region)),
+                         samples=samples, model=model, classes=classes, input_size=tuple(size),
+                         confidence=number(section.get("confidence", self.confidence), .5, 1, "Confidence"))

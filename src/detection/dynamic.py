@@ -14,6 +14,7 @@ from src.games.feedback import Feedback
 from src.games.vision import Area, rectangle, visual_name
 from src.detection.hud_cnn import CnnModel, candidate
 from src.detection.hud_model import HudModel
+from src.detection.stability import StableMatch
 
 
 def bounds(client, region):
@@ -125,7 +126,8 @@ class Pack:
     @property
     def needs_capture(self):
         """Controller-only profiles have no reason to create a screen capture thread."""
-        return self.uses_icons or self.feedback.driving or self.feedback.radial.enabled
+        return (self.uses_icons or self.feedback.driving
+                or self.feedback.radial.enabled or self.feedback.equipment.enabled)
 
     @property
     def can_switch(self):
@@ -259,7 +261,7 @@ def shape_match(icon, shapes):
     return shape, score
 
 
-class Detector:
+class Detector(StableMatch):
     def __init__(self, pack):
         self.templates = [(item, signature(pack.image(item))) for item in pack.items]
         self.hud = pack.hud
@@ -274,8 +276,7 @@ class Detector:
         self.reset()
 
     def reset(self):
-        self.active = self.previous = None
-        self.last_seen = 0
+        super().reset()
         self.location = ""
 
     def match(self, image):
@@ -320,10 +321,4 @@ class Detector:
                 self.location = "HUD conflict"
             candidate = None
             score = max((score for _, _, score in results), default=0.)
-        if candidate and candidate == self.previous:
-            self.active = candidate
-            self.last_seen = now
-        elif now - self.last_seen >= 1:
-            self.active = None
-        self.previous = candidate
-        return self.active, score
+        return self.accept(candidate, score, now)

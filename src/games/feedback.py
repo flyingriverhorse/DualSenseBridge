@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from src.controller.mapping import XBOX
-from src.games.vision import RadialMenu, read_areas
+from src.games.vision import Equipment, RadialMenu, read_areas
 
 # The two extra bits exist only in the match mask. The gamepad report is never changed.
 LT, RT = 1 << 16, 1 << 17
@@ -75,6 +75,7 @@ class Feedback:
     hud: bool = True
     hud_regions: tuple = ()
     radial: RadialMenu = RadialMenu()
+    equipment: Equipment = Equipment()
 
     @classmethod
     def from_game(cls, profile):
@@ -122,6 +123,8 @@ class Feedback:
             hud=_flag(icons, "enabled", self.hud),
             hud_regions=read_areas(icons["regions"]) if "regions" in icons else self.hud_regions,
             radial=self.radial.override(detection["radial"]) if "radial" in detection else self.radial,
+            equipment=(self.equipment.override(detection["equipment"])
+                       if "equipment" in detection else self.equipment),
         )
 
     def as_dict(self):
@@ -137,18 +140,24 @@ class Feedback:
             "driving": {"enabled": self.driving, "preset": self.drive_preset},
             "hud": {"enabled": self.hud, "regions": [a.as_dict() for a in self.hud_regions]},
             "radial": self.radial.as_dict(),
+            "equipment": self.equipment.as_dict(),
         }
 
     @property
     def visuals(self):
         """Names of visual crops retained by the current settings, including disabled sources."""
-        return {self.radial.reference} if self.radial.configured else set()
+        names = {s.image for s in self.equipment.samples}
+        if self.radial.configured:
+            names.add(self.radial.reference)
+        return names
 
     def validate_presets(self, presets):
         """Report unknown effects before starting the capture thread or input rules."""
         names = [self.drive_preset] if self.driving else []
         if self.radial.enabled:
             names.extend(p for p in self.radial.slots if p is not None)
+        if self.equipment.enabled:
+            names.extend(c.preset for c in self.equipment.classes + self.equipment.samples)
         if self.controller:
             names.extend(p for _, press, hold in self.bindings for p in (press, hold))
         for name in names:
