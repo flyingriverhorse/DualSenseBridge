@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from hud_model import HudModel
+from src.detection.hud_model import HudModel
 
 
 @pytest.mark.parametrize(

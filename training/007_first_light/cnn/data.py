@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 import numpy as np
 from PIL import Image
 
-from src.hud_cnn import HEIGHT, WIDTH
+from src.detection.hud_cnn import HEIGHT, WIDTH
 
 ROOT = Path(__file__).resolve().parent
 SPLITS = ("train", "validation", "test")

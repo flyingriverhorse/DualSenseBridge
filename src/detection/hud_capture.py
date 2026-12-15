@@ -7,9 +7,9 @@ import time
 
 from PIL import Image, ImageGrab
 
-from dynamic import bounds, Detector
-from driving import CarDetector, DrivingState
-from game_watch import foreground_exe
+from src.detection.dynamic import bounds, Detector
+from src.detection.driving import CarDetector, DrivingState
+from src.windows.game_watch import foreground_exe
 
 
 def capture_status(exe, current):

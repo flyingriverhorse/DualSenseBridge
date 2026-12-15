@@ -8,11 +8,11 @@ import pytest
 
 import vgamepad as vg
 from conftest import dualsense_input
-import dualsense_reader as r
-import engine as eng
-import hiding
-import mapping as m
-import output as o
+from src.controller import dualsense_reader as r
+from src.controller import engine as eng
+from src.windows import hiding
+from src.controller import mapping as m
+from src.controller import output as o
 
 
 class ScriptedController:
@@ -142,7 +142,7 @@ def test_remap_deadzone_and_gyro_in_the_loop(run):
 @pytest.mark.parametrize("bus,start", [("usb", 1), ("bt", 3)])
 def test_hud_free_combo_follows_mapping_and_restores_base_in_output_reports(run, bus, start):
     """Observe actual trigger packets from the loop while Square is remapped to RB."""
-    from feedback import Feedback
+    from src.games.feedback import Feedback
 
     e, ctrl = run(bus)
     e.set_mapping({"remap": {"Square": "RB"}})

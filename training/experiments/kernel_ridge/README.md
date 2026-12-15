@@ -30,7 +30,7 @@ The feature vector has 24 normalized cells and 1.5 times the natural logarithm o
 
 [train.py](train.py) uses NumPy to solve a regularized linear system with a radial basis kernel. Each row of the target matrix marks the expected preset with a 1. The six labeled vectors produce a 6 × 6 similarity matrix. The kernel is `exp(-0.8 × squared_distance)`. Solving `(K + 0.04 I) × alpha = targets` yields six coefficients for each of three groups. There is no random initialization, gradient descent or training epoch.
 
-The exported ONNX graph uses Gemm, Exp and MatMul. [OpenCV inference](../../../src/hud_model.py) compares a new icon with all six training examples. The largest score, clipped to 0–1, must reach 0.55 and lead the second by 0.15. Scores are uncalibrated. The checks are regression examples and cannot establish accuracy on unseen sessions.
+The exported ONNX graph uses Gemm, Exp and MatMul. [OpenCV inference](../../../src/detection/hud_model.py) compares a new icon with all six training examples. The largest score, clipped to 0–1, must reach 0.55 and lead the second by 0.15. Scores are uncalibrated. The checks are regression examples and cannot establish accuracy on unseen sessions.
 
 ## Reproduce from the repository root
 

@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-import profile_editor as pe
+from src.games import profile_editor as pe
 
 ZONE_W, STRIP_H, BAR_H = 23, 52, 32
 COLORS = {"resist": "#3d7bd9", "vibrate": "#e08a2c", "snap": "#c94040", "": "#e6e9ef"}
@@ -210,7 +210,7 @@ class EditorTab(ttk.Frame):
     def load(self, key):
         if key is None:
             return
-        from bridge_profiles import resolve_profile
+        from src.games.bridge_profiles import resolve_profile
         try:
             r = resolve_profile(self.profiles(), key)
         except SystemExit as e:                 # unknown preset in a hand-edited profiles.json

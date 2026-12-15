@@ -17,7 +17,9 @@ my_game/
   preview-a01.pgm
   src/
     __init__.py
-    hud_cnn.py
+    detection/
+      __init__.py
+      hud_cnn.py
   cnn/
     __init__.py
     config.json
@@ -60,7 +62,7 @@ my_game/
 | `cnn/requirements-cuda.txt` | Selects the CUDA build of PyTorch and its package index. | Install in a separate environment for GPU training. |
 | `presets.json` | A list of available effect IDs from the repository's [profiles.json](../profiles.json). | Look up IDs here. Adding a name to this copy cannot create a new effect in the app. |
 | `cnn/config.json` | Holds the folder ID, game executable, base preset, normalized search region and ordered classes. | Edit in [step 1](01-setup.md) and [step 3](03-prepare-images.md). Finalize it before preparation. |
-| `src/__init__.py` and `cnn/__init__.py` | Empty markers that let Python find the local modules by package name. | Leave in place. Run commands from the project root. |
+| `src/__init__.py`, `src/detection/__init__.py` and `cnn/__init__.py` | Empty markers that let Python find the local modules by package name. | Leave in place. Run commands from the project root. |
 
 ## Collect and prepare
 
@@ -71,7 +73,7 @@ my_game/
 | `labels-draft.csv` | An optional list of screenshot names with blank session and label fields. | The PowerShell helper in step 2 creates it. Only completed rows in `labels.csv` enter preparation. |
 | `splits.csv` | Assigns each `session` to `train`, `validation` or `test`. | You decide the groups in [step 4](04-split-and-rebuild.md). |
 | `cnn/data.py` | Checks settings, reads both tables, joins labels to sessions and verifies prepared records and grids. | The starter supplies a [local reader](starter/data.py) so private images need no publisher or web address. |
-| `src/hud_cnn.py` | Finds one bright shape, fits it on the grid, runs OpenCV and applies the confidence rule. | Copied from the [desktop code](../src/hud_cnn.py). Changing one copy alone breaks agreement. |
+| `src/detection/hud_cnn.py` | Finds one bright shape, fits it on the grid, runs OpenCV and applies the confidence rule. | Copied from the [desktop code](../src/detection/hud_cnn.py). Changing one copy alone breaks agreement. |
 | `cnn/prepare.py` | Crops a full frame, locates a shape, encodes the grayscale grid as PGM and audits a complete dataset against its originals. | Run `python -m cnn.prepare` with a source and `--output`, or with `screenshots --audit`. |
 | `preview-<id>.pgm` | An optional single-image preview for a visual check. | You choose this path in step 3. It stays outside the training data. |
 | `cnn/local.py` | Reads your local selection, builds the dataset and later packages a reviewed export. | The starter copies [the local commands](starter/local.py). Run `prepare` in step 4 and `package` in step 7. |
@@ -117,7 +119,7 @@ Keep each run's files together. For CPU the default location of the three result
 | `package/profiles/<game>/profile.json` | Supplies the process mapping, base effect, `cnn` classifier type, search region and output order. |
 | `package/profiles/<game>/model.onnx` | A checked copy of the selected export. Keep it beside the JSON with this exact name. |
 
-[Step 7](07-use-the-model.md) shows where to place the pair. In the repository, [bridge_profiles.py](../src/bridge_profiles.py) discovers game folders. [dynamic_tab.py](../src/dynamic_tab.py) connects a game process to its profile. [dynamic.py](../src/dynamic.py) manages personal matches, model decisions and the delay before switching.
+[Step 7](07-use-the-model.md) shows where to place the pair. In the repository, [bridge_profiles.py](../src/games/bridge_profiles.py) discovers game folders. [dynamic_tab.py](../src/ui/dynamic_tab.py) connects a game process to its profile. [dynamic.py](../src/detection/dynamic.py) manages personal matches, model decisions and the delay before switching.
 
 The [optional worked example's file map](examples/007_first_light/files.md) covers the archived publisher records, reviewed source images, gallery, tests and comparison tools. Those files belong to that example and are not needed to train from your own local screenshots.
 

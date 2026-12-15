@@ -5,8 +5,8 @@ import os
 
 import pytest
 
-from bridge_profiles import profiles_path, read_profiles, resolve_profile
-from output import effect_from_dict, MAKERS
+from src.games.bridge_profiles import profiles_path, read_profiles, resolve_profile
+from src.controller.output import effect_from_dict, MAKERS
 
 PROFILES = read_profiles()
 GAMES = [k for k in PROFILES if not k.startswith("_")]

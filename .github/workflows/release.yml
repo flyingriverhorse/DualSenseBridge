@@ -49,7 +49,7 @@ jobs:
           pyinstaller --noconfirm --clean --onefile --windowed --uac-admin
           --name DualSenseBridge --icon assets/icon.ico
           --add-data "profiles.json;." --add-data "profiles;profiles" --add-data "assets/icon.ico;assets"
-          --paths src --paths vendor
+          --paths . --paths vendor
           --hidden-import vgamepad --hidden-import vgamepad.win
           --hidden-import vgamepad.win.virtual_gamepad --hidden-import vgamepad.win.vigem_client
           --hidden-import vgamepad.win.vigem_commons

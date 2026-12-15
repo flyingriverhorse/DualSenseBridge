@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from bridge_profiles import game_folders
-from dynamic import Pack
-import hud_capture
+from src.games.bridge_profiles import game_folders
+from src.detection.dynamic import Pack
+from src.detection import hud_capture
 
 
 def drive_only(tmp_path):

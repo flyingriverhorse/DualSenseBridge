@@ -82,7 +82,7 @@ Expect `(20, 40)` because arrays list rows before columns. At training time each
 
 ## If the crop fails
 
-The current [shared extractor](../src/hud_cnn.py) has specific limits. Measure the shape relative to the **search rectangle**. The app needs the rectangle to be at least eight pixels wide and eight pixels high at your playing resolution.
+The current [shared extractor](../src/detection/hud_cnn.py) has specific limits. Measure the shape relative to the **search rectangle**. The app needs the rectangle to be at least eight pixels wide and eight pixels high at your playing resolution.
 
 | Check | Current behavior |
 | --- | --- |

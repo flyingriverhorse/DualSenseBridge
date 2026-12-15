@@ -7,12 +7,12 @@ from tkinter import filedialog, ttk
 
 from PIL import Image, ImageTk
 
-from bridge_profiles import game_folders
-from dynamic import Pack, Detector, bounds, hud_icon
-from feedback_panel import FeedbackPanel
-from game_watch import foreground_exe, known_games
-from hud_capture import Monitor, capture_once, capture_status
-from output import effect_from_dict
+from src.games.bridge_profiles import game_folders
+from src.detection.dynamic import Pack, Detector, bounds, hud_icon
+from src.ui.feedback_panel import FeedbackPanel
+from src.windows.game_watch import foreground_exe, known_games
+from src.detection.hud_capture import Monitor, capture_once, capture_status
+from src.controller.output import effect_from_dict
 
 
 class DynamicTab(ttk.Frame):

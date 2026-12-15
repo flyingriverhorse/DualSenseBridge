@@ -11,7 +11,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
-sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(2)     # real pixel coordinates
@@ -20,8 +20,8 @@ except Exception:
 
 from PIL import ImageGrab  # noqa: E402
 
-import app  # noqa: E402
-from feedback import Feedback  # noqa: E402
+from src.ui import app  # noqa: E402
+from src.games.feedback import Feedback  # noqa: E402
 
 # Keep the demo's per-game settings and button rules separate from the user's profiles.
 demo_dir = tempfile.TemporaryDirectory(prefix="dsb-screenshots-")
@@ -44,7 +44,7 @@ with open(app.USER_PROFILES, "w") as f:
                                   "L2": {"mode": "feedback", "start": 1, "strength": 2},
                                   "R2": {"mode": "slope", "start": 1, "end": 8, "start_strength": 1,
                                          "end_strength": 7}}}, f)
-import game_watch  # noqa: E402
+from src.windows import game_watch  # noqa: E402
 game_watch.foreground_exe = lambda: None
 
 

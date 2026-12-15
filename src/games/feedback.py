@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from mapping import XBOX
+from src.controller.mapping import XBOX
 
 # The two extra bits exist only in the match mask. The gamepad report is never changed.
 LT, RT = 1 << 16, 1 << 17

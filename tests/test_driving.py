@@ -3,7 +3,7 @@
 import numpy as np
 from PIL import Image
 
-from driving import CarDetector, DrivingState, in_driving_view
+from src.detection.driving import CarDetector, DrivingState, in_driving_view
 
 
 def test_camera_geometry_rejects_closeups_traffic_and_off_center_cars():

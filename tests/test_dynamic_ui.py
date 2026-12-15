@@ -10,11 +10,11 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows desktop
 def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
     import tkinter as tk
     from PIL import Image, ImageDraw
-    from bridge_profiles import read_profiles
-    from dynamic_tab import DynamicTab
-    from engine import Engine
-    from hud_capture import Monitor
-    from output import effect_from_dict
+    from src.games.bridge_profiles import read_profiles
+    from src.ui.dynamic_tab import DynamicTab
+    from src.controller.engine import Engine
+    from src.detection.hud_capture import Monitor
+    from src.controller.output import effect_from_dict
 
     root = tk.Toplevel(tk_window)
     root.withdraw()
@@ -42,7 +42,7 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
             tab.learn()
         assert len(tab.pack_data.items) == 2, tab.note.get()
         monkeypatch.setattr(Monitor, "start", lambda self: None)
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "sample.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "sample.exe")
         tab.enabled.set(True)
         tab.toggle()
         tab.tick("sample.exe", True)
@@ -54,11 +54,11 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
             monitor.observe(crop, i + .15)
             tab.tick("sample.exe", True)
             assert engine._triggers(5)[1] == effect_from_dict(profiles["_presets"][preset]["R2"])
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.tick("sample.exe", True)
         assert engine._item is None and "background" in tab.live.get()
         assert "Last match" in tab.live.get() and "light_all" in tab.live.get()
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "sample.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "sample.exe")
         monitor.observe(None, 2)
         tab.tick("sample.exe", True)
         assert "Last" in tab.live.get() and "light_all" in tab.live.get()
@@ -92,7 +92,7 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         assert switch.instate(["selected"])
         tab.tick("007firstlight.exe", True)
         assert tab.monitor is not None
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
         tab.tick("007firstlight.exe", True)
         assert engine._melee == (tab.effects["melee_hits"], tab.effects["melee_swing"])
         assert engine._item == tab.effects["off"]
@@ -109,10 +109,10 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         assert engine._item == tab.effects["gun_auto"] and engine._melee is not None
         tab.monitor.driving.observe(.62, 3)
         tab.monitor.driving.observe(.65, 3.4)
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.tick("007firstlight.exe", True)
         assert engine._item is None and engine._melee is None
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
         tab.monitor.observe(None, 4)
         assert not tab.monitor.driving.active
         tab.monitor.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
@@ -122,13 +122,13 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         assert tab.monitor is None
         assert engine._melee is None
         assert not tab.load("007firstlight.exe").enabled
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.countdown(0)
         assert tab.pending is not None and "Waiting" in tab.note.get()
         tab.cancel()
         assert tab.pending is None
         captures = []
-        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
+        monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
         monkeypatch.setattr(tab, "capture", lambda: captures.append("ready"))
         tab.countdown(0)
         assert captures == ["ready"]

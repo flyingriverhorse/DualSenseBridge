@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.hud_cnn import CnnModel, MIN_CONFIDENCE
+from src.detection.hud_cnn import CnnModel, MIN_CONFIDENCE
 
 from .data import ROOT, SPLITS, UNKNOWN, configuration, read_grid, read_records
 

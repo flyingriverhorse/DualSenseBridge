@@ -35,7 +35,7 @@ The four numbers in [config.json](../../../training/007_first_light/cnn/config.j
 | Width | 0.28 × 1024 | 287 |
 | Height | 0.23 × 576 | 132 |
 
-[prepare.extract](../../../training/007_first_light/cnn/prepare.py) crops that rectangle, then asks the shared [candidate function](../../../src/hud_cnn.py) for a single connected shape. In this example the shape starts 141 pixels across and 64 pixels down inside the search area. Adding the crop origin gives (858, 502) in the full frame. The CSV stores the full-frame coordinates.
+[prepare.extract](../../../training/007_first_light/cnn/prepare.py) crops that rectangle, then asks the shared [candidate function](../../../src/detection/hud_cnn.py) for a single connected shape. In this example the shape starts 141 pixels across and 64 pixels down inside the search area. Adding the crop origin gives (858, 502) in the full frame. The CSV stores the full-frame coordinates.
 
 ### B. Find a connected shape
 
@@ -57,7 +57,7 @@ For `qd03-106`, the first threshold finds one suitable 113 × 37 shape. Its mask
 
 ### C. Scale and center it
 
-[icon_grid](../../../src/hud_cnn.py) leaves at least one black pixel on each side of a 40 × 20 canvas. The usable area is 38 × 18. The shape keeps its proportions.
+[icon_grid](../../../src/detection/hud_cnn.py) leaves at least one black pixel on each side of a 40 × 20 canvas. The usable area is 38 × 18. The shape keeps its proportions.
 
 ```text
 scale = min(38 / 113, 18 / 37) = 0.33628…

@@ -124,7 +124,7 @@ class AudioHaptics(threading.Thread):
         self._hd_tail = np.zeros((len(self._hd_taps) - 1, 2), dtype=np.float32)
         self._phase = [0.0, 0.0]
         # HD haptics over Bluetooth: filled here, sent by the engine thread
-        from bt_haptics import BtHapticStream
+        from src.haptics.bt_haptics import BtHapticStream
         self.bt = BtHapticStream()
         self.bt_wanted = False            # set by the engine (DualSense on Bluetooth + HD chosen)
 

@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from src.hud_cnn import CnnModel, candidate, decode, icon_grid
+from src.detection.hud_cnn import CnnModel, candidate, decode, icon_grid
 
 
 @pytest.mark.parametrize("brightness, level", [(250, 190), (174, 130), (100, 100)])
@@ -59,7 +59,7 @@ def test_refuse_non_grayscale_and_wrong_sized_tensors():
 
 def test_recorded_screenshots_reproduce_app_decisions(tmp_path):
     """Replay the actual application crop on every selected source including every error."""
-    from dynamic import Detector, Pack, bounds
+    from src.detection.dynamic import Detector, Pack, bounds
 
     root = Path(__file__).resolve().parents[1]
     training = root / "training/007_first_light/cnn"

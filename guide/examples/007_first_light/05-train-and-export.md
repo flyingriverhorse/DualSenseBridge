@@ -132,7 +132,7 @@ A [control experiment](../../../training/007_first_light/experiments/README.md#c
 
 [export.py](../../../training/007_first_light/cnn/export.py) converts the selected layers and weights to ONNX. The exported model accepts one float32 input with shape `[1, 1, 20, 40]` and returns four raw scores with shape `[1, 4]`.
 
-Before replacing the output file, the exporter checks the graph, writes a temporary ONNX file and opens it through [the app's OpenCV loader](../../../src/hud_cnn.py). For all 90 validation images it requires both of the following.
+Before replacing the output file, the exporter checks the graph, writes a temporary ONNX file and opens it through [the app's OpenCV loader](../../../src/detection/hud_cnn.py). For all 90 validation images it requires both of the following.
 
 - Each OpenCV score is within 0.0001 of the corresponding PyTorch score.
 - Both runtimes choose the same preset or both reject the input.

@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from bridge_profiles import game_folders, read_profiles
-from dynamic import Pack
-from engine import Engine
-from mapping import XBOX
+from src.games.bridge_profiles import game_folders, read_profiles
+from src.detection.dynamic import Pack
+from src.controller.engine import Engine
+from src.controller.mapping import XBOX
 
 
 def game(tmp_path, detection):

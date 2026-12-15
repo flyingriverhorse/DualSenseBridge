@@ -30,7 +30,7 @@ To repeat this run, follow the [007 worked example](../../../guide/examples/007_
 
 **HUD icons → Capture in 5 s** is optional. Use it when you want to teach the app a personal match. A saved template takes priority over a prediction. A custom region uses personal matching only. Saving a template changes local settings and leaves the trained weights alone.
 
-The [live detector](../../../src/dynamic.py) requires a known preset score of at least **0.80** on two consecutive matches. If it loses the match for about a second, it releases the temporary effect. The manual list has 24 suggestions. The model has only three feedback groups and one rejection class. [Driving and melee](../../../profiles/007_first_light/README.md) follow separate rules.
+The [live detector](../../../src/detection/dynamic.py) requires a known preset score of at least **0.80** on two consecutive matches. If it loses the match for about a second, it releases the temporary effect. The manual list has 24 suggestions. The model has only three feedback groups and one rejection class. [Driving and melee](../../../profiles/007_first_light/README.md) follow separate rules.
 
 ## Explore the gallery
 
@@ -103,7 +103,7 @@ P2
 
 ### 1. Find a single shape
 
-[config.json](config.json) defines the search region as fractions of the game window. Start at 70% of the width and 76% of the height. Search a rectangle 28% wide and 23% high. The same [image processing functions](../../../src/hud_cnn.py) are used when preparing the data and when playing.
+[config.json](config.json) defines the search region as fractions of the game window. Start at 70% of the width and 76% of the height. Search a rectangle 28% wide and 23% high. The same [image processing functions](../../../src/detection/hud_cnn.py) are used when preparing the data and when playing.
 
 The extractor takes the lowest of the three color channels at each pixel. This favors light neutral shapes over bright colored effects. It tries a threshold of 190 first, then 130 and 100 if necessary. At each level it groups touching pixels into shapes and checks their size, position, proportions and how much of the bounding box they fill.
 
@@ -360,9 +360,9 @@ Use the links below when you want to inspect or change a specific step.
 | [test_data.py](test_data.py) | Checks source integrity, split separation, paths, input reproduction and difficult crops. |
 | [test_training.py](test_training.py) | Tests training, device selection, export agreement, evaluation and the model in the game profile. |
 | [test_artifacts.py](test_artifacts.py) | Checks the experimental records, offline source parsing, gallery inputs, predictions and static site contents. |
-| [src/hud_cnn.py](../../../src/hud_cnn.py) | Shared crop selection, scaling, OpenCV inference and the 0.80 decision rule. |
-| [src/dynamic.py](../../../src/dynamic.py) | Applies saved templates, chooses the detector and tracks matches across frames. |
-| [src/bridge_profiles.py](../../../src/bridge_profiles.py) | Finds installed game profiles and overrides next to the executable. |
+| [src/detection/hud_cnn.py](../../../src/detection/hud_cnn.py) | Shared crop selection, scaling, OpenCV inference and the 0.80 decision rule. |
+| [src/detection/dynamic.py](../../../src/detection/dynamic.py) | Applies saved templates, chooses the detector and tracks matches across frames. |
+| [src/games/bridge_profiles.py](../../../src/games/bridge_profiles.py) | Finds installed game profiles and overrides next to the executable. |
 | [experiments/](../experiments/README.md) | Keeps the data collection tools, review sheets and alternative models outside this folder. |
 
 ## Troubleshooting

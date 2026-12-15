@@ -12,16 +12,16 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Uses Windows Tk
 
 @pytest.fixture
 def tab(tk_window, tmp_path, monkeypatch):
-    from bridge_profiles import read_profiles
-    from dynamic_tab import DynamicTab
-    from engine import Engine
-    from hud_capture import Monitor
+    from src.games.bridge_profiles import read_profiles
+    from src.ui.dynamic_tab import DynamicTab
+    from src.controller.engine import Engine
+    from src.detection.hud_capture import Monitor
 
     engine = Engine()
     engine.set_profile("base", b"left", b"right")
     engine._pad = SimpleNamespace(report=SimpleNamespace(wButtons=0, bLeftTrigger=0, bRightTrigger=0))
     monkeypatch.setattr(Monitor, "start", lambda self: None)
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "example.exe")
     widget = DynamicTab(tk_window, engine, read_profiles(), tmp_path)
     widget.pack()
     try:
@@ -32,9 +32,9 @@ def tab(tk_window, tmp_path, monkeypatch):
 
 
 def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypatch):
-    from mapping import XBOX
+    from src.controller.mapping import XBOX
 
-    monkeypatch.setattr("dynamic_tab.Monitor", lambda *_: pytest.fail("Started screen capture"))
+    monkeypatch.setattr("src.ui.dynamic_tab.Monitor", lambda *_: pytest.fail("Started screen capture"))
     tab.open_game("example.exe")
     pack = tab.pack_data
     pack.feedback = replace(pack.feedback, controller=True, bindings=(("RB", "light_all", "charge_hold"),))
@@ -50,14 +50,14 @@ def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypa
     assert engine._triggers(1)[:2] == tab.effects["light_all"]
     engine._update_melee(1.45)
     assert engine._triggers(1.45)[:2] == tab.effects["charge_hold"]
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
     tab.tick("example.exe", True)
     assert engine._melee is None and engine._triggers(1.46)[:2] == (b"left", b"right")
     for _ in range(2):
         tab.tick("example.exe", True)
         assert "RB" in tab.live.get() and "charge_hold" in tab.live.get()
         assert "background" in tab.live.get()
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "example.exe")
     tab.tick("example.exe", True)
     assert engine._melee
     tab.tick("example.exe", False)
@@ -86,10 +86,10 @@ def test_separate_driving_and_controller_sources_without_hud(tab, monkeypatch):
     tab.monitor.driving.observe(.8, 1.4)
     tab.tick("example.exe", True, pedal=True)
     assert tab.engine._item == tab.effects["driving_rough"] and tab.engine._melee is None
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "desktop.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "desktop.exe")
     tab.tick("example.exe", True)
     assert tab.engine._item is None and not tab.monitor.driving.active
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "example.exe")
     tab.tick("example.exe", True)
     assert tab.engine._melee and tab.engine._item is None
 
@@ -182,7 +182,7 @@ def test_feedback_controls_configure_an_executable_from_scratch(tab, monkeypatch
 
 def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monkeypatch):
     exe = "007firstlight.exe"
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: exe)
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
     tab.open_game(exe)
     panel = tab.options
     assert panel.driving.get() and panel.controller.get() and panel.hud.get()
@@ -200,7 +200,7 @@ def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monke
 
 
 def test_kept_rules_survive_edits_until_removed_and_clear_on_focus_loss(tab, monkeypatch):
-    from mapping import XBOX
+    from src.controller.mapping import XBOX
 
     tab.open_game("example.exe")
     panel = tab.options
@@ -228,7 +228,7 @@ def test_kept_rules_survive_edits_until_removed_and_clear_on_focus_loss(tab, mon
     engine._pad.report.wButtons = 0
     engine._update_melee(2)
     assert engine._triggers(2)[:2] == tab.effects["light_all"]
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
     tab.tick("example.exe", True)
     assert engine._triggers(3)[:2] == (b"left", b"right")
     assert "D-pad Right" in tab.live.get() and "light_all" in tab.live.get()
@@ -247,7 +247,7 @@ def test_missing_personal_icon_keeps_independent_sources_available(tab, driving,
     pack.region = [0, 0, .1, .1]
     pack.items.append({"name": "Lost", "icon": "icons/missing.png", "preset": "off"})
     started = []
-    monkeypatch.setattr("hud_capture.Monitor.start", lambda monitor: started.append(monitor))
+    monkeypatch.setattr("src.detection.hud_capture.Monitor.start", lambda monitor: started.append(monitor))
     tab.enabled.set(True)
     tab.toggle()
     tab.tick("example.exe", True)
@@ -263,8 +263,8 @@ def test_missing_personal_icon_keeps_independent_sources_available(tab, driving,
 
 
 def test_profile_editor_opens_per_game_settings(tab, tk_window, tmp_path):
-    from bridge_profiles import read_profiles
-    from editor_tab import EditorTab
+    from src.games.bridge_profiles import read_profiles
+    from src.ui.editor_tab import EditorTab
 
     editor = EditorTab(tk_window, tab.engine, read_profiles, str, str(tmp_path / "mine.json"),
                        lambda key: None, on_feedback=tab.select_feedback)
@@ -287,9 +287,8 @@ def test_app_stops_automatic_capture_until_a_dualsense_is_ready(tk_window, tmp_p
     """Run the desktop polling path without real settings, drivers, audio, tray or network."""
     import tkinter as tk
 
-    monkeypatch.chdir(tmp_path)  # app sets its working directory on import
-    import app
-    from engine import Engine
+    from src.ui import app
+    from src.controller.engine import Engine
 
     monkeypatch.setattr(app, "SETTINGS_DIR", str(tmp_path))
     monkeypatch.setattr(app, "SETTINGS_FILE", str(tmp_path / "settings.json"))
@@ -297,10 +296,10 @@ def test_app_stops_automatic_capture_until_a_dualsense_is_ready(tk_window, tmp_p
     monkeypatch.setattr(app, "load_settings", lambda: {"check_updates": False, "xbox": True})
     monkeypatch.setattr(app, "autostart_enabled", lambda: False)
     monkeypatch.setattr(app.App, "start_tray", lambda self: None)
-    monkeypatch.setattr("game_watch.GameWatcher.start", lambda self: None)
-    monkeypatch.setattr("audio_haptics.list_outputs", lambda: [])
-    monkeypatch.setattr("dynamic_tab.Monitor.start", lambda self: None)
-    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
+    monkeypatch.setattr("src.windows.game_watch.GameWatcher.start", lambda self: None)
+    monkeypatch.setattr("src.haptics.audio_haptics.list_outputs", lambda: [])
+    monkeypatch.setattr("src.ui.dynamic_tab.Monitor.start", lambda self: None)
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "example.exe")
     root = tk.Toplevel(tk_window)
     root.withdraw()
     monkeypatch.setattr(root, "after", lambda *args: None)

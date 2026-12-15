@@ -2,8 +2,8 @@
 
 import pytest
 
-import engine as eng
-from output import effect_off, effect_feedback, OFF_FLAG0, FLAG0_LEFT_TRIGGER, FLAG0_RIGHT_TRIGGER
+from src.controller import engine as eng
+from src.controller.output import effect_off, effect_feedback, OFF_FLAG0, FLAG0_LEFT_TRIGGER, FLAG0_RIGHT_TRIGGER
 
 
 class FakeDevice:
@@ -29,7 +29,7 @@ def xbox_on(x):
 
 def test_melee_tap_charge_and_release_restore_item(e):
     from types import SimpleNamespace
-    from mapping import XBOX
+    from src.controller.mapping import XBOX
     e._pad = SimpleNamespace(report=SimpleNamespace(wButtons=0, bLeftTrigger=0))
     e.set_item((b"base", b"item"))
     e.set_melee(((b"l", b"tap"), (b"l", b"heavy")))
@@ -54,7 +54,7 @@ def test_melee_tap_charge_and_release_restore_item(e):
 
 def test_melee_ignores_aim_and_cancels_when_disabled(e):
     from types import SimpleNamespace
-    from mapping import XBOX
+    from src.controller.mapping import XBOX
     e._pad = SimpleNamespace(report=SimpleNamespace(wButtons=XBOX["X"], bLeftTrigger=200))
     e.set_melee(((b"l", b"tap"), (b"l", b"heavy")))
     assert e._update_melee(1) == (0, 0)

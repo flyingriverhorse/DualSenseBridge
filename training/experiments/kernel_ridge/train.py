@@ -12,7 +12,7 @@ import onnx
 from onnx import helper, numpy_helper, TensorProto
 from PIL import Image
 
-from src.hud_model import features, HudModel
+from src.detection.hud_model import features, HudModel
 
 ROOT = Path(__file__).resolve().parent
 

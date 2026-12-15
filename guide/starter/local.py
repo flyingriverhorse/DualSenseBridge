@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 
-from src.hud_cnn import icon_grid
+from src.detection.hud_cnn import icon_grid
 
 from . import data, prepare
 from .data import PROJECT, ROOT, Record

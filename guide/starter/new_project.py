@@ -32,11 +32,12 @@ def create(folder: Path) -> None:
         ],
     }
     folder.mkdir(parents=True)
-    for name in ("screenshots", "src", "cnn"):
+    for name in ("screenshots", "src", "src/detection", "cnn"):
         (folder / name).mkdir()
-    for name in ("src", "cnn"):
+    for name in ("src", "src/detection", "cnn"):
         (folder / name / "__init__.py").touch()
-    copyfile(REPO / "src" / "hud_cnn.py", folder / "src" / "hud_cnn.py")
+    extractor = Path("src/detection/hud_cnn.py")
+    copyfile(REPO / extractor, folder / extractor)
     for name in ("requirements.txt", "requirements-cuda.txt"):
         copyfile(REFERENCE / name, folder / "cnn" / name)
     for name in ("prepare.py", "train.py", "evaluate.py", "export.py"):

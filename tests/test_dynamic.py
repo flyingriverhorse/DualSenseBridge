@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-import bridge_profiles
-from engine import Engine
+from src.games import bridge_profiles
+from src.controller.engine import Engine
 
 
 def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
@@ -25,7 +25,7 @@ def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
 
 
 def test_new_game_folders_are_discovered_without_code_changes(tmp_path, monkeypatch):
-    from game_watch import known_games
+    from src.windows.game_watch import known_games
 
     catalog = tmp_path / "profiles.json"
     catalog.write_text('{"_presets": {}, "off": {}}')
@@ -38,7 +38,7 @@ def test_new_game_folders_are_discovered_without_code_changes(tmp_path, monkeypa
 
 
 def test_shipped_catalog():
-    from game_watch import known_games
+    from src.windows.game_watch import known_games
 
     assert "007_first_light" in bridge_profiles.game_folders()
     assert known_games(bridge_profiles.read_profiles())["007firstlight.exe"] == "007_first_light"
@@ -46,7 +46,7 @@ def test_shipped_catalog():
 
 def test_second_game_loads_its_own_classifier_and_output_mapping(tmp_path):
     """Prove model discovery and preset assignment are independent of the executable."""
-    from dynamic import Detector, Pack
+    from src.detection.dynamic import Detector, Pack
 
     source = bridge_profiles.game_folders()["007_first_light"]
     game = tmp_path / "another"
@@ -74,7 +74,7 @@ def icon(vertical=False):
 
 
 def test_bounds():
-    from dynamic import bounds
+    from src.detection.dynamic import bounds
     assert bounds((-100, 50, 200, 80), (.5, .25, .4, .5)) == (0, 70, 80, 40)
     for bad in [(0, 0, 0, .2), (-.1, 0, .1, .2), (.9, 0, .2, .2)]:
         with pytest.raises(ValueError):
@@ -82,7 +82,7 @@ def test_bounds():
 
 
 def test_save_learn_switch_and_reset(tmp_path):
-    from dynamic import Pack, Detector
+    from src.detection.dynamic import Pack, Detector
     pack = Pack(tmp_path, "Example.exe")
     pack.region = (.3, .4, .1, .2)
     pack.learn("First", "bow", icon())
@@ -112,7 +112,7 @@ def test_save_learn_switch_and_reset(tmp_path):
 
 
 def test_reject_blank_ambiguous_and_unsafe(tmp_path):
-    from dynamic import Pack, Detector
+    from src.detection.dynamic import Pack, Detector
     with pytest.raises(ValueError):
         Pack(tmp_path, "../bad.exe")
     pack = Pack(tmp_path, "test.exe")
@@ -150,8 +150,8 @@ def test_engine_item_is_temporary():
 
 
 def test_monitor_loses_focus_and_recovers(tmp_path):
-    from dynamic import Pack
-    from hud_capture import Monitor
+    from src.detection.dynamic import Pack
+    from src.detection.hud_capture import Monitor
     pack = Pack(tmp_path, "example.exe")
     pack.region = (.3, .4, .1, .2)
     pack.learn("First", "bow", icon())
@@ -170,8 +170,8 @@ def test_monitor_loses_focus_and_recovers(tmp_path):
 
 
 def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
-    import hud_capture
-    from dynamic import Pack
+    from src.detection import hud_capture
+    from src.detection.dynamic import Pack
     pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     monitor = hud_capture.Monitor(pack)
     samples = []
@@ -198,8 +198,8 @@ def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
 
 
 def test_missing_car_model_preserves_hud_detection(tmp_path, monkeypatch):
-    import hud_capture
-    from dynamic import Pack
+    from src.detection import hud_capture
+    from src.detection.dynamic import Pack
     monitor = hud_capture.Monitor(Pack(tmp_path, "007firstlight.exe",
                                       bridge_profiles.game_folders()["007_first_light"]))
     def missing():
@@ -214,7 +214,7 @@ def test_missing_car_model_preserves_hud_detection(tmp_path, monkeypatch):
 
 
 def test_imported_templates_stay_local(tmp_path):
-    from dynamic import Pack, Detector
+    from src.detection.dynamic import Pack, Detector
     original = Pack(tmp_path / "source", "test.exe")
     original.region = (.3, .4, .1, .2)
     original.learn("First", "bow", icon())
@@ -229,8 +229,8 @@ def test_imported_templates_stay_local(tmp_path):
 
 
 def test_007_preconfigured_and_opt_in(tmp_path):
-    from dynamic import Pack, Detector
-    from game_watch import known_games
+    from src.detection.dynamic import Pack, Detector
+    from src.windows.game_watch import known_games
     catalog = bridge_profiles.read_profiles()
     exe = "007firstlight.exe"
     key = known_games(catalog)[exe]
@@ -252,7 +252,7 @@ def test_007_preconfigured_and_opt_in(tmp_path):
 
 
 def test_capture_waits_and_never_grabs_wrong_window(monkeypatch):
-    import hud_capture
+    from src.detection import hud_capture
     from types import SimpleNamespace
     calls = []
     user = SimpleNamespace(GetForegroundWindow=lambda: 1, IsIconic=lambda _: False)
@@ -264,7 +264,7 @@ def test_capture_waits_and_never_grabs_wrong_window(monkeypatch):
 
 
 def test_vehicle_capture_centers_square_and_discards_frame_on_focus_loss(monkeypatch):
-    import hud_capture
+    from src.detection import hud_capture
     import ctypes
     from ctypes import wintypes
     from types import SimpleNamespace
@@ -290,7 +290,7 @@ def test_vehicle_capture_centers_square_and_discards_frame_on_focus_loss(monkeyp
 
 
 def test_capture_fallback_skips_black_frame(monkeypatch):
-    import hud_capture
+    from src.detection import hud_capture
     from types import SimpleNamespace
     from PIL import ImageGrab
     screen = SimpleNamespace(grab=lambda box: SimpleNamespace(size=(32, 24), bgra=bytes(32 * 24 * 4)))
@@ -302,7 +302,7 @@ def test_capture_fallback_skips_black_frame(monkeypatch):
 
 
 def test_007_detector_responds_to_position_and_scale(tmp_path):
-    from dynamic import Pack, Detector
+    from src.detection.dynamic import Pack, Detector
     from PIL import ImageDraw
     pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     detector = Detector(pack)
@@ -317,7 +317,7 @@ def test_007_detector_responds_to_position_and_scale(tmp_path):
 
 
 def test_007_manual_override_then_model_abstention_and_load_failure(tmp_path, monkeypatch):
-    import dynamic
+    from src.detection import dynamic
     import cv2
     pack = dynamic.Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     glyph = icon()
@@ -339,7 +339,7 @@ def test_007_manual_override_then_model_abstention_and_load_failure(tmp_path, mo
 
 
 def test_bad_hud_does_not_break_refresh(tmp_path):
-    from dynamic import Pack
+    from src.detection.dynamic import Pack
     source = tmp_path / "source.json"
     source.write_text('{"hud": {"shapes": [{}]}}')
     with pytest.raises(ValueError):
@@ -348,7 +348,7 @@ def test_bad_hud_does_not_break_refresh(tmp_path):
 
 def game_crop(filename, region):
     """Use a real screenshot cropped at the same bounds as the Windows capture."""
-    from dynamic import bounds
+    from src.detection.dynamic import bounds
     root = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
     with Image.open(root / filename) as frame:
         x, y, w, h = bounds((0, 0, *frame.size), region)
@@ -357,8 +357,8 @@ def game_crop(filename, region):
 
 def test_007_replays_real_frames_and_releases_after_unknown(tmp_path):
     """Verify end-to-end template-free switching and the one-second timeout."""
-    from dynamic import Pack, Detector
-    from hud_cnn import CnnModel
+    from src.detection.dynamic import Pack, Detector
+    from src.detection.hud_cnn import CnnModel
 
     pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     detector = Detector(pack)
@@ -377,8 +377,8 @@ def test_007_replays_real_frames_and_releases_after_unknown(tmp_path):
 
 def test_pre_cnn_profile_still_uses_its_legacy_classifier(tmp_path):
     """A profile without the CNN flag keeps the original descriptor and weights."""
-    from dynamic import Pack, Detector
-    from hud_model import HudModel
+    from src.detection.dynamic import Pack, Detector
+    from src.detection.hud_model import HudModel
 
     archive = Path(__file__).resolve().parents[1] / "training/experiments/kernel_ridge/007_first_light"
     pack = Pack(tmp_path, "old.exe", archive / "profile.json")

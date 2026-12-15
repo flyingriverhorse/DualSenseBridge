@@ -61,7 +61,7 @@ In this example, tapping Square uses the X preset. Holding it for at least 0.38 
 
 ### Button rules
 
-- Use the **Xbox input** that the game receives after remapping in **Controls**. By default Square maps to X, Cross to A, L1 to LB and R1 to RB. The other names come from [the Xbox mapping](../src/mapping.py), plus `LT` and `RT` for the mapped triggers.
+- Use the **Xbox input** that the game receives after remapping in **Controls**. By default Square maps to X, Cross to A, L1 to LB and R1 to RB. The other names come from [the Xbox mapping](../src/controller/mapping.py), plus `LT` and `RT` for the mapped triggers.
 - **On press** uses the button name. **On hold** adds `_hold` to that exact name. Omit the hold entry to reuse the press preset. Each action also gives a short vibration. Controller reports sent to the game stay unchanged.
 - Join two different buttons with `+`. The pair wins over either single button when both are down. For ties, the first declared rule wins. Use only one order for a pair.
 - **Keep preset after release** adds the input to `keep_after_release`. Use it for a button that always selects the same slot. A different kept input replaces that selection. Temporary actions return to it. A confirmed HUD or driving match, loss of focus, disconnect or disabling the rules clears it. The selected slot exists only during play.

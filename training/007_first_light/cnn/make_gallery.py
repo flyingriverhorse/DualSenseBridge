@@ -8,7 +8,7 @@ from pathlib import Path
 from shutil import copyfile
 from urllib.parse import urlparse
 
-from src.hud_cnn import CnnModel, MIN_CONFIDENCE
+from src.detection.hud_cnn import CnnModel, MIN_CONFIDENCE
 
 from .data import ROOT, UNKNOWN, configuration, read_grid, read_records, Record
 from .evaluate import evaluate

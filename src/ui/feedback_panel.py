@@ -4,7 +4,7 @@ from dataclasses import replace
 import tkinter as tk
 from tkinter import ttk
 
-from feedback import BUTTONS, DEFAULT_BINDING, Feedback, button_mask
+from src.games.feedback import BUTTONS, DEFAULT_BINDING, Feedback, button_mask
 
 
 class BindingDialog(tk.Toplevel):

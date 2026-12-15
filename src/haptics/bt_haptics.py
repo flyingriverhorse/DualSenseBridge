@@ -18,7 +18,7 @@ independent implementation from its description, not a copy of its code.
 
 import numpy as np
 
-from output import bt_crc
+from src.controller.output import bt_crc
 
 REPORT_ID = 0x32
 REPORT_LEN = 142

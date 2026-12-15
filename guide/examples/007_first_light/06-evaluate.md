@@ -35,16 +35,16 @@ These are the [recorded reference results](../../../training/007_first_light/cnn
 
 ## Make a single prediction
 
-A prediction starts with one PGM and the matching class order from [config.json](../../../training/007_first_light/cnn/config.json). The model returns four raw scores. [decode](../../../src/hud_cnn.py) applies softmax so the values add up to one. It looks at the three known presets. If the best of these scores is below 0.80, the decision is `unknown`.
+A prediction starts with one PGM and the matching class order from [config.json](../../../training/007_first_light/cnn/config.json). The model returns four raw scores. [decode](../../../src/detection/hud_cnn.py) applies softmax so the values add up to one. It looks at the three known presets. If the best of these scores is below 0.80, the decision is `unknown`.
 
-This example uses the [same OpenCV class](../../../src/hud_cnn.py) as the app. It prints the filename, human label, model decision and highest known preset score.
+This example uses the [same OpenCV class](../../../src/detection/hud_cnn.py) as the app. It prints the filename, human label, model decision and highest known preset score.
 
 ```powershell
 @'
 import sys
 from importlib import import_module
 from pathlib import Path
-from src.hud_cnn import CnnModel
+from src.detection.hud_cnn import CnnModel
 
 data = import_module("training.007_first_light.cnn.data")
 folder = Path(sys.argv[1])

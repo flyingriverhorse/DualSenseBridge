@@ -97,13 +97,13 @@ jobs:
       - name: Ruff
         run: ruff check --select E4,E7,E9,F src scripts tests training .github/scripts
       - name: Formatting for training and model code
-        run: ruff format --check training src/hud_model.py src/hud_cnn.py tests/test_hud_model.py tests/test_hud_cnn.py .github/scripts
+        run: ruff format --check training src/detection/hud_model.py src/detection/hud_cnn.py tests/test_hud_model.py tests/test_hud_cnn.py .github/scripts
       - name: File size
         run: python .github/scripts/check_file_size.py
       - name: Type check the model pipeline
-        run: ty check --extra-search-path training/007_first_light training src/hud_model.py src/hud_cnn.py .github/scripts
+        run: ty check --extra-search-path training/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
       - name: Pyrefly
-        run: pyrefly check --search-path . --search-path training/007_first_light training src/hud_model.py src/hud_cnn.py .github/scripts
+        run: pyrefly check --search-path . --search-path training/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
       - name: Vulture
         # The named callback arguments are required by the tray and device APIs.
         run: vulture src training .github/scripts --min-confidence 80 --ignore-names it,in_data,time_info,led_number,user_data

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from src.hud_cnn import icon_grid
+from src.detection.hud_cnn import icon_grid
 
 from .. import data, prepare
 from ..collection.cnn_collect import inventory, source

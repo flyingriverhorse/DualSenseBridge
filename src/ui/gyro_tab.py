@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-import gyro as gy
+from src.controller import gyro as gy
 
 SIZE = 110
 

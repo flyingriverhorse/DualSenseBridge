@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-import output
-import profile_editor as pe
-from bridge_profiles import read_profiles, resolve_profile
+from src.controller import output
+from src.games import profile_editor as pe
+from src.games.bridge_profiles import read_profiles, resolve_profile
 
 
 @pytest.mark.parametrize("mode", pe.MODES)
@@ -106,7 +106,7 @@ class FakeDevice:
 
 @pytest.fixture
 def e():
-    import engine
+    from src.controller import engine
     x = engine.Engine()
     x._info = {"model": "dualsense", "path": b"p"}
     x._device = FakeDevice()
@@ -149,7 +149,7 @@ def test_a_new_game_gets_its_own_profile(tmp_path):
                        exes=r"D:\Steam\common\Indie\IndieShooter.exe")
     merged = pe.merge(read_profiles(), pe.load_user(path))
     assert pe.user_games(merged) == {"indieshooter.exe": key}
-    import game_watch
+    from src.windows import game_watch
     assert game_watch.known_games(merged)["indieshooter.exe"] == key
 
 
@@ -158,7 +158,7 @@ def test_your_profile_can_take_over_a_built_in_game(tmp_path):
     built_in = read_profiles()["007_first_light"]["_exe"][0]
     key = pe.save_user(path, "007 heavier", None, {"mode": "feedback", "strength": 8}, exes=[built_in])
     merged = pe.merge(read_profiles(), pe.load_user(path))
-    import game_watch
+    from src.windows import game_watch
     assert game_watch.known_games(merged)[built_in] == key
 
 

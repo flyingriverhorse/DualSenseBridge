@@ -7,13 +7,13 @@ from pathlib import Path
 
 
 def profiles_path():
-    """Next to the .exe (editable) if present, else the copy bundled inside it, else next to this file."""
+    """Next to the .exe (editable) if present, else the copy bundled inside it, else the repository root."""
     if getattr(sys, "frozen", False):
         beside = os.path.join(os.path.dirname(sys.executable), "profiles.json")
         if os.path.exists(beside):
             return beside
         return os.path.join(sys._MEIPASS, "profiles.json")
-    return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "profiles.json"))
+    return str(Path(__file__).resolve().parents[2] / "profiles.json")
 
 
 def game_folders():

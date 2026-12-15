@@ -4,8 +4,8 @@ import pytest
 
 import vgamepad as vg
 from conftest import dualsense_input
-import bridge
-from dualsense_reader import parse_report
+from src.controller import bridge
+from src.controller.dualsense_reader import parse_report
 
 B = vg.XUSB_BUTTON
 

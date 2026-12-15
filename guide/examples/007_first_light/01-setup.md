@@ -43,13 +43,13 @@ Run this block even if your Python environment already exists. It creates a new 
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
 $cnn = (Resolve-Path "training/007_first_light/cnn").Path
 $lab = Join-Path $PWD ("build/guide-" + [guid]::NewGuid().ToString("N").Substring(0,8))
-New-Item -ItemType Directory -Path "$lab/cnn/csv", "$lab/cnn/images", "$lab/src" | Out-Null
+New-Item -ItemType Directory -Path "$lab/cnn/csv", "$lab/cnn/images", "$lab/src/detection" | Out-Null
 $modules = "__init__.py", "config.json", "data.py", "prepare.py", "train.py", "export.py", "evaluate.py"
 foreach ($file in $modules) {
     Copy-Item -LiteralPath "$cnn/$file" -Destination "$lab/cnn"
 }
-Copy-Item -LiteralPath src/hud_cnn.py -Destination "$lab/src"
-New-Item -ItemType File -Path "$lab/src/__init__.py" | Out-Null
+Copy-Item -LiteralPath src/detection/hud_cnn.py -Destination "$lab/src/detection"
+New-Item -ItemType File -Path "$lab/src/__init__.py", "$lab/src/detection/__init__.py" | Out-Null
 Write-Output $lab
 & $python -c "import cv2, numpy, PIL, onnx; print('Image tools ready')"
 ```
@@ -78,7 +78,9 @@ build/guide-…/
     images/
   src/
     __init__.py
-    hud_cnn.py
+    detection/
+      __init__.py
+      hud_cnn.py
 ```
 
 **Why copy these files?** [data.py](../../../training/007_first_light/cnn/data.py) sets its data directory to the folder containing that file. Inside the practice directory, `python -m cnn.train` therefore reads the inputs you rebuild there. It writes its output there as well. The original screenshots stay in the repository and can be read by both copies.

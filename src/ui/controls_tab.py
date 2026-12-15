@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-import mapping as m
+from src.controller import mapping as m
 
 SIZE = 96          # stick picture
 

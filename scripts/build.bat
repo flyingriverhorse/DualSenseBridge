@@ -9,7 +9,7 @@ if not exist .venv\Scripts\python.exe (echo Run scripts\setup.bat first. & pause
   --name DualSenseBridge --icon assets\icon.ico ^
   --add-data "profiles.json;." --add-data "profiles;profiles" --add-data "assets\icon.ico;assets" ^
   --collect-all vgamepad --hidden-import pystray._win32 ^
-  --paths src src\app.py || (pause & exit /b 1)
+  --paths . src\app.py || (pause & exit /b 1)
 
 copy /y profiles.json dist\ >nul
 xcopy /e /i /y profiles dist\profiles >nul

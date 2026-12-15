@@ -145,9 +145,9 @@ Run these against the original package from the repository root. The command use
 | [experiments/collection/](../../../training/007_first_light/experiments/README.md#what-the-collection-scripts-do) | The source discovery helpers and inventory checks. |
 | [experiments/extraction/](../../../training/007_first_light/experiments/README.md#what-each-extraction-script-does) | Original and revised extractors, duplicate checks and review sheets. |
 | [experiments/compare.py](../../../training/007_first_light/experiments/compare.py) | Compares the selected weights with the no-augmentation control on validation images only. |
-| [src/hud_cnn.py](../../../src/hud_cnn.py) | `candidate` finds one connected shape. `icon_grid` scales it. `CnnModel` runs OpenCV. `decode` applies the score threshold. |
-| [src/dynamic.py](../../../src/dynamic.py) | Resolves the model beside the profile, checks personal templates and tracks repeated decisions. |
-| [src/bridge_profiles.py](../../../src/bridge_profiles.py) | Discovers packaged and external game folders. |
+| [src/detection/hud_cnn.py](../../../src/detection/hud_cnn.py) | `candidate` finds one connected shape. `icon_grid` scales it. `CnnModel` runs OpenCV. `decode` applies the score threshold. |
+| [src/detection/dynamic.py](../../../src/detection/dynamic.py) | Resolves the model beside the profile, checks personal templates and tracks repeated decisions. |
+| [src/games/bridge_profiles.py](../../../src/games/bridge_profiles.py) | Discovers packaged and external game folders. |
 | [profiles/007_first_light/profile.json](../../../profiles/007_first_light/profile.json) | The executable mapping, HUD region, classifier type, class order and preset suggestions for the game. |
 | [profiles/007_first_light/model.onnx](../../../profiles/007_first_light/model.onnx) | The selected model that the desktop build includes. |
 

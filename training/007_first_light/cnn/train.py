@@ -12,7 +12,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from src.hud_cnn import HEIGHT, WIDTH, decode
+from src.detection.hud_cnn import HEIGHT, WIDTH, decode
 
 from .data import ROOT, Record, configuration, read_grid, read_records
 from .evaluate import summarize

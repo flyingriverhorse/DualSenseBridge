@@ -112,7 +112,7 @@ The code uses fixed random seeds for initialization (704), sampling (705) and au
 
 The trainer selects the highest validation macro F1, a score that gives every label equal importance. Lower validation loss breaks a tie. The best round can occur well before the last one. `history.json` records all rounds and the selected epoch. Each new training run starts from scratch.
 
-The exporter builds an ONNX graph with one float32 input of shape `[1, 1, 20, 40]` and one output row of scores. It checks the graph, opens a temporary model with the app's [OpenCV loader](../src/hud_cnn.py) and compares the scores on **every validation image**. Each score must agree with PyTorch within 0.0001 and both must make the same decision. Only then does the export replace the destination model.
+The exporter builds an ONNX graph with one float32 input of shape `[1, 1, 20, 40]` and one output row of scores. It checks the graph, opens a temporary model with the app's [OpenCV loader](../src/detection/hud_cnn.py) and compares the scores on **every validation image**. Each score must agree with PyTorch within 0.0001 and both must make the same decision. Only then does the export replace the destination model.
 
 **Checkpoint.** You have a matching `history.json` and `model.onnx`. Training left the test grids for [evaluation](06-evaluate.md). Your application and installed profiles have not changed.
 

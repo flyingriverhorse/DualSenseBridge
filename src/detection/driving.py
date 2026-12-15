@@ -21,7 +21,7 @@ class CarDetector:
     """Decode only the COCO car class from the bundled OpenCV Zoo NanoDet model."""
 
     def __init__(self):
-        root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
+        root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
         model = root / "profiles" / "_models" / "nanodet.onnx"
         cv2.setNumThreads(1)  # limit CPU competition with the game
         self.net = cv2.dnn.readNetFromONNX(str(model))

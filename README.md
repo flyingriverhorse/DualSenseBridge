@@ -238,32 +238,17 @@ DualSenseBridge/
 ├── training/              labeled grids, preparation, fitting and export checks
 ├── requirements.txt
 ├── src/
-│   ├── app.py             window + tray icon (entry point)
-│   ├── engine.py          background thread: connect, map, rumble, triggers, hiding
-│   ├── dualsense_reader.py  finds the DualSense, parses USB / Bluetooth reports
-│   ├── bridge.py          DualSense → Xbox mapping, command-line bridge
-│   ├── output.py          rumble, trigger effects, Bluetooth CRC32
-│   ├── hiding.py          HidHide control
-│   ├── bridge_profiles.py reads shared presets and game folders
-│   ├── dynamic.py         per-game settings, HUD extraction and manual icon matching
-│   ├── feedback.py        feedback sources, Xbox button rules and direct slots
-│   ├── feedback_panel.py  Windows controls for per-game feedback
-│   ├── hud_cnn.py         shared HUD icon preparation and CNN prediction with OpenCV
-│   ├── hud_model.py       legacy classifier for 6 × 4 grids
-│   ├── driving.py         NanoDet and driving transitions
-│   ├── hud_capture.py     foreground game capture worker
-│   ├── dynamic_tab.py     item calibration and automatic switching
-│   ├── audio_haptics.py   sound to vibration (WASAPI loopback → motors / HD haptics)
-│   ├── bt_haptics.py      HD haptics over Bluetooth (report 0x32, experimental)
-│   ├── mapping.py         button remapping, stick and trigger deadzones
-│   ├── gyro.py            gyro aiming → right stick
-│   ├── profile_editor.py  editor logic, your own profiles (my_profiles.json)
-│   ├── editor_tab.py      Profile editor tab
-│   ├── controls_tab.py    Controls tab
-│   ├── gyro_tab.py        Gyro tab
-│   ├── game_watch.py      detects the game in the foreground
-│   ├── version.py         app version + repo name (update check)
-│   └── trigger_test.py    command-line trigger effect test
+│   ├── app.py              desktop launcher
+│   ├── bridge.py           command-line bridge launcher
+│   ├── dualsense_reader.py controller diagnostics launcher
+│   ├── trigger_test.py     trigger test launcher
+│   ├── controller/         input, remapping, gyro, output and engine
+│   ├── detection/          image recognition and foreground screen capture
+│   ├── games/              catalog, personal profiles and feedback rules
+│   ├── haptics/            audio and Bluetooth haptic data
+│   ├── ui/                 main window, tray and editor tabs
+│   ├── windows/            foreground process and HidHide integration
+│   └── version.py          application version and repository
 ├── scripts/
 │   ├── setup.bat          run from source: venv, packages, desktop shortcut
 │   ├── build.bat          build the exe (and the installer if Inno Setup is installed)

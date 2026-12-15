@@ -9,7 +9,7 @@ import json
 import os
 import re
 
-import output
+from src.controller import output
 
 # (name, low, high) per parameter, in the order shown. Defaults come from output.py.
 RANGES = {

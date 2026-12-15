@@ -9,7 +9,7 @@ from onnx import TensorProto, helper, numpy_helper
 import torch
 from torch import nn
 
-from src.hud_cnn import CnnModel, HEIGHT, WIDTH, decode
+from src.detection.hud_cnn import CnnModel, HEIGHT, WIDTH, decode
 
 from .data import ROOT, Record, configuration, read_grid
 

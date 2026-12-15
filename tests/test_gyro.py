@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-import gyro as gy
-import mapping as m
+from src.controller import gyro as gy
+from src.controller import mapping as m
 
 DEG = gy.RAW_PER_DEG
 

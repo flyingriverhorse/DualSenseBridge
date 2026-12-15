@@ -5,7 +5,7 @@ import sys
 import pytest
 
 from conftest import dualsense_input
-import dualsense_reader as r
+from src.controller import dualsense_reader as r
 
 
 # ---------------------------------------------------------------- DualSense

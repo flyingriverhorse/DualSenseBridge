@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from src.hud_cnn import WIDTH, HEIGHT, icon_grid
+from src.detection.hud_cnn import WIDTH, HEIGHT, icon_grid
 
 from .data import ROOT as DATASET, SPLITS, configuration, read_grid, read_records
 from .prepare import audit, encode, extract

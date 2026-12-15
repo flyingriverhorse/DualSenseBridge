@@ -74,7 +74,7 @@ flowchart TD
     F --> H["Previous effect expires after about 1 s"]
 ```
 
-The [profile loader](../../../src/bridge_profiles.py) prefers a matching external profile folder beside the executable. Otherwise the packaged app can use its embedded default. [Pack and Detector](../../../src/dynamic.py) resolve `model.onnx` beside the game profile, check personal templates and pass the selected shape to [CnnModel](../../../src/hud_cnn.py). OpenCV runs the saved model on the CPU, even if training used CUDA.
+The [profile loader](../../../src/games/bridge_profiles.py) prefers a matching external profile folder beside the executable. Otherwise the packaged app can use its embedded default. [Pack and Detector](../../../src/detection/dynamic.py) resolve `model.onnx` beside the game profile, check personal templates and pass the selected shape to [CnnModel](../../../src/detection/hud_cnn.py). OpenCV runs the saved model on the CPU, even if training used CUDA.
 
 A personal capture region overrides the built-in region. **Save item** writes a personal template. It leaves the network weights alone. Use **Open folder** in the app to inspect personal settings under `%APPDATA%/DualSenseBridge/profiles/007firstlight.exe/`. The game's ONNX file belongs with the application profile.
 

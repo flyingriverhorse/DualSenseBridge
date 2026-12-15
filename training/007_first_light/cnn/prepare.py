@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 import numpy as np
 from PIL import Image
 
-from src.hud_cnn import Candidate, candidate, icon_grid
+from src.detection.hud_cnn import Candidate, candidate, icon_grid
 
 from .data import ROOT, configuration, read_grid, read_records
 

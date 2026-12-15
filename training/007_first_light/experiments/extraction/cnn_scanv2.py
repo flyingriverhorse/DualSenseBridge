@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from src.hud_cnn import candidate
+from src.detection.hud_cnn import candidate
 
 from ..collection.cnn_collect import inventory, source
 from .cnn_scan import region, scan, sheet

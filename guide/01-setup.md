@@ -62,7 +62,7 @@ my_game/
     train.py
     export.py
     evaluate.py
-  src/hud_cnn.py        Copy of the app's image processor and classifier
+  src/detection/hud_cnn.py        Copy of the app's image processor and classifier
 ```
 
 The starter copies the trainer's Python modules and supplies a local data reader. No reference game images, labels, learned weights or executable mappings are copied. The [file reference](files.md) explains the complete folder after training.

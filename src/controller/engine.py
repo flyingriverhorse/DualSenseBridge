@@ -15,12 +15,12 @@ import time
 
 import hid
 
-from dualsense_reader import find_controller, bus_type, parse_report, enable_full_mode, BT_REPORT_LEN
-from feedback import Action, LT, RT
-from hiding import Hiding, find_cli, _cli
-from gyro import GyroAim
-from mapping import Mapping, XBOX
-from output import (Output, effect_off, effect_weapon, effect_vibration, effect_slope,
+from src.controller.dualsense_reader import find_controller, bus_type, parse_report, enable_full_mode, BT_REPORT_LEN
+from src.games.feedback import Action, LT, RT
+from src.windows.hiding import Hiding, find_cli, _cli
+from src.controller.gyro import GyroAim
+from src.controller.mapping import Mapping, XBOX
+from src.controller.output import (Output, effect_off, effect_weapon, effect_vibration, effect_slope,
                     effect_bow, effect_machine, effect_galloping)
 
 TEST_STEPS = [
@@ -166,7 +166,7 @@ class Engine(threading.Thread):
             self._audio.stop()                    # listening somewhere else: restart the capture
             self._audio = None
         if enabled and self._audio is None:
-            from audio_haptics import AudioHaptics
+            from src.haptics.audio_haptics import AudioHaptics
             self._audio = AudioHaptics(strength, sensitivity, device)
             self._audio.start()
         elif not enabled and self._audio is not None and time.time() > self._audio_test_until:
@@ -188,7 +188,7 @@ class Engine(threading.Thread):
             return
         self._set(error="")
         if self._audio is None:
-            from audio_haptics import AudioHaptics
+            from src.haptics.audio_haptics import AudioHaptics
             self._audio = AudioHaptics(strength, sensitivity, self._audio_device)
             self._audio.start()
             for _ in range(20):                   # let the capture open before the sound starts
@@ -197,7 +197,7 @@ class Engine(threading.Thread):
                 time.sleep(0.1)
             if self._audio.error:
                 raise RuntimeError(self._audio.error)
-        from audio_haptics import play_test_sound
+        from src.haptics.audio_haptics import play_test_sound
         self._audio_test_until = time.time() + play_test_sound(self._audio_device) + 0.3
 
     def set_preview(self, l2, r2):
@@ -486,7 +486,7 @@ class Engine(threading.Thread):
                 pass
 
         try:
-            from bridge import write_virtual   # mapping controller → Xbox (needs vgamepad)
+            from src.controller.bridge import write_virtual   # mapping controller → Xbox (needs vgamepad)
         except BaseException as e:           # bridge exits if vgamepad / ViGEmBus is missing
             write_virtual = None
             self._set(vigem=False, error=f"ViGEmBus / vgamepad not available: {e}")

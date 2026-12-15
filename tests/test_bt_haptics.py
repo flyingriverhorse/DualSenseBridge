@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-import bt_haptics as bh
-import output as o
+from src.haptics import bt_haptics as bh
+from src.controller import output as o
 from test_output import crc32_reference
 
 
@@ -129,7 +129,7 @@ class FakeDevice:
 
 @pytest.fixture
 def e():
-    import engine
+    from src.controller import engine
     x = engine.Engine()
     x._info = {"model": "dualsense", "path": b"p"}
     x._device = FakeDevice()

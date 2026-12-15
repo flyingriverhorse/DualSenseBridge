@@ -31,7 +31,7 @@ Run this example to inspect the first test grid in your project. The code displa
 import sys
 from pathlib import Path
 from cnn import data
-from src.hud_cnn import CnnModel
+from src.detection.hud_cnn import CnnModel
 
 settings, labels = data.configuration(data.ROOT)
 row = next(r for r in data.read_records(data.ROOT) if r.split == "test")

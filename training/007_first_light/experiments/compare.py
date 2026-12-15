@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.hud_cnn import CnnModel
+from src.detection.hud_cnn import CnnModel
 
 from . import data, evaluate
 

@@ -10,9 +10,9 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from feedback import Feedback
-from hud_cnn import CnnModel, candidate
-from hud_model import HudModel
+from src.games.feedback import Feedback
+from src.detection.hud_cnn import CnnModel, candidate
+from src.detection.hud_model import HudModel
 
 
 def bounds(client, region):
