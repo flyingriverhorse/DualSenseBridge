@@ -52,7 +52,7 @@ The [HUD starter](01-setup.md) and [RGB starter](first-person.md#train-a-first-p
 }
 ```
 
-The default menu check requires no extra model, menu image or labeled sectors. Pair it with `hud` or `detection.equipment`. The wheel alone never starts a capture worker. The [complete folder example](../profiles/README.md#a-portable-game-folder) uses two packaged item images.
+The default menu check requires no extra model, menu image or labeled sectors. Pair it with `hud` or `detection.equipment`. This visibility check only runs alongside an item source. The [complete folder example](../profiles/README.md#a-portable-game-folder) uses two packaged item images.
 
 - **Centered wheel with a clear rim and dividers.** Start with the default detector. Check multiple open and closed scenes, including other circular overlays and busy backgrounds.
 - **Off-center wheel.** A game profile can specify `region` as `[left, top, width, height]` in fractions of the game window. The wheel should be centered inside that rectangle.
@@ -76,5 +76,14 @@ For menus with uneven or missing outlines, a profile author can include a truste
 Use this block under `detection.radial`. Leave out `reference` when using a model. The default region is a centered square. The model accepts one RGB image divided by 255, in channel-first order. It must output two logits in the order **open, closed**. Use the same input width, height, region and threshold used in evaluation. The model's default threshold is 0.85. It can only pause item recognition. The separate HUD or first-person model still determines the item after the menu closes.
 
 The [RDR2 wheel replay](../training/experiments/red_dead_redemption_2/README.md) includes screenshots, the original training settings and a test for cropped windows. Test the overlay against inventory pages and full-screen maps as well as gameplay.
+
+### Track a highlighted direction
+
+The [RDR2 profile](../profiles/red_dead_redemption_2/profile.json) adds two optional settings to `detection.radial`.
+
+- `model_region` is the model input rectangle **inside the capture**, in fractions of its width and height. The desktop captures the centered square once. The smaller region keeps the original CNN framing while the full square retains the tab heading.
+- `marker` set to `red_arc` enables the [cursor reader](../src/detection/wheel_marker.py) for an eight-way wheel with a bright first tab. It uses the brightness of the banner and the red outer arc. The menu model must confirm that the wheel is open first.
+
+This mode can run without a HUD or held item source. It reports a direction after two matching highlights and two closed frames. Changing tabs or losing focus clears a pending choice. The direction does not confirm the item or change trigger effects. Leave out `marker` for games with a different layout.
 
 The [menu detector](../src/detection/radial.py) measures visibility. The [detection manager](../src/detection/manager.py) combines it with the game’s item sources. During play the app keeps captured images in memory.

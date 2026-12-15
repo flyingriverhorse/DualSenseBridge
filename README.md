@@ -8,7 +8,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Rumble** from the game goes to the DualSense, over USB and Bluetooth
 - **No double input**: the real DualSense is hidden from games while Xbox mode is on ([HidHide](https://github.com/nefarius/HidHide))
 - **Xbox mode** can be turned off to restore native DualSense support.
-- **007 First Light** includes automatic HUD and driving feedback. **Red Dead Redemption 2** includes its own Story Mode item suggestions.
+- **007 First Light** includes automatic HUD and driving feedback. **Red Dead Redemption 2** tracks the red wheel marker and includes Story Mode item suggestions.
 - **Profile editor** lets you build and save personal trigger effects.
 - **Dynamic triggers** follow an equipped item or a chase camera. The app can pause item recognition while a selection wheel covers the game.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
@@ -102,6 +102,10 @@ Select `007firstlight.exe`. **HUD icons** and **Driving detection** are already 
 Earlier personal choices are kept. **Restore game defaults** returns to the bundled sources and button assignments. **Button rules → Controller input** is optional and off by default. The existing Square / Xbox X rule uses the press duration. The HUD model cannot infer a melee animation from a missing icon.
 
 The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the ONNX export. Gameplay screenshots and PyTorch stay outside the app package.
+
+### Red Dead Redemption 2
+
+In **Dynamic triggers**, select **rdr2.exe** and enable **Track the wheel position automatically in Xbox mode**. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) shows the last stable direction on the **Weapons** tab. Several items can share a direction. The included profile cannot confirm the equipped item or switch effects from the marker alone.
 
 ### Other games
 

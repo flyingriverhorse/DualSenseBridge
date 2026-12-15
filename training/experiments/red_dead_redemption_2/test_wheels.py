@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from .data import ROOT, audit, load
-from .replay import measure, partial_views
+from .replay import measure, measure_cursor, partial_views
 
 
 def test_archived_screenshots_and_menu_labels() -> None:
@@ -32,6 +32,14 @@ def test_partial_views_keep_the_original_and_stay_inside_the_frame():
         assert 0 < w < 1 and 0 < h < 1
         assert 0 <= x and x + w <= 1
         assert 0 <= y and y + h <= 1
+
+
+def test_reviewed_directions_do_not_leak_into_other_tabs_or_closed_frames():
+    assert measure_cursor(load()) == {
+        "correct_direction": 22,
+        "other_tab_ignored": 28,
+        "closed_ignored": 491,
+    }
 
 
 def test_one_epoch_can_train_without_opening_a_test_file(tmp_path: Path):
