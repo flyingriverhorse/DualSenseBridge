@@ -7,13 +7,17 @@ These experiments use two games and the same desktop image readers. Everything r
 | [Metro Exodus](../metro_exodus/README.md) | 410 | 127 | 71 | 212 |
 | [Red Dead Redemption 2](../red_dead_redemption_2/README.md) | 294 | 171 | 51 | 72 |
 
+After investigating the first test results we reserved **139 more images** for a fresh comparison. These files are listed separately in [Metro's confirmation table](../metro_exodus/csv/confirmation.csv) and [RDR2's confirmation table](../red_dead_redemption_2/csv/confirmation.csv). Neither trainer reads these tables. Together the original and additional sets contain 843 unique JPEGs.
+
+The second set has 64 screenshots from EtalonGame and 75 public in-game video previews from different video pages than the original test. We removed the standard top and bottom padding on those previews. Some scenes include guide markers, small map insets or creator watermarks. Repeated images from the same article or video are correlated. Interpret each test as a small sample of conditions.
+
 ## How we collected the data
 
 1. Look for actual gameplay in public walkthroughs, interface galleries and video previews. Save the source page, direct image URL and SHA-256 digest of the original. The URL for each image is in the corresponding game's `csv/frames.csv`.
 2. Review contact sheets, then zoom into the menu and prompt regions. Exclude page artwork, logos, portraits of article authors, unrelated games and cropped diagrams. A few guides mark points of interest or use publisher watermarks. Keep those markings visible.
 3. Label three separate questions for each screenshot. Is a map being held? Is the selection overlay open? Which interaction prompt is visible? A single image can show both the menu and a prompt.
 4. Keep each article together. Reserve entire publishers for testing within each game. Check original hashes, visually similar scenes, grayscale correlation and low-frequency image hashes across splits. Discard near copies before training. Two publications can still show the same scripted location or in-game drawing.
-5. Keep the whole frame in proportion. Remove only the two explicitly recorded pairs of video preview bars. Downscale to at most 768 pixels wide using Lanczos, then encode an optimized JPEG at quality 88. This is the image used for every experiment. No generated game scenes are included.
+5. Keep the whole frame in proportion. Remove only the explicitly recorded video preview bars. Downscale to at most 768 pixels wide using Lanczos, then encode an optimized JPEG at quality 88. This is the image used for every experiment. No generated game scenes are included.
 
 ## Recheck the images
 
@@ -32,7 +36,7 @@ $python = "build/cnn/Scripts/python.exe"
 | Column | Meaning |
 | --- | --- |
 | `file` | File in the game's `images/` directory. The prefix refers to the source, the suffix is the image index on that page. |
-| `split` | `train` fits weights. `validation` is used for model selection. `test` is held back for evaluation. |
+| `split` | `train` fits weights. `validation` is used for model selection. `test` and the later `confirmation` set are reserved for evaluation. |
 | `equipment` | `map` when the character is visibly inspecting the handheld map. Full-screen navigation, other objects, overlays and uncertain states are `unknown`. |
 | `hud` | A visible `book` or `bag` prompt in Metro. All other prompts and all RDR2 frames use `unknown`. |
 | `menu` | `open` for the specific choice overlay in that game. The rest are `closed`, including unrelated inventory screens. |

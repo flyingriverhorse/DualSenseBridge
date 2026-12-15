@@ -12,7 +12,13 @@ from .data import GAMES, audit, load, prepare
 @pytest.mark.parametrize("game", GAMES)
 def test_manifests_have_distinct_images_and_independent_test_publishers(game):
     frames = load(game)
-    counts = audit(frames)
+    extra = load(game, confirmation=True)
+    assert {f.split for f in extra} == {"confirmation"}
+    counts = audit(frames + extra)
+    assert counts.pop("confirmation") == (85 if game == "metro_exodus" else 54)
+    assert {f.path.name for f in frames + extra} == {
+        p.name for p in frames[0].path.parent.glob("*.jpg")
+    }
     assert counts == (
         {"train": 127, "validation": 71, "test": 212}
         if game == "metro_exodus"

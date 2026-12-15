@@ -40,14 +40,17 @@ class Frame:
         return urlsplit(self.page).netloc
 
 
-def load(game: str) -> list[Frame]:
+def load(game: str, *, confirmation: bool = False) -> list[Frame]:
     """Read only flat image names, with one row per reviewed screenshot."""
     if game not in GAMES:
         raise ValueError(f"Unknown experiment {game}")
     base = ROOT / game
     frames = []
-    with (base / "csv/frames.csv").open(newline="", encoding="utf-8") as file:
+    manifest = "confirmation.csv" if confirmation else "frames.csv"
+    with (base / "csv" / manifest).open(newline="", encoding="utf-8") as file:
         for record in csv.DictReader(file):
+            if (record["split"] == "confirmation") != confirmation:
+                raise ValueError(f"Incorrect split in {manifest}")
             name = record.pop("file")
             if not re.fullmatch(r"[a-z0-9-]+\.jpg", name):
                 raise ValueError(f"Invalid frame name {name}")
@@ -91,7 +94,10 @@ def audit(frames: list[Frame]) -> dict[str, int]:
     development: set[str] = set()
     for frame in frames:
         name = frame.path.name
-        if frame.split not in SPLITS or pages.setdefault(frame.page, frame.split) != frame.split:
+        if (
+            frame.split not in (*SPLITS, "confirmation")
+            or pages.setdefault(frame.page, frame.split) != frame.split
+        ):
             raise ValueError(f"{name} has a missing or mixed page split.")
         if (
             frame.equipment not in ("map", "unknown")
@@ -117,8 +123,8 @@ def audit(frames: list[Frame]) -> dict[str, int]:
                 raise ValueError(f"Near duplicate images need review: {other} and {name}")
         signatures[signature] = name
         counts[frame.split] += 1
-        (held_out if frame.split == "test" else development).add(frame.publisher)
-    if set(counts) != set(SPLITS) or held_out & development:
+        (held_out if frame.split in ("test", "confirmation") else development).add(frame.publisher)
+    if not set(SPLITS).issubset(counts) or held_out & development:
         raise ValueError("Each split needs data and test publishers must be independent.")
     return dict(counts)
 
@@ -148,7 +154,7 @@ if __name__ == "__main__":
     if bool(args.originals) != bool(args.output):
         parser.error("Use --originals and --output together.")
     for game in GAMES:
-        rows = load(game)
+        rows = load(game) + load(game, confirmation=True)
         print(game, audit(rows))
         if args.originals:
             rebuild(rows, args.originals, args.output / game)
