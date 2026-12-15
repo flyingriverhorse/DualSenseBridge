@@ -97,6 +97,8 @@ Use a DualSense in Xbox mode and a game that shows a distinct active item icon. 
 
 **007 First Light** has an experimental built-in detector. Choose `007firstlight.exe` and enable automatic switching. No initial capture is required. The app searches the lower-right HUD for a bright item symbol and compares its proportions and density with six examples across three effect presets. The 24 names in the item list suggest presets for manual corrections. They do not represent 24 individually recognized icons. Earlier custom regions are preserved.
 
+**007 training and driving.** With the built-in detector enabled, tap Square (mapped Xbox X) for a brief pulse or hold for at least 0.38 seconds and release for a stronger pulse. This follows the button, so menus and other actions bound to X can also produce feedback. Holding L2 suppresses it. Without a recognized item, the triggers relax. Press F7 in the game to switch to driving resistance, then press F7 again to return to automatic switching. The shortcut does not consume the game's input.
+
 The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and [QuestDuo](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/). Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). Only numeric shape measurements ship with the detector.
 
 1. Start the game, then select **Dynamic triggers → Last game** or browse to its actual game executable. Use the same HUD scale for all items.

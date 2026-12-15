@@ -1,5 +1,5 @@
 {
-  "_controls": "L2 Aim, R2 Fire",
+  "_controls": "Dynamic triggers: Square / Xbox X to strike, hold for a charged strike. F7 toggles driving.",
   "preset": "gun_semi",
   "_exe": ["007firstlight.exe"],
   "choices": {
@@ -29,6 +29,9 @@
     "Squire Marksman Rifle": "gun_old"
   },
   "hud": {
+    "melee": ["melee_hits", "melee_swing"],
+    "driving": "racing",
+    "idle": "off",
     "region": [0.70, 0.76, 0.28, 0.23],
     "shapes": [
       {"name": "Pistol", "preset": "gun_semi", "aspect": 1.25, "density": "887885244796000198000068"},

@@ -83,8 +83,30 @@ def test_learn_and_switch(tmp_path, monkeypatch):
         assert switch.instate(["selected"])
         tab.tick("007firstlight.exe", True)
         assert tab.monitor is not None
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
+        monkeypatch.setattr("dynamic_tab.driving_key_down", lambda: False)
+        tab.tick("007firstlight.exe", True)
+        assert engine._melee == (tab.effects["melee_hits"], tab.effects["melee_swing"])
+        assert engine._item == tab.effects["off"]
+        tab.monitor.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
+        tab.tick("007firstlight.exe", True)
+        assert engine._item == tab.effects["gun_auto"]
+        monkeypatch.setattr("dynamic_tab.driving_key_down", lambda: True)
+        tab.tick("007firstlight.exe", True)
+        tab.tick("007firstlight.exe", True)
+        assert engine._item == tab.effects["racing"] and engine._melee is None
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
+        tab.tick("007firstlight.exe", True)
+        assert engine._item is None and engine._melee is None
+        monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
+        monkeypatch.setattr("dynamic_tab.driving_key_down", lambda: False)
+        tab.tick("007firstlight.exe", True)
+        monkeypatch.setattr("dynamic_tab.driving_key_down", lambda: True)
+        tab.tick("007firstlight.exe", True)
+        assert engine._item == tab.effects["gun_auto"]
         switch.invoke()
         assert tab.monitor is None
+        assert engine._melee is None
         assert not tab.load("007firstlight.exe").enabled
         monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.countdown(0)

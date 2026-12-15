@@ -14,6 +14,10 @@ from hud_capture import Monitor, capture_once, capture_status
 from output import effect_from_dict
 
 
+def driving_key_down():
+    return bool(ctypes.windll.user32.GetAsyncKeyState(0x76) & 0x8000)  # F7
+
+
 class DynamicTab(ttk.Frame):
     def __init__(self, parent, engine, profiles, root):
         super().__init__(parent, padding=10)
@@ -26,6 +30,7 @@ class DynamicTab(ttk.Frame):
         self.pack_data = self.crop = self.monitor = self.running = None
         self.last_game = self.pending = None
         self.f8_down = False
+        self.driving = self.f7_down = False
         self.enabled, self.hotkey = tk.BooleanVar(), tk.BooleanVar()
         self.name, self.preset = tk.StringVar(), tk.StringVar(value="gun_semi")
         self.note = tk.StringVar(value="Pick a game executable to start.")
@@ -121,8 +126,8 @@ class DynamicTab(ttk.Frame):
                           else "Capture the game or open a screenshot to choose the icon area.")
             if self.pack_data.hud:
                 self.guide.config(text="Automatic HUD detection · Pistol, Automatic and Heavy. "
-                                  "No capture required. To teach an override, capture a visible icon "
-                                  "and choose an item from the list.")
+                                  "Square / Xbox X for melee, hold for a charged strike. "
+                                  "F7 in game toggles driving. No capture required.")
                 self.note.set("Built-in HUD detection ready. Enable switching above. "
                               "Capture only to test or teach an extra icon.")
         except (OSError, ValueError, TypeError) as exc:
@@ -320,6 +325,8 @@ class DynamicTab(ttk.Frame):
             self.monitor.done.set()
             self.monitor = None
             self.engine.set_item(None)
+            self.engine.set_melee(None)
+        self.driving = self.f7_down = False
         self.running = None
 
     def tick(self, exe, xbox):
@@ -347,6 +354,29 @@ class DynamicTab(ttk.Frame):
             self.live.set("Waiting for a game in Xbox mode.")
         if self.monitor:
             item, status = self.monitor.result
+            hud = self.monitor.detector.hud or {}
+            if hud and foreground_exe() != target:
+                self.engine.set_melee(None)
+                self.engine.set_item(None)
+                self.live.set(f"{target} · Paused · Driving (F7)" if self.driving else f"{target} · {status}")
+                return
+            if hud.get("driving") in self.effects:
+                down = driving_key_down()
+                if down and not self.f7_down:
+                    self.driving = not self.driving
+                self.f7_down = down
+                if self.driving:
+                    self.engine.set_melee(None)
+                    self.engine.set_item(self.effects[hud["driving"]])
+                    self.live.set(f"{target} · Driving · F7 to return to automatic detection")
+                    return
+            melee = hud.get("melee")
+            if melee and len(melee) == 2 and all(key in self.effects for key in melee):
+                self.engine.set_melee(tuple(self.effects[key] for key in melee))
+            if not item and hud.get("idle") in self.effects:
+                item = {"preset": hud["idle"]}
+                if status.startswith("Base profile"):
+                    status = "On foot · normal triggers · Square / X for melee"
             self.live.set(f"{target} · {status}")
             effects = self.effects.get(item["preset"]) if item else None
             if item and effects is None:
