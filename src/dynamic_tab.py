@@ -127,9 +127,13 @@ class DynamicTab(ttk.Frame):
             self.note.set("Capture another item in the same HUD area." if self.pack_data.items
                           else "Capture the game or open a screenshot to choose the icon area.")
             if self.pack_data.hud:
-                self.guide.config(text="Automatic HUD detection · Pistol, Automatic and Heavy. "
-                                  "Square / Xbox X for melee, hold for a charged strike. "
-                                  "Driving switches automatically with L2 / R2 in chase view. No setup capture required.")
+                hud = self.pack_data.hud
+                guide = ["Automatic HUD detection. No setup capture required."]
+                if hud.get("melee"):
+                    guide.append("Square / Xbox X for melee, hold for a charged strike.")
+                if hud.get("driving"):
+                    guide.append("Driving switches automatically with L2 / R2 in chase view.")
+                self.guide.config(text=" ".join(guide))
                 self.note.set("Built-in HUD detection ready. Enable switching above. "
                               "Capture only to test or teach an extra icon.")
         except (OSError, ValueError, TypeError) as exc:
@@ -373,7 +377,10 @@ class DynamicTab(ttk.Frame):
             if not item and hud.get("idle") in self.effects:
                 item = {"preset": hud["idle"]}
                 if status.startswith("Base profile"):
-                    status = "On foot · normal triggers · Square / X for melee" + self.monitor.driving_error
+                    status = "On foot · normal triggers"
+                    if hud.get("melee"):
+                        status += " · Square / X for melee"
+                    status += self.monitor.driving_error + self.monitor.detector.model_error
             self.live.set(f"{target} · {status}")
             effects = self.effects.get(item["preset"]) if item else None
             if item and effects is None:

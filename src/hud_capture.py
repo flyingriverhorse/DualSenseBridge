@@ -116,7 +116,7 @@ class Monitor(threading.Thread):
             self.last_match = " · Last match: Driving"
         elif item and item == self.detector.previous:
             self.last_match = f" · Last match: {name}"
-        self.result = (item, f"{name}   ·   match {score:.0%}" + self.driving_error)
+        self.result = (item, f"{name}   ·   match {score:.0%}" + self.driving_error + self.detector.model_error)
 
     def run(self):
         try:

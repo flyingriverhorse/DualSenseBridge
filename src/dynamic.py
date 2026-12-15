@@ -10,6 +10,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from hud_model import HudModel
+
 
 def bounds(client, region):
     """Normalized x, y, width, height to desktop pixels for this game window."""
@@ -53,13 +55,23 @@ class Pack:
             raise ValueError("Invalid built-in profile.")
         self.choices = defaults.get("choices", {})
         self.hud = defaults.get("hud")
+        self.model_path = source.with_name("model.onnx") if source else None
         if not isinstance(self.choices, dict):
             raise ValueError("Invalid preset suggestions.")
         if self.hud is not None:
             if (not isinstance(self.hud, dict) or not self.hud.get("region")
-                    or not isinstance(self.hud.get("shapes"), list) or not self.hud["shapes"]):
+                    or not (self.hud.get("classes") or self.hud.get("shapes"))):
                 raise ValueError("Incomplete HUD settings.")
-            for shape in self.hud["shapes"]:
+            classes = self.hud.get("classes")
+            if classes is not None:
+                if (not isinstance(classes, list) or len(classes) < 2
+                        or not all(isinstance(item, dict) and isinstance(item.get("name"), str)
+                                   and isinstance(item.get("preset"), str) for item in classes)
+                        or len({item["preset"] for item in classes}) != len(classes)):
+                    raise ValueError("Invalid HUD classes.")
+            if not isinstance(self.hud.get("shapes", []), list):
+                raise ValueError("Invalid HUD shapes.")
+            for shape in self.hud.get("shapes", []):
                 if (not isinstance(shape, dict) or not isinstance(shape.get("name"), str)
                         or not isinstance(shape.get("preset"), str)
                         or not isinstance(shape.get("aspect"), (float, int)) or not shape["aspect"] > 0
@@ -182,6 +194,13 @@ class Detector:
     def __init__(self, pack):
         self.templates = [(item, signature(pack.image(item))) for item in pack.items]
         self.hud = pack.hud
+        self.model = None
+        self.model_error = ""
+        if self.hud and self.hud.get("classes") and pack.model_path:
+            try:
+                self.model = HudModel(pack.model_path, self.hud["classes"])
+            except (OSError, cv2.error):
+                self.model_error = " · HUD model unavailable"
         self.reset()
 
     def reset(self):
@@ -201,7 +220,13 @@ class Detector:
                   for item, template in self.templates]
         if not scores or max(s for s, _ in scores) < .85:
             if self.hud:
-                return shape_match(image, self.hud["shapes"])
+                if self.model is not None:
+                    try:
+                        return self.model.predict(image)
+                    except (cv2.error, ValueError):
+                        self.model = None
+                        self.model_error = " · HUD model unavailable"
+                return shape_match(image, self.hud.get("shapes", []))
             return None, max([0.] + [s for s, _ in scores])
         scores.sort(key=lambda pair: pair[0], reverse=True)
         best, item = scores[0]

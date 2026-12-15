@@ -24,6 +24,7 @@ def test_learn_and_switch(tmp_path, monkeypatch):
         engine._pad = object()
         engine.set_profile("base", b"a", b"b")
         profiles = read_profiles()
+        profiles = {k: v for k, v in profiles.items() if k.startswith("_") or k in ("off", "007_first_light")}
         profiles["my_007"] = {"_user": True, "_exe": ["007firstlight.exe"]}
         tab = DynamicTab(root, engine, profiles, tmp_path)
         tab.pack()

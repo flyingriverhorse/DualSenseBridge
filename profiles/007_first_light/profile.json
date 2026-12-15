@@ -33,13 +33,10 @@
     "driving": "racing",
     "idle": "off",
     "region": [0.70, 0.76, 0.28, 0.23],
-    "shapes": [
-      {"name": "Pistol", "preset": "gun_semi", "aspect": 1.25, "density": "887885244796000198000068"},
-      {"name": "Pistol", "preset": "gun_semi", "aspect": 1.41, "density": "899893012993000295000087"},
-      {"name": "Silenced pistol", "preset": "gun_semi", "aspect": 2.48, "density": "787874000166000027000007"},
-      {"name": "Automatic", "preset": "gun_auto", "aspect": 3.11, "density": "334432334845001422002210"},
-      {"name": "Automatic", "preset": "gun_auto", "aspect": 3.47, "density": "334521346958002412002220"},
-      {"name": "Heavy", "preset": "gun_heavy", "aspect": 3.24, "density": "888993463465000006000005"}
+    "classes": [
+      {"name": "Pistol", "preset": "gun_semi"},
+      {"name": "Automatic", "preset": "gun_auto"},
+      {"name": "Heavy", "preset": "gun_heavy"}
     ]
   }
 }

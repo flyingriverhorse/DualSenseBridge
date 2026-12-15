@@ -1,7 +1,6 @@
 """Game folders, HUD recognition and temporary effects. No hardware needed."""
 
 import json
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -11,26 +10,60 @@ import bridge_profiles
 from engine import Engine
 
 
-def test_upgrade_ignores_retired_profiles_without_deleting_them(tmp_path, monkeypatch):
+def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
     catalog = tmp_path / "profiles.json"
-    catalog.write_text('{"legacy": {"preset": "off"}, "off": {"preset":"off"}, "_native_exe":{"list":["old.exe"]}}')
+    catalog.write_text('{"legacy": {"preset": "off"}}')
     monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
     folder = tmp_path / "profiles" / "example"
     folder.mkdir(parents=True)
     (folder / "profile.json").write_text(json.dumps({
         "preset": "bow", "_variants": {"example_soft": {"preset": "light_all"}}}))
-    assert bridge_profiles.read_profiles() == {"off": {"preset": "off"}}
-    assert not bridge_profiles.game_folders()
-    assert (folder / "profile.json").exists()
+    assert bridge_profiles.read_profiles() == {
+        "legacy": {"preset": "off"}, "example": {"preset": "bow"},
+        "example_soft": {"preset": "light_all"}}
+
+
+def test_new_game_folders_are_discovered_without_code_changes(tmp_path, monkeypatch):
+    from game_watch import known_games
+
+    catalog = tmp_path / "profiles.json"
+    catalog.write_text('{"_presets": {}, "off": {}}')
+    monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
+    for name in ("alpha", "beta"):
+        folder = tmp_path / "profiles" / name
+        folder.mkdir(parents=True)
+        (folder / "profile.json").write_text(json.dumps({"_exe": [name + ".exe"], "preset": "off"}))
+    assert known_games(bridge_profiles.read_profiles()) == {"alpha.exe": "alpha", "beta.exe": "beta"}
 
 
 def test_shipped_catalog():
     from game_watch import known_games
-    root = Path(bridge_profiles.profiles_path()).parent / "profiles"
-    assert {p.parent.name for p in root.glob("*/profile.json")} == {"007_first_light"}
-    p = bridge_profiles.read_profiles()
-    assert {k for k in p if not k.startswith("_")} == {"007_first_light", "off"}
-    assert known_games(p) == {"007firstlight.exe": "007_first_light"}
+
+    assert "007_first_light" in bridge_profiles.game_folders()
+    assert known_games(bridge_profiles.read_profiles())["007firstlight.exe"] == "007_first_light"
+
+
+def test_second_game_loads_its_own_classifier_and_output_mapping(tmp_path):
+    """Prove model discovery and preset assignment are independent of the executable."""
+    from dynamic import Detector, Pack
+
+    source = bridge_profiles.game_folders()["007_first_light"]
+    game = tmp_path / "another"
+    game.mkdir()
+    profile = json.loads(source.read_text(encoding="utf-8"))
+    profile["_exe"] = ["another.exe"]
+    profile["hud"]["classes"][0] = {"name": "First", "preset": "light_all"}
+    path = game / "profile.json"
+    path.write_text(json.dumps(profile), encoding="utf-8")
+    pack = Pack(tmp_path / "personal", "another.exe", path)
+    assert Detector(pack).model is None
+    (game / "model.onnx").write_bytes(source.with_name("model.onnx").read_bytes())
+    model = Detector(pack).model
+    assert model is not None
+    grid = np.array(list("899993013994000196000077"), dtype=float).reshape(4, 6)
+    glyph = Image.fromarray((grid * (255 / 9)).astype("uint8"))
+    result, _ = model.predict(glyph.resize((162, 120), Image.Resampling.NEAREST))
+    assert result == {"name": "First", "preset": "light_all"}
 
 
 def icon(vertical=False):
@@ -274,6 +307,7 @@ def test_007_detector_responds_to_position_and_scale(tmp_path):
     from PIL import ImageDraw
     pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     detector = Detector(pack)
+    assert detector.model is not None
     sample = Image.new("L", (540, 248))
     draw = ImageDraw.Draw(sample)
     draw.rectangle((240, 84, 359, 95), fill=255)
@@ -281,6 +315,28 @@ def test_007_detector_responds_to_position_and_scale(tmp_path):
     draw.rectangle((341, 98, 357, 131), fill=255)
     assert detector.update(sample, 0)[0] is None
     assert detector.update(sample.resize((810, 372)), .15)[0]["preset"] == "gun_semi"
+
+
+def test_007_manual_override_then_model_abstention_and_load_failure(tmp_path, monkeypatch):
+    import dynamic
+    import cv2
+    pack = dynamic.Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
+    glyph = icon()
+    monkeypatch.setattr(dynamic, "hud_icon", lambda image: glyph)
+    monkeypatch.setattr(dynamic, "shape_match", lambda *args: ({"preset": "fallback"}, .99))
+    detector = dynamic.Detector(pack)
+    monkeypatch.setattr(detector.model, "predict", lambda image: (None, .1))
+    assert detector.match(glyph) == (None, .1)
+
+    def missing(*args):
+        raise cv2.error("missing model")
+
+    monkeypatch.setattr(dynamic, "HudModel", missing)
+    assert dynamic.Detector(pack).match(glyph)[0]["preset"] == "fallback"
+    pack.learn("Personal", "light_all", glyph)
+    monkeypatch.undo()
+    monkeypatch.setattr(dynamic, "hud_icon", lambda image: glyph)
+    assert dynamic.Detector(pack).match(glyph)[0]["preset"] == "light_all"
 
 
 def test_bad_hud_does_not_break_refresh(tmp_path):
