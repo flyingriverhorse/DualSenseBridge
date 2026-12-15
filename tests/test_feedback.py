@@ -82,6 +82,35 @@ def test_old_local_settings_inherit_new_sources_without_forcing_capture(tmp_path
     assert "controller" not in json.loads(pack.path.read_text())["detection"]
 
 
+@pytest.mark.parametrize("locked", [2, 20])
+def test_atomic_profile_save_handles_a_transient_windows_file_lock(tmp_path, monkeypatch, locked):
+    """Keep the original file safe even when the OS briefly holds it open."""
+    from pathlib import Path
+
+    pack = game(tmp_path, {"controller": {"enabled": True, "bindings": {"A": "light_all"}}})
+    pack.save()
+    previous = pack.path.read_bytes()
+    pack.enabled = True
+    real_replace = Path.replace
+    attempts = []
+
+    def replace_locked(temp, path):
+        attempts.append(path)
+        if len(attempts) <= locked:
+            raise PermissionError("Temporary sharing violation")
+        return real_replace(temp, path)
+
+    monkeypatch.setattr(Path, "replace", replace_locked)
+    if locked == 2:
+        pack.save()
+        assert len(attempts) == 3 and json.loads(pack.path.read_text())["detection"]["enabled"]
+    else:
+        with pytest.raises(PermissionError):
+            pack.save()
+        assert pack.path.read_bytes() == previous
+    assert not list(pack.folder.glob("*.tmp"))
+
+
 def test_direct_item_slots_keep_their_preset_after_release_and_yield_to_other_sources(tmp_path):
     """Direct item selection should work with no screen and no extra key during play."""
     pack = game(tmp_path, {"controller": {

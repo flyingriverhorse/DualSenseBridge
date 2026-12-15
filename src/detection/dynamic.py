@@ -3,6 +3,8 @@
 import json
 import os
 import re
+import time
+from contextlib import suppress
 from pathlib import Path
 from uuid import uuid4
 
@@ -201,9 +203,21 @@ class Pack:
                 "items": self.items}
         if self.feedback != self.defaults:
             data["detection"].update(self.feedback.as_dict())
-        temp = self.path.with_suffix(".tmp")
-        temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        temp.replace(self.path)
+        temp = self.folder / f"profile-{uuid4().hex}.tmp"
+        try:
+            temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            for delay in (.015, .04, .09, None):
+                try:
+                    temp.replace(self.path)
+                    break
+                except PermissionError:
+                    # Windows readers can briefly hold a share lock on a just-saved file.
+                    if delay is None:
+                        raise
+                    time.sleep(delay)
+        finally:
+            with suppress(OSError):
+                temp.unlink(missing_ok=True)
         # Retire only our own formerly referenced crops, after the new JSON is durable.
         icons = {i["icon"] for i in self.items}
         for old in (self.local_icons - icons) | (self.local_visuals - visuals):
