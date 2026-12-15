@@ -7,7 +7,7 @@
 | What the game displays | How to build the profile | What changes the effect |
 | --- | --- | --- |
 | A readable HUD or held item after the wheel closes | Enable a visibility check alongside that source | Fresh gameplay observations |
-| Icons only visible inside the wheel | Add a game-specific reader and icon templates | A stable highlighted icon followed by closure |
+| Icons only visible inside the wheel | Supply a [marker layout and PNG samples](../examples/colored_wheel/README.md) | A stable highlighted icon followed by closure |
 | A position or a mode with several possible items | Report the direction only | No item preset follows from a position alone |
 
 Most games can use the first approach. The [RDR2 example](../examples/red_dead_redemption_2/README.md#2-compare-two-positions) shows why the other two cases matter.
@@ -37,18 +37,9 @@ Profiles without a wheel icon matcher need a visible HUD icon or recognizable he
 
 The app looks at the center square of the foreground game window. It checks for a prominent circular rim and several lines that divide the outer ring. This works independently of the wheel's colors and the selected entry. A profile can also provide its own region or outline for a different layout.
 
-```mermaid
-flowchart TD
-    A["Wheel opens"] --> B["Keep current effect and pause item detection"]
-    B --> C{"Two consecutive frames with the wheel closed?"}
-    C -->|No| B
-    C -->|Yes| D["Read the held item and HUD again"]
-    D --> E{"Two matching gameplay observations?"}
-    E -->|Yes| F["Apply the equipped item's preset"]
-    E -->|No| G["Keep the old effect briefly, then use the fallback"]
-    F --> D
-    G --> D
-```
+[![How the app confirms a wheel icon or checks the equipped item after closure](../diagrams/radial-menu.svg)](../diagrams/radial-menu.svg)
+
+[Edit this diagram in draw.io](../diagrams/radial-menu.drawio)
 
 The second closed frame can supply the first fresh item observation. A previous effect can remain active for up to one more second during the equip animation. With menu detection active, a confirmed held item takes priority if the HUD still shows the previous icon. The HUD can supply the match on its own. Recognition continues during ordinary gameplay, including item changes made outside the menu.
 
@@ -105,15 +96,23 @@ The [RDR2 wheel replay](../../training/games/red_dead_redemption_2/cnn/README.md
 
 ### Track a highlighted direction
 
+For an evenly divided wheel, start with the [colored wheel example](../examples/colored_wheel/README.md). Set `detection.radial.marker` to an object containing the highlight color and clockwise direction names. The same reader supports 3 to 16 sectors, a rotated first sector and a configurable ring radius. It runs after the ordinary geometry check, a reference match or a menu model.
+
+With just a marker, the app reports the last stable direction. Add `samples` to the radial settings to identify icons and switch effects. The app extracts templates from full game-window screenshots on startup of the detector. No separate application build or icon training run is required. Test unfamiliar icons and menu tabs before enabling automatic switching.
+
+### Recognize a menu with a special tab layout
+
 The [RDR2 profile](../../profiles/red_dead_redemption_2/profile.json) adds three optional settings to `detection.radial`.
 
 - `model_region` is the model input rectangle **inside the capture**, in fractions of its width and height. The desktop captures the centered square once. The smaller region keeps the original CNN framing while the full square retains the tab heading.
 - `marker` set to `red_arc` enables the [cursor reader](../../src/games/red_dead_redemption_2.py) for an eight-way wheel with a bright first tab. It uses the brightness of the banner and the red outer arc. The menu model must confirm that the wheel is open first.
 - `icons` enables matching against `wheel_icons.npz` beside the menu model. This requires the red arc reader. The switch in **Automatic feedback** lets players keep only direction tracking.
 
-This mode can run without a HUD or held item source. It reports a direction after two matching highlights and two closed frames. A preset also needs two matching icon readings. Changing tabs or losing focus clears a pending choice. Leaving the wheel can mean either selection or cancellation. Leave out `marker` and `icons` for games with a different layout.
+This mode can run without a HUD or held item source. It reports a direction after two matching highlights and two closed frames. A preset also needs two matching icon readings. Changing tabs or losing focus clears a pending choice. Leaving the wheel can mean either selection or cancellation. Only use `red_arc` with that specific layout.
 
-### Add a reader for a different game
+### When a custom reader is needed
+
+Unequal wedges, moving centers or a tab indicator that changes the meaning of the same icon may require a new reader. First check whether HUD recognition after closure can solve the problem.
 
 1. Save examples from separate play sessions. Include a closed view, every tab, mode symbols, two icons sharing one sector and the same icon at different scales. Record visibility, tab, direction and expected preset separately. Leave the preset blank when the UI only selects a mode.
 2. Evaluate visibility first. If you need a CNN, label open and closed frames and reserve entire sessions for testing. The starter flag enables geometry only. The [RDR2 trainer](../../training/games/red_dead_redemption_2/cnn/train.py) illustrates a binary model with its own data and crop.
@@ -136,5 +135,5 @@ Run these checks from the repository root. The [geometry replay](../../training/
 
 ```powershell
 build/cnn/Scripts/python.exe -m training.experiments.radial_menu.replay
-build/cnn/Scripts/python.exe -m pytest -q tests/test_radial.py tests/test_profile_examples.py tests/test_wheel_marker.py
+build/cnn/Scripts/python.exe -m pytest -q tests/test_radial.py tests/test_profile_examples.py tests/test_wheel_marker.py tests/test_profile_wheel.py
 ```

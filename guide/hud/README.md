@@ -6,19 +6,9 @@
 
 The HUD image processor looks for one bright, isolated shape in a predictable part of the heads-up display. The seven steps below show how to train a small convolutional neural network (CNN) for those icons and export a game profile.
 
-```mermaid
-flowchart TD
-    A["Screenshots"] --> D["Prepare and audit PGM grids"]
-    B["Labels and sessions"] --> D
-    C["Game settings"] --> D
-    D -->|Train and validation| E["Train and export"]
-    D -->|Test| F["Evaluate in OpenCV"]
-    E --> F
-    F -->|After review| G["Package the game profile"]
-    C --> G
-    G --> H["profile.json"]
-    G --> I["model.onnx"]
-```
+[![From a HUD mask or RGB crop through validation to a packaged model](../diagrams/model-training.svg)](../diagrams/model-training.svg)
+
+[Edit this diagram in draw.io](../diagrams/model-training.drawio)
 
 | Step | What you will make |
 | --- | --- |

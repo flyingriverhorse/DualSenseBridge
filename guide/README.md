@@ -8,15 +8,24 @@ Connect a DualSense, turn on **Xbox mode** and choose the game in **Dynamic trig
 | --- | --- | --- |
 | A bright icon changes shape in a fixed HUD slot | [HUD icons](hud/README.md) | [007 First Light](examples/007_first_light/README.md) |
 | A selection wheel opens, changes highlight and closes | [Radial menus](radial/README.md) | [Red Dead Redemption 2](examples/red_dead_redemption_2/README.md) |
+| An evenly divided wheel highlights one entry in color | [Configure the marker](radial/README.md#track-a-highlighted-direction) | [A working JSON and PNG example](examples/colored_wheel/README.md) |
 | The item held by the character changes | [First-person view](first-person/README.md) | [Portable profile with sample images](../profiles/README.md#a-portable-game-folder) |
 | The camera follows a car | [Driving detection](../profiles/README.md#driving-detection) | [007 driving settings](../profiles/007_first_light/profile.json) |
+
+## How the app loads a game
+
+[![Shared effects, game folders and personal settings feed the active controller profile](diagrams/profile-loading.svg)](diagrams/profile-loading.svg)
+
+Open the [editable draw.io file](diagrams/profile-loading.drawio). The other two diagrams cover [model training](hud/README.md#from-a-hud-screenshot-to-a-game-profile) and [wheel selection](radial/README.md#how-visibility-pauses-item-recognition).
+
+Keep [profiles.json](../profiles.json) at the root. It defines shared L2 and R2 presets. To add a game, put its executable names, detector settings and preset references in `profiles/<game>/profile.json`. The app discovers these folders at startup. See [how local and bundled files interact](../profiles/README.md#where-the-settings-come-from).
 
 ## Add a game
 
 Start with a few screenshots. Look for an area that changes consistently when the controller effect should change.
 
 - **HUD** works when an isolated icon remains readable after the menu closes. [Measure the crop](hud/03-prepare-images.md) and check the grayscale shape before collecting a large dataset. Color-only changes may disappear.
-- **Radial** can pause HUD or held-item recognition while browsing. Add [a custom marker and icon reader](radial/README.md#track-a-highlighted-direction) if the wheel itself is the only reliable clue.
+- **Radial** can pause HUD or held-item recognition while browsing. When only the wheel shows the item, try [a color, sector labels and sample images](examples/colored_wheel/README.md) before writing a custom reader.
 - **First-person** uses RGB crops when color and texture matter. [Train from gameplay captures](first-person/README.md#train-a-first-person-model-for-your-game) or supply example images.
 
 The [project starter](starter/new_project.py) creates a separate workspace for each game. Keep screenshots, labels and training runs there. Only package the files required by the desktop profile.

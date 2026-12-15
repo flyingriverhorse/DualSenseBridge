@@ -6,6 +6,19 @@ The `choices` table pairs game menu names with DualSense presets in the HUD edit
 
 Game models and settings live in each profile. Shared detection code in [src/detection](../src/detection/) handles HUD recognition, wheel visibility, template matching and timing. When a layout needs custom code, [src/games/vision.py](../src/games/vision.py) selects a reader by its registered marker. The [RDR2 reader](../src/games/red_dead_redemption_2.py) handles its tab, arc and icon positions. 007 uses the shared CNN reader with its own model. The [original 007 extractor](../src/games/first_light_007.py) supports pre-CNN profiles and historical comparisons.
 
+## Where the settings come from
+
+| File | Purpose |
+| --- | --- |
+| [profiles.json](../profiles.json) | Shared `_presets` define both trigger effects. The desktop app, console bridge and training starter all read this file. |
+| `profiles/<game>/profile.json` | `_exe` links the game process to its base preset, detection settings, images and models. Existing preset IDs can be reused across games. |
+| `my_profiles.json` | The desktop profile editor saves personal profiles and executable overrides here. |
+| Personal per-game detection settings | Each executable remembers its own opt-in, enabled sources and local examples. |
+
+When running a packaged build, a `profiles.json` beside the executable replaces its bundled catalog. A game folder beside the executable overrides the bundled folder with the same ID. Keep all required assets together. Legacy entries in the catalog still take priority over a game profile with the same key. [The loader](../src/games/bridge_profiles.py) reads data from game folders and imports no Python code from them.
+
+To support another game with the existing readers, add a folder, restart and enable feedback. See the [complete wheel example](../guide/examples/colored_wheel/README.md) and [profile loading diagram](../guide/diagrams/profile-loading.svg).
+
 ## Automatic feedback for any game
 
 1. Open **Dynamic triggers**. Choose the supported game with **Browse…** or **Last game**. You can also use **Profile editor → Game .exe → Automatic feedback…**.
@@ -44,7 +57,7 @@ When an item wheel opens, the app holds the current effect and pauses item detec
 
 A centered wheel is recognized by its rim and dividing lines. The game profile can also supply a different area, a reference image or a binary ONNX menu model. Older slot presets and highlight settings are ignored.
 
-Ordinary wheels pause an existing item detector. [RDR2](red_dead_redemption_2/README.md) also uses the marker to locate an icon and match its shape against `wheel_icons.npz`. Two different icons in the same position can produce different effects. See the [automatic menu guide](../guide/radial/README.md).
+Ordinary wheels pause an existing item detector. For equal sectors with a colored highlight, a [marker object and PNG samples](../guide/examples/colored_wheel/profile.json) can also identify a preset at closure. [RDR2](red_dead_redemption_2/README.md) uses its own tab check and `wheel_icons.npz`. Two different icons in the same position can produce different effects. See the [automatic menu guide](../guide/radial/README.md).
 
 ## First-person view
 

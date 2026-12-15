@@ -49,6 +49,8 @@ When [a radial menu](../radial/README.md) is open, recognition pauses. After it 
 
 ## Train a first-person model for your game
 
+Follow the RGB branch in the [training diagram](../diagrams/model-training.svg) or open the [editable draw.io file](../diagrams/model-training.drawio).
+
 The rest of this page is for **game profile authors**. You can skip it when playing with a ready-made profile.
 
 ### What changes compared with HUD training
