@@ -1,7 +1,8 @@
 """Portable visual settings shared by game folders, the UI and local preferences."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import math
+import re
 
 
 def label(value, field="name"):
@@ -52,3 +53,69 @@ def read_areas(entries):
             raise ValueError("Choose a different name and position for each HUD location.")
         result.append(area)
     return tuple(result)
+
+
+def visual_name(value):
+    """Only allow PNG crops under this game's visuals directory."""
+    if not isinstance(value, str) or not re.fullmatch(r"visuals/[\w-][\w.-]*\.png", value):
+        raise ValueError("Choose a PNG inside visuals/.")
+    return value
+
+
+def flag(value):
+    if not isinstance(value, bool):
+        raise ValueError("Expected a true or false setting.")
+    return value
+
+
+@dataclass(frozen=True)
+class RadialMenu:
+    """A cropped open wheel, its highlight color and clockwise slot presets."""
+
+    enabled: bool = False
+    region: tuple = ()
+    reference: str = ""
+    highlight: str = "#ffb532"
+    slots: tuple = ()
+    first_angle: float = 0
+    inner_radius: float = .46
+    outer_radius: float = .96
+    tolerance: int = 36
+    min_fill: float = .045
+    open_threshold: float = .48
+    require_match: bool = False
+
+    @property
+    def configured(self):
+        return bool(self.reference and self.slots and self.region)
+
+    def as_dict(self):
+        if not self.configured:
+            return {"enabled": False}
+        return dict(asdict(self), region=list(self.region), slots=list(self.slots))
+
+    def override(self, section):
+        """Allow local changes to a supplied wheel without copying the shared reference."""
+        if not isinstance(section, dict):
+            raise ValueError("Invalid radial menu settings.")
+        values = {**asdict(self), **section}
+        enabled = flag(values["enabled"])
+        if not enabled and not self.configured and set(section) <= {"enabled"}:
+            return self
+        slots = values["slots"]
+        if not isinstance(slots, (list, tuple)) or not 2 <= len(slots) <= 24 or not any(slots):
+            raise ValueError("Use 2 to 24 menu slots and assign at least one preset.")
+        slots = tuple(label(value, "slot preset") if value is not None else None for value in slots)
+        color = values["highlight"]
+        if not isinstance(color, str) or not re.fullmatch("#[0-9a-fA-F]{6}", color):
+            raise ValueError("Use a highlight color like #ffb532.")
+        inner = number(values["inner_radius"], .05, .94, "Inner radius")
+        outer = number(values["outer_radius"], inner + .04, 1, "Outer radius")
+        return RadialMenu(
+            enabled=enabled, region=rectangle(values["region"]), reference=visual_name(values["reference"]),
+            highlight=color.lower(), slots=slots, first_angle=number(values["first_angle"], -360, 360, "Angle"),
+            inner_radius=inner, outer_radius=outer, tolerance=int(number(values["tolerance"], 1, 120, "Tolerance")),
+            min_fill=number(values["min_fill"], .005, 1, "Minimum highlight area"),
+            open_threshold=number(values["open_threshold"], .1, 1, "Wheel threshold"),
+            require_match=flag(values["require_match"]),
+        )

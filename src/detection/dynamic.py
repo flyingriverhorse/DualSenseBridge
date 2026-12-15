@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 from src.games.feedback import Feedback
-from src.games.vision import Area, rectangle
+from src.games.vision import Area, rectangle, visual_name
 from src.detection.hud_cnn import CnnModel, candidate
 from src.detection.hud_model import HudModel
 
@@ -48,6 +48,8 @@ class Pack:
         self.path = self.folder / "profile.json"
         path = self.path if self.path.is_file() else source
         self.origin = path.parent if path else self.folder
+        self.shared = source.parent if source else None
+        self.pending_visuals = {}
         data = json.loads(path.read_text(encoding="utf-8")) if path else {}
         if not isinstance(data, dict):
             raise ValueError("Invalid game profile.")
@@ -106,6 +108,7 @@ class Pack:
         if self.items and not self.region:
             raise ValueError("Missing HUD region.")
         self.local_icons = {i["icon"] for i in self.items} if path == self.path else set()
+        self.local_visuals = self.feedback.visuals - self.defaults.visuals
 
     @property
     def hud_areas(self):
@@ -122,11 +125,29 @@ class Pack:
     @property
     def needs_capture(self):
         """Controller-only profiles have no reason to create a screen capture thread."""
-        return self.uses_icons or self.feedback.driving
+        return self.uses_icons or self.feedback.driving or self.feedback.radial.enabled
 
     @property
     def can_switch(self):
         return self.feedback.controller or self.needs_capture
+
+    def add_visual(self, image):
+        """Stage a user-selected crop in memory. Only save() writes referenced images."""
+        name = f"visuals/{uuid4().hex}.png"
+        self.pending_visuals[name] = image.convert("RGB")
+        return name
+
+    def visual(self, name):
+        """Load a learned example, honoring the shared game folder for built-in assets."""
+        visual_name(name)
+        if name in self.pending_visuals:
+            return self.pending_visuals[name].copy()
+        folder = self.shared if self.shared and name in self.defaults.visuals else self.folder
+        path = (folder / name).resolve()
+        if folder.resolve() not in path.parents:
+            raise ValueError("Visual outside game folder.")
+        with Image.open(path) as image:
+            return image.convert("RGB")
 
     def image(self, item):
         name = item["icon"]
@@ -167,6 +188,13 @@ class Pack:
     def save(self):
         self._localize()
         self.folder.mkdir(exist_ok=True, parents=True)
+        visuals = self.feedback.visuals - self.defaults.visuals
+        for name in visuals & self.pending_visuals.keys():
+            path = self.folder / visual_name(name)
+            if self.folder.resolve() not in path.resolve().parents:
+                raise ValueError("Visual outside game folder.")
+            path.parent.mkdir(exist_ok=True)
+            self.pending_visuals[name].save(path)
         data = {"_exe": [self.exe], "detection": {"region": self.region, "enabled": self.enabled},
                 "items": self.items}
         if self.feedback != self.defaults:
@@ -176,14 +204,17 @@ class Pack:
         temp.replace(self.path)
         # Retire only our own formerly referenced crops, after the new JSON is durable.
         icons = {i["icon"] for i in self.items}
-        for old in self.local_icons - icons:
+        for old in (self.local_icons - icons) | (self.local_visuals - visuals):
             path = self.folder / old
-            if re.fullmatch(r"icons/[0-9a-f]{32}\.png", old) and self.folder.resolve() in path.resolve().parents:
+            if (re.fullmatch(r"(icons|visuals)/[0-9a-f]{32}\.png", old)
+                    and self.folder.resolve() in path.resolve().parents):
                 try:
                     path.unlink(missing_ok=True)
                 except OSError:
                     pass
         self.local_icons = icons
+        self.local_visuals = visuals
+        self.pending_visuals.clear()
 
 
 def hud_icon(image, hud=None):
