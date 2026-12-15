@@ -12,9 +12,10 @@ from src.detection.dynamic import Pack
 from src.detection import hud_capture
 
 
-def drive_only(tmp_path):
+def drive_only(tmp_path, *, pedal_required=True):
     source = tmp_path / "profile.json"
-    source.write_text(json.dumps({"detection": {"driving": {"enabled": True, "preset": "racing"}}}))
+    source.write_text(json.dumps({"detection": {"driving": {"enabled": True, "preset": "racing",
+                                                            "require_pedal": pedal_required}}}))
     return Pack(tmp_path / "personal", "driving.exe", source)
 
 
@@ -47,7 +48,7 @@ def test_driving_only_has_no_hud_or_idle_grabs(monkeypatch, tmp_path):
 
 def test_personal_hud_opt_out_never_loads_its_model_or_templates(monkeypatch, tmp_path):
     pack = Pack(tmp_path, "007firstlight.exe", game_folders()["007_first_light"])
-    pack.feedback = replace(pack.feedback, hud=False)
+    pack.feedback = replace(pack.feedback, hud=False, drive_requires_pedal=True)
     pack.items.append({"name": "unavailable", "icon": "icons/missing.png", "preset": "off"})
     monitor = hud_capture.Monitor(pack)
     assert monitor.manager.detector is None
@@ -57,7 +58,8 @@ def test_personal_hud_opt_out_never_loads_its_model_or_templates(monkeypatch, tm
     assert monitor.manager.result[0] is None
 
 
-def test_real_chase_frames_trigger_driving_without_an_icon_region(monkeypatch, tmp_path):
+@pytest.mark.parametrize("pedal_required", [True, False])
+def test_real_chase_frames_trigger_driving_without_an_icon_region(monkeypatch, tmp_path, pedal_required):
     """Replay the same center squares as Windows capture, using the shipped NanoDet weights."""
     root = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
     frames = iter(["qd10-068.jpg", "qd10-069.jpg", None, None])
@@ -74,9 +76,9 @@ def test_real_chase_frames_trigger_driving_without_an_icon_region(monkeypatch, t
             return frame.crop((x, y, x + side, y + side)).convert("RGB")
 
     monkeypatch.setattr(hud_capture, "grab_game", replay)
-    monitor = hud_capture.Monitor(drive_only(tmp_path))
+    monitor = hud_capture.Monitor(drive_only(tmp_path, pedal_required=pedal_required))
     assert monitor.manager.detector is None
-    monitor.pedal = True
+    monitor.pedal = pedal_required
     monitor.sample(None, 1)
     assert not monitor.manager.driving.active
     monitor.sample(None, 1.4)

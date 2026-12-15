@@ -183,7 +183,7 @@ class EditorTab(ttk.Frame):
         self.feedback_button.pack(side="right", padx=(6, 0))
         if not on_feedback:
             self.feedback_button.state(["disabled"])
-        ttk.Label(row, text="Add a game to switch profiles at launch. Button effects work without a HUD.",
+        ttk.Label(row, text="Choose the game to set up automatic feedback with or without a HUD.",
                   foreground="#666", wraplength=315, justify="left").pack(side="left")
         row = ttk.Frame(box)
         row.pack(fill="x", padx=8, pady=(2, 8))

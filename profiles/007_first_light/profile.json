@@ -1,5 +1,5 @@
 {
-  "_controls": "Square / Xbox X to strike, hold for a charged strike. Driving is automatic with L2 / R2 in chase view.",
+  "_controls": "Automatic HUD and chase camera feedback. Optional Square / X actions are under Button rules.",
   "preset": "gun_semi",
   "_exe": ["007firstlight.exe"],
   "choices": {
@@ -30,11 +30,11 @@
   },
   "detection": {
     "controller": {
-      "enabled": true,
+      "enabled": false,
       "bindings": {"X": "melee_hits", "X_hold": "melee_swing"},
       "block_lt": true
     },
-    "driving": {"enabled": true, "preset": "racing"},
+    "driving": {"enabled": true, "preset": "racing", "require_pedal": false},
     "hud": {"enabled": true}
   },
   "hud": {

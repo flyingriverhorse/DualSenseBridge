@@ -169,10 +169,14 @@ def test_monitor_loses_focus_and_recovers(tmp_path):
     assert monitor.manager.result[0]["preset"] == "light_all"
 
 
-def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
+@pytest.mark.parametrize("require_pedal", [False, True])
+def test_car_capture_with_and_without_the_optional_pedal_gate(tmp_path, monkeypatch, require_pedal):
+    from dataclasses import replace
     from src.detection import hud_capture
     from src.detection.dynamic import Pack
     pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
+    if require_pedal:
+        pack.feedback = replace(pack.feedback, drive_requires_pedal=True)
     monitor = hud_capture.Monitor(pack)
     samples = []
 
@@ -183,12 +187,16 @@ def test_car_capture_only_for_driving_profile_and_pedal(tmp_path, monkeypatch):
     monkeypatch.setattr(hud_capture, "grab_game", capture)
     monkeypatch.setattr("src.detection.manager.CarDetector.score", lambda self, frame: .65)
     monitor.sample(None, 0)
-    assert samples == [False] and monitor.manager.car_model is None
-    monitor.pedal = True
-    monitor.sample(None, 1)
+    if require_pedal:
+        assert samples == [False] and monitor.manager.car_model is None
+        monitor.pedal = True
+        monitor.sample(None, 1)
+    else:
+        assert samples == [False, True] and monitor.manager.car_model is not None
     assert not monitor.manager.driving.active
-    monitor.sample(None, 1.4)
-    assert monitor.manager.driving.active and samples == [False, False, True, False, True]
+    samples.clear()
+    monitor.sample(None, 1.4 if require_pedal else .4)
+    assert monitor.manager.driving.active and samples == [False, True]
     monitor.pedal = False
     monitor.sample(None, 2)
     assert monitor.manager.driving.active and samples[-1]

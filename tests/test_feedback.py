@@ -48,19 +48,22 @@ def test_legacy_and_current_profiles_offer_the_same_independent_sources(tmp_path
     legacy = tmp_path / "legacy.json"
     legacy.write_text(json.dumps(old))
     expected = Pack(tmp_path, "007firstlight.exe", source)
-    assert Pack(tmp_path, "old.exe", legacy).feedback == expected.feedback
+    assert not expected.feedback.controller
+    assert not expected.feedback.drive_requires_pedal
+    assert Pack(tmp_path, "old.exe", legacy).feedback == replace(expected.feedback, controller=True,
+                                                               drive_requires_pedal=True)
     no_icons = game(tmp_path, current["detection"])
-    assert no_icons.feedback.controller and no_icons.feedback.driving
+    assert no_icons.feedback.bindings and no_icons.feedback.driving
     assert not no_icons.uses_icons and no_icons.can_switch and not no_icons.enabled
 
 
 def test_defaults_and_personal_region_survive_hud_opt_out(tmp_path):
     source = game_folders()["007_first_light"]
     original = Pack(tmp_path, "007firstlight.exe", source)
-    assert original.uses_icons and original.feedback.controller and original.feedback.driving
+    assert original.uses_icons and not original.feedback.controller and original.feedback.driving
     assert original.feedback.bindings == (("X", "melee_hits", "melee_swing"),)
     assert original.feedback.block_lt
-    original.feedback = replace(original.feedback, hud=False, driving=False)
+    original.feedback = replace(original.feedback, hud=False, driving=False, controller=True)
     original.enabled = True
     original.save()
     loaded = Pack(tmp_path, original.exe, source)

@@ -185,7 +185,8 @@ def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monke
     monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
     tab.open_game(exe)
     panel = tab.options
-    assert panel.driving.get() and panel.controller.get() and panel.hud.get()
+    assert panel.driving.get() and not panel.controller.get() and panel.hud.get()
+    panel.controller_check.invoke()
     panel.hud_check.invoke()
     panel.driving_check.invoke()
     tab.enabled.set(True)
@@ -235,6 +236,92 @@ def test_kept_rules_survive_edits_until_removed_and_clear_on_focus_loss(tab, mon
     panel.rules.selection_set("1")
     panel.remove_button.invoke()
     assert tab.load("example.exe").feedback.keep_after_release == ()
+
+
+def test_visual_options_are_primary_and_controller_rules_are_optional(tab):
+    tab.open_game("example.exe")
+    panel = tab.options
+    assert tab.pages.select() == str(panel)
+    assert tab.pages.tab(panel.buttons, "text") == "Button rules"
+    assert panel.radial_check.instate(["disabled"]) and panel.equipment_check.instate(["disabled"])
+    assert not panel.controller.get() and not panel.driving.get()
+    panel.driving_check.invoke()
+    assert not tab.load("example.exe").feedback.drive_requires_pedal
+    panel.pedal_check.invoke()
+    assert tab.load("example.exe").feedback.drive_requires_pedal
+    assert "pedal" in panel.summary.get().lower()
+    assert not tab.load("other.exe").feedback.driving
+
+
+def test_add_hud_location_and_restore_the_default_without_removing_icons(tab):
+    tab.open_game("007firstlight.exe")
+    editor = tab.configure_visual("hud")
+    assert len(editor.areas) == 1
+    editor.name.set("Left")
+    editor.add_area((.01, .73, .28, .23))
+    assert len(editor.areas) == 2
+    editor.save_button.invoke()
+    loaded = tab.load("007firstlight.exe")
+    assert [a.name for a in loaded.hud_areas] == ["HUD", "Left"]
+    assert loaded.hud and loaded.uses_icons
+    assert "2" in tab.options.regions_button.cget("text")
+    tab.options.defaults_button.invoke()
+    assert len(tab.load("007firstlight.exe").hud_areas) == 1
+
+
+def test_visual_dialogs_save_only_confirmed_examples_and_run_without_buttons(tab, monkeypatch):
+    from test_radial import wheel, HIGHLIGHT, SLOTS
+    from test_equipment import prop, AREA
+    from PIL import Image
+
+    tab.open_game("example.exe")
+    editor = tab.configure_visual("equipment")
+    editor.use_crop(prop(11), AREA)
+    editor.name.set("Scanner")
+    editor.preset.set("investigate")
+    editor.add_button.invoke()
+    assert not (tab.pack_data.folder / "visuals").exists()
+    editor.destroy()
+    assert not tab.load("example.exe").feedback.equipment.enabled
+    editor = tab.configure_visual("equipment")
+    editor.use_crop(prop(11), AREA)
+    editor.name.set("Scanner")
+    editor.preset.set("investigate")
+    editor.add_button.invoke()
+    editor.save_button.invoke()
+    assert tab.load("example.exe").feedback.equipment.enabled
+    assert not tab.enabled.get()
+    editor = tab.configure_visual("radial")
+    editor.use_crop(wheel(5), (.1, .1, .8, .8))
+    editor.color.set(HIGHLIGHT)
+    editor.slots = list(SLOTS)
+    editor.require_match.set(True)
+    editor.save_button.invoke()
+    settings = tab.load("example.exe").feedback
+    assert settings.radial.enabled and settings.equipment.enabled and not settings.controller
+    assert tab.options.radial.get() and tab.options.equipment.get()
+    tab.enabled.set(True)
+    tab.toggle()
+    tab.tick("example.exe", True)
+    monitor = tab.monitor
+    assert monitor.manager.available and not tab.engine._actions
+    closed = Image.new("RGB", (240, 240))
+    menu = iter([wheel(5), wheel(5), closed, closed, closed, closed])
+    monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *args, **kw:
+                        prop(11) if args[2] == AREA else next(menu))
+    for i in range(6):
+        monitor.sample(None, i * .2)
+        tab.tick("example.exe", True)
+        if i < 5:
+            assert tab.engine._item is None
+    assert tab.engine._item == tab.effects["investigate"]
+    tab.options.radial_check.invoke()
+    tab.options.equipment_check.invoke()
+    assert not tab.load("example.exe").enabled and tab.monitor is None
+    assert len(list((tab.pack_data.folder / "visuals").glob("*.png"))) == 2
+    tab.options.defaults_button.invoke()
+    assert len(tab.load("example.exe").feedback.equipment.samples) == 1
+    assert tab.load("example.exe").feedback.radial.configured
 
 
 @pytest.mark.parametrize("driving", [False, True])

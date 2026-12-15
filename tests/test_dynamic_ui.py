@@ -94,6 +94,9 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         assert tab.monitor is not None
         monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "007firstlight.exe")
         tab.tick("007firstlight.exe", True)
+        assert engine._melee is None and engine._item == tab.effects["off"]
+        tab.options.controller_check.invoke()
+        tab.tick("007firstlight.exe", True)
         assert engine._melee == (tab.effects["melee_hits"], tab.effects["melee_swing"])
         assert engine._item == tab.effects["off"]
         tab.monitor.manager.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")

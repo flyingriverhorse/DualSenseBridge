@@ -1,6 +1,7 @@
-"""Configure and run feedback from controller actions, driving and optional HUD icons."""
+"""Configure visual feedback per game and keep optional button rules separate."""
 
 import ctypes
+from dataclasses import replace
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk
@@ -10,6 +11,7 @@ from PIL import Image, ImageTk
 from src.games.bridge_profiles import game_folders
 from src.detection.dynamic import Pack, Detector, bounds, hud_icon
 from src.ui.feedback_panel import FeedbackPanel
+from src.ui.calibration import pick_region
 from src.windows.game_watch import foreground_exe, known_games
 from src.detection.hud_capture import Monitor, capture_once, capture_status
 from src.controller.output import effect_from_dict
@@ -49,9 +51,10 @@ class DynamicTab(ttk.Frame):
         self.pages.pack(fill="both", expand=True, pady=(8, 4))
         icons = ttk.Frame(self.pages, padding=8)
         self.options = FeedbackPanel(self.pages, self.presets, self.change_feedback,
-                                     lambda: self.pages.select(icons))
+                                     lambda: self.pages.select(icons), self.configure_visual)
         self.pages.add(self.options, text="Automatic feedback")
         self.pages.add(icons, text="HUD icons")
+        self.pages.add(self.options.buttons, text="Button rules")
         box = ttk.LabelFrame(icons, text="Learn an item", padding=8)
         box.pack(fill="x")
         self.instructions = ("Switch to the game during the countdown. On the first image, "
@@ -120,6 +123,20 @@ class DynamicTab(ttk.Frame):
         self.open_game(exes[0])
         self.pages.select(self.options)
 
+    def configure_visual(self, kind):
+        """Calibrate a visual source without modifying the running game."""
+        if not self.pack_data:
+            self.note.set("Choose a game first.")
+            return
+        from src.ui.calibration import RegionsDialog
+        from src.ui.equipment_dialog import EquipmentDialog
+        from src.ui.radial_dialog import RadialDialog
+
+        self.cancel()
+        self.hotkey.set(False)
+        dialog = {"hud": RegionsDialog, "equipment": EquipmentDialog, "radial": RadialDialog}[kind]
+        return dialog(self)
+
     def change_feedback(self, settings):
         """Save source choices locally. Editing options alone never turns on the master switch."""
         pack = self.pack_data
@@ -127,20 +144,23 @@ class DynamicTab(ttk.Frame):
             return
         try:
             settings.validate_presets(self.effects)
+            if (settings.radial.enabled and settings.radial.require_match and not settings.equipment.enabled
+                    and not (settings.hud and (pack.hud or pack.items))):
+                raise ValueError("To confirm a wheel selection, enable HUD icons or first-person view first.")
         except ValueError as exc:
             self.options.load(pack)
             self.note.set(str(exc))
-            return
+            return False
         pack.feedback = settings
         if not pack.can_switch:
             pack.enabled = False
             self.enabled.set(False)
-        self.persist(self.feedback_note())
+        return self.persist(self.feedback_note())
 
     def feedback_note(self):
         pack = self.pack_data
         if not pack.can_switch:
-            return "Choose controller input, driving detection or a HUD icon to get started."
+            return "Set up an automatic source or a button rule, then turn on switching."
         if pack.enabled:
             return "Automatic switching enabled for this game in Xbox mode."
         return "Ready. Turn on automatic switching above to use these settings."
@@ -243,7 +263,7 @@ class DynamicTab(ttk.Frame):
     def capture(self):
         pack = self.pack_data
         try:
-            region = pack.region if pack.items or pack.hud else None
+            region = pack.hud_areas[0].region if pack.items or pack.hud else None
             image = capture_once(pack.exe, region)
             if region:
                 self.use_crop(image)
@@ -265,49 +285,19 @@ class DynamicTab(ttk.Frame):
                 with Image.open(path) as source:
                     image = source.convert("RGB")
                 if self.pack_data.items or self.pack_data.hud:
-                    self.use_frame(image, self.pack_data.region)
+                    self.use_frame(image, self.pack_data.hud_areas[0].region)
                 else:
                     self.pick_area(image)
             except (OSError, ValueError, TypeError) as exc:
                 self.note.set(str(exc))
 
     def pick_area(self, image):
-        dialog = tk.Toplevel(self)
-        dialog.title("Drag around the active icon · Esc to cancel")
-        dialog.transient(self.winfo_toplevel())
-        scaled = image.copy()
-        scaled.thumbnail((int(self.winfo_screenwidth() * .85), int(self.winfo_screenheight() * .8)))
-        w, h = scaled.size
-        canvas = tk.Canvas(dialog, width=w, height=h, highlightthickness=0, cursor="crosshair")
-        canvas.pack()
-        canvas.photo = ImageTk.PhotoImage(scaled)
-        canvas.create_image(0, 0, image=canvas.photo, anchor="nw")
-        outline = canvas.create_rectangle(0, 0, 0, 0, outline="#1cfaac", width=2)
-        start = [0, 0]
-
-        def finish(event):
-            x, right = sorted((start[0], min(w, max(0, event.x))))
-            y, bottom = sorted((start[1], min(h, max(0, event.y))))
-            try:
-                self.use_frame(image, (x / w, y / h, (right - x) / w, (bottom - y) / h))
-            except ValueError as exc:
-                dialog.title(str(exc))
-                return
-            dialog.destroy()
-
-        def begin(event):
-            start[:] = event.x, event.y
-
-        canvas.bind("<Button-1>", begin)
-        canvas.bind("<B1-Motion>", lambda e: canvas.coords(outline, *start, e.x, e.y))
-        canvas.bind("<ButtonRelease-1>", finish)
-        dialog.bind("<Escape>", lambda _: dialog.destroy())
-        dialog.grab_set()
-        dialog.focus_force()
+        return pick_region(self, image, "Drag around the active icon", lambda region: self.use_frame(image, region))
 
     def use_frame(self, image, region):
         x, y, w, h = bounds((0, 0, *image.size), region)
-        self.pack_data.region = region
+        if not self.pack_data.hud_areas or not (self.pack_data.hud or self.pack_data.items):
+            self.pack_data.region = region
         self.use_crop(image.crop((x, y, x + w, y + h)))
 
     def use_crop(self, image):
@@ -333,9 +323,11 @@ class DynamicTab(ttk.Frame):
                 self.stop()
             self.refresh()
             self.note.set(message)
+            return True
         except (OSError, ValueError) as exc:
             self.open_game(self.pack_data.exe)
             self.note.set(f"Could not save · {exc}")
+            return False
 
     def learn(self):
         if self.crop is None or not self.name.get().strip():
@@ -353,6 +345,7 @@ class DynamicTab(ttk.Frame):
             self.pack_data.items.pop(int(self.items.selection()[0]))
             if not self.pack_data.items and not self.pack_data.hud:
                 self.pack_data.region = None
+                self.pack_data.feedback = replace(self.pack_data.feedback, hud_regions=())
                 if not self.pack_data.can_switch:
                     self.pack_data.enabled = False
                     self.enabled.set(False)

@@ -72,7 +72,7 @@ class Feedback:
     block_lt: bool = False
     driving: bool = False
     drive_preset: str = "racing"
-    drive_requires_pedal: bool = True
+    drive_requires_pedal: bool = False
     hud: bool = True
     hud_regions: tuple = ()
     radial: RadialMenu = RadialMenu()
@@ -91,6 +91,7 @@ class Feedback:
             bindings=(("X", _preset(melee[0]), _preset(melee[1])),) if melee else (),
             block_lt=bool(melee),
             driving=bool(driving),
+            drive_requires_pedal=bool(driving),  # legacy HUD profiles used a pedal gate
             drive_preset=_preset(driving) if driving else "racing",
             hud_regions=read_areas(hud.get("regions", [])),
         )

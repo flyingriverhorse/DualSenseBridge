@@ -84,7 +84,7 @@ class BindingDialog(tk.Toplevel):
 class FeedbackPanel(ttk.Frame):
     """Edit independent sources for the selected executable. The master switch is separate."""
 
-    def __init__(self, parent, presets, change, open_icons):
+    def __init__(self, parent, presets, change, open_icons, configure_visual):
         super().__init__(parent, padding=10)
         self.presets = sorted(presets)
         self.change = change
@@ -93,7 +93,12 @@ class FeedbackPanel(ttk.Frame):
         self.drive_preset, self.summary = tk.StringVar(self), tk.StringVar(self)
         self.settings = Feedback()
 
-        buttons = ttk.LabelFrame(self, text="Button effects", padding=8)
+        self.radial, self.equipment = tk.BooleanVar(self), tk.BooleanVar(self)
+        self.pedal = tk.BooleanVar(self)
+        self.buttons = ttk.Frame(parent, padding=10)
+        ttk.Label(self.buttons, text="Optional rules for mapped inputs. Visual detection works without these rules.",
+                  wraplength=440, justify="left").pack(anchor="w", pady=(0, 8))
+        buttons = ttk.LabelFrame(self.buttons, text="Button effects", padding=8)
         buttons.pack(fill="x")
         row = ttk.Frame(buttons)
         row.pack(fill="x")
@@ -113,7 +118,7 @@ class FeedbackPanel(ttk.Frame):
         for button in (self.add_button, self.edit_button, self.remove_button):
             button.pack(fill="x", pady=1)
         self.rules = ttk.Treeview(row, columns=("buttons", "press", "hold", "keep"), show="headings",
-                                  height=3, selectmode="browse")
+                                  height=7, selectmode="browse")
         for key, title, size in (("buttons", "Xbox input", 94), ("press", "On press", 110),
                                   ("hold", "Hold 0.38 s", 110), ("keep", "Keep", 42)):
             self.rules.heading(key, text=title, anchor="w")
@@ -125,23 +130,45 @@ class FeedbackPanel(ttk.Frame):
         self.rules.bind("<Double-1>", lambda _: self.edit_selected())
         ttk.Label(buttons, text="Uses mapped Xbox buttons. X is Square by default.").pack(anchor="w")
 
-        screen = ttk.LabelFrame(self, text="Screen capture", padding=8)
-        screen.pack(fill="x", pady=(8, 4))
+        ttk.Label(self, text="Choose what the app should recognize. You can combine sources for each game.",
+                  wraplength=440, justify="left").pack(anchor="w", pady=(0, 8))
+        screen = ttk.LabelFrame(self, text="Game window", padding=10)
+        screen.pack(fill="x")
         screen.columnconfigure(0, weight=1)
+        self.hud_check = ttk.Checkbutton(screen, text="HUD icons", variable=self.hud, command=self.update_options)
+        self.hud_check.grid(row=0, column=0, sticky="w")
+        self.regions_button = ttk.Button(screen, command=lambda: configure_visual("hud"))
+        self.regions_button.grid(row=0, column=1, sticky="ew", padx=(0, 4))
+        self.icons_button = ttk.Button(screen, text="Teach icons…", command=open_icons)
+        self.icons_button.grid(row=0, column=2, sticky="ew")
+        self.radial_check = ttk.Checkbutton(screen, text="Radial menu", variable=self.radial,
+                                            command=self.update_options)
+        self.radial_check.grid(row=1, column=0, sticky="w", pady=(10, 0))
+        self.radial_button = ttk.Button(screen, text="Set up selection wheel…",
+                                        command=lambda: configure_visual("radial"))
+        self.radial_button.grid(row=1, column=1, columnspan=2, sticky="ew", pady=(10, 0))
+        self.wheel_hint = ttk.Label(screen, foreground="#555", wraplength=418)
+        self.wheel_hint.grid(row=2, column=0, columnspan=3, sticky="w", pady=(2, 0))
+        self.equipment_check = ttk.Checkbutton(screen, text="First-person view", variable=self.equipment,
+                                               command=self.update_options)
+        self.equipment_check.grid(row=3, column=0, sticky="w", pady=(10, 0))
+        self.equipment_button = ttk.Button(screen, text="Teach a view…",
+                                           command=lambda: configure_visual("equipment"))
+        self.equipment_button.grid(row=3, column=1, columnspan=2, sticky="ew", pady=(10, 0))
+        self.view_hint = ttk.Label(screen, foreground="#555", wraplength=418)
+        self.view_hint.grid(row=4, column=0, columnspan=3, sticky="w", pady=(2, 0))
         self.driving_check = ttk.Checkbutton(screen, text="Driving detection", variable=self.driving,
                                              command=self.update_options)
-        self.driving_check.grid(row=0, column=0, sticky="w")
+        self.driving_check.grid(row=5, column=0, sticky="w", pady=(10, 0))
         self.drive_combo = ttk.Combobox(screen, values=self.presets, textvariable=self.drive_preset,
                                         state="readonly", width=19)
-        self.drive_combo.grid(row=0, column=1, sticky="ew")
+        self.drive_combo.grid(row=5, column=1, columnspan=2, sticky="ew", pady=(10, 0))
         self.drive_combo.bind("<<ComboboxSelected>>", lambda _: self.update_options())
-        self.hud_check = ttk.Checkbutton(screen, text="HUD icons", variable=self.hud,
-                                         command=self.update_options)
-        self.hud_check.grid(row=1, column=0, sticky="w", pady=6)
-        self.icons_button = ttk.Button(screen, text="Set up HUD icons…", command=open_icons)
-        self.icons_button.grid(row=1, column=1, sticky="ew")
-        ttk.Label(screen, textvariable=self.summary, justify="left", wraplength=430,
-                  foreground="#245995").grid(row=2, column=0, columnspan=2, sticky="w")
+        self.pedal_check = ttk.Checkbutton(screen, text="Start checking only when L2 or R2 is pressed",
+                                           variable=self.pedal, command=self.update_options)
+        self.pedal_check.grid(row=6, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        ttk.Label(self, textvariable=self.summary, justify="left", wraplength=430,
+                  foreground="#245995").pack(anchor="w", pady=(8, 4))
         row = ttk.Frame(self)
         row.pack(fill="x", pady=(4, 0))
         ttk.Label(row, text="Changes are saved for this game.").pack(side="left")
@@ -156,6 +183,16 @@ class FeedbackPanel(ttk.Frame):
         self.controller.set(settings.controller)
         self.block_lt.set(settings.block_lt)
         self.driving.set(settings.driving)
+        self.pedal.set(settings.drive_requires_pedal)
+        wheel, view = settings.radial, settings.equipment
+        self.radial.set(wheel.enabled)
+        self.equipment.set(view.enabled)
+        self.wheel_hint.configure(text=(f"{len(wheel.slots)} slots · " +
+                                        ("Confirm from a second source" if wheel.require_match else "Apply on close"))
+                                  if wheel.configured else "Recognize the highlighted slot when a wheel closes.")
+        self.view_hint.configure(text=(f"{len(view.samples)} saved examples" +
+                                      (f" · {view.model}" if view.model else ""))
+                                 if view.configured else "Recognize a visible item in a game without an icon.")
         self.drive_preset.set(settings.drive_preset)
         self.hud.set(bool(pack and pack.uses_icons))
         self.rules.delete(*self.rules.get_children())
@@ -164,18 +201,29 @@ class FeedbackPanel(ttk.Frame):
             self.rules.insert("", "end", iid=str(i), values=(*binding, kept))
         if settings.bindings:
             self.rules.selection_set("0")
-        for widget in (self.controller_check, self.driving_check, self.icons_button, self.defaults_button):
+        for widget in (self.controller_check, self.driving_check, self.icons_button, self.defaults_button,
+                       self.radial_button, self.equipment_button):
             widget.state(["!disabled" if pack else "disabled"])
-        self.hud_check.state(["!disabled" if pack and (pack.items or pack.hud) else "disabled"])
+        icons = bool(pack and (pack.items or pack.hud))
+        self.hud_check.state(["!disabled" if icons else "disabled"])
+        self.regions_button.state(["!disabled" if icons else "disabled"])
+        self.regions_button.configure(text=f"Areas ({len(pack.hud_areas) if pack else 0})…")
+        self.radial_check.state(["!disabled" if wheel.configured else "disabled"])
+        self.equipment_check.state(["!disabled" if view.configured else "disabled"])
+        self.pedal_check.state(["!disabled" if settings.driving else "disabled"])
         self.drive_combo.configure(state="readonly" if settings.driving else "disabled")
         for widget in (self.add_button, self.edit_button, self.remove_button, self.block_check):
             widget.state(["!disabled" if settings.controller else "disabled"])
-        sources = []
         if settings.driving:
-            sources.append("Driving checks the center of the chase camera when you use LT or RT, then while coasting.")
-        if self.hud.get():
-            sources.append("HUD detection reads the saved icon area.")
-        self.summary.set(" ".join(sources) or "No screen capture. Controller input works without a HUD.")
+            summary = ("Driving checks chase view on pedal input and while coasting." if settings.drive_requires_pedal
+                       else "Driving checks chase view automatically, even without pedal input.")
+        elif self.hud.get() or wheel.enabled or view.enabled:
+            summary = "Only selected game areas are read. Automatic captures stay in memory."
+        elif settings.controller:
+            summary = "No screen capture. Only the optional button rules are active."
+        else:
+            summary = "No screen capture. Set up a visual source or teach a HUD icon to get started."
+        self.summary.set(summary)
 
     def update_options(self):
         """A new controller rule works immediately with the default X press and hold pair."""
@@ -184,11 +232,16 @@ class FeedbackPanel(ttk.Frame):
             bindings = (DEFAULT_BINDING,)
         self.change(replace(self.settings, controller=self.controller.get(), bindings=bindings,
                             block_lt=self.block_lt.get(), driving=self.driving.get(),
-                            drive_preset=self.drive_preset.get(), hud=self.hud.get()))
+                            drive_preset=self.drive_preset.get(), drive_requires_pedal=self.pedal.get(),
+                            hud=self.hud.get(), radial=replace(self.settings.radial, enabled=self.radial.get()),
+                            equipment=replace(self.settings.equipment, enabled=self.equipment.get())))
 
     def restore(self):
         """Restore the game's sources without clearing personal icon images."""
-        self.change(self.defaults)
+        # Reset the switches without deleting examples the player took time to collect.
+        self.change(replace(self.defaults,
+                            radial=replace(self.settings.radial, enabled=self.defaults.radial.enabled),
+                            equipment=replace(self.settings.equipment, enabled=self.defaults.equipment.enabled)))
 
     def edit_binding(self, index=None):
         return BindingDialog(self, index)
