@@ -1,32 +1,43 @@
 # DualSenseBridge model training
 
-The app loads packaged ONNX models from [game folders](../profiles/README.md). Training dependencies, source screenshots and experiments stay outside the desktop executable.
+DualSenseBridge loads packaged ONNX models from [game profile folders](../profiles/README.md). Training tools, Python dependencies, source screenshots and experiments stay outside the desktop executable.
 
 ## 007 First Light
 
-**[Türkçe başlangıç rehberi ve diyagram](007_first_light/README.md)** · [Training and export](007_first_light/cnn/README.md) · [Local image gallery](007_first_light/cnn/gallery/index.html) · [Source index](007_first_light/cnn/csv/README.md)
+| Task | Guide |
+| --- | --- |
+| Use the built-in model, follow one image or view the diagram | [007 First Light overview](007_first_light/README.md) |
+| Inspect the reviewed examples and errors | [Offline gallery](007_first_light/cnn/gallery/index.html) · [Preview](007_first_light/cnn/gallery/preview.png) |
+| Look up labels, crop coordinates, checksums and sources | [CSV guide](007_first_light/cnn/csv/README.md) |
+| Train with PyTorch, evaluate in OpenCV or install the export | [CNN user guide](007_first_light/cnn/README.md) |
+| Compare extraction passes, augmentation and GPU training | [007 experiments](007_first_light/experiments/README.md) |
+| Revisit the original 6 × 4 input experiment | [Kernel ridge archive](experiments/kernel_ridge/README.md) |
 
-The active [CNN](007_first_light/cnn/) holds the game-specific Python code, 435 reviewed screenshots, the exact 40 × 20 grayscale inputs and the frozen model. The [007 experiments](007_first_light/experiments/README.md) preserve source selection, visual review sheets, two extraction passes and the no-augmentation control. The original [kernel ridge experiment](experiments/kernel_ridge/README.md) retains its own 6 × 4 grids, labels, code, profile and reference export.
+The selected CNN uses 435 reviewed screenshots and the matching 40 × 20 grayscale inputs. The [vehicle detector](../profiles/_models/README.md) uses separate weights. Melee feedback follows controller input.
 
-## Run locally
+## Check the saved models
 
-From the repository root, create a Python 3.12 environment. The commands below use PowerShell.
+Run these PowerShell commands from the repository root in a fresh checkout. For an existing environment, set `$python` to its Python executable and skip the setup lines.
 
 ```powershell
 py -3.12 -m venv build/cnn
 $python = "build/cnn/Scripts/python.exe"
 & $python -m pip install -r training/requirements.txt pytest
-& $python -m pip install -r training/007_first_light/cnn/requirements.txt
 & $python -m training.007_first_light.cnn.prepare --audit
 & $python -m training.007_first_light.cnn.evaluate
 & $python -m training.experiments.kernel_ridge.train 007_first_light --check
 & $python -m pytest -q training
 ```
 
-On Linux use `python3.12 -m venv build/cnn` and `build/cnn/bin/python`. The CPU PyTorch installation is only needed for training and the two PyTorch-specific tests. The main training command is `python -m training.007_first_light.cnn.train` in the activated environment. It updates only the game’s training artifacts. Review the [promotion steps](007_first_light/cnn/README.md) before changing any shipped profile.
+On Linux use `python3.12 -m venv build/cnn` and `build/cnn/bin/python`. The saved ONNX models can run without PyTorch. The PyTorch-specific tests skip when it is missing.
+
+## Choose a training device
+
+- [CPU setup](007_first_light/cnn/README.md#train-on-cpu) reproduces the selected model and enables the training tests. The automated checks use this environment.
+- [NVIDIA CUDA setup](007_first_light/cnn/README.md#train-on-an-nvidia-gpu) uses a separate environment and saves its own model in `007_first_light/experiments/cuda/`.
+
+Training leaves the game profile alone. Follow the [installation guide](007_first_light/cnn/README.md#install-a-model) to try a candidate or prepare a release. To share the annotated images separately, [build a static gallery](007_first_light/cnn/README.md#prepare-the-gallery-for-github-pages).
 
 ## Data handling
 
 Keep new, unreviewed full screenshots in an ignored `raw/` folder. Record origins and hashes before accepting a source. Separate related frames by publisher or recording session. Preserve negative examples, validation and test images. Count augmented views separately from independent images.
-
-The 007 CNN only classifies HUD icons. The [vehicle detector](../profiles/_models/README.md) uses separate pretrained weights. Melee feedback follows controller input.
