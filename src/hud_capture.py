@@ -112,6 +112,8 @@ class Monitor(threading.Thread):
                 if self.car_model is None:
                     self.car_model = CarDetector()
                 self.driving.observe(self.car_model.score(scene), now)
+                if self.driving.active:
+                    self.last_match = " · Last match: Driving"
             except Exception:
                 # Model initialization/inference can fail independently of HUD matching.
                 self.driving.reset()

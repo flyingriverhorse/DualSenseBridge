@@ -58,6 +58,7 @@ class Action:
     effects: tuple
     block_lt: bool = False
     keep: bool = False
+    labels: tuple = ("", "")
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,7 @@ class Feedback:
         if not self.controller:
             return ()
         rules = (Action(button_mask(name), (effects[press], effects[hold]), self.block_lt,
-                        keep=name in self.keep_after_release)
+                        keep=name in self.keep_after_release,
+                        labels=(f"{name} → {press}", f"{name} (hold) → {hold}"))
                  for name, press, hold in self.bindings)
         return tuple(sorted(rules, key=lambda rule: rule.mask.bit_count(), reverse=True))

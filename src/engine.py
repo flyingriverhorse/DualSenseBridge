@@ -363,6 +363,7 @@ class Engine(threading.Thread):
         if clear_slot:
             self._slot = None
             self._pair_buttons = 0
+            self.last_input = ""
         self._active_mask = 0
         self._strike_start = None
         self._charged = False
@@ -401,6 +402,7 @@ class Engine(threading.Thread):
                 self._pulse_until = now + .075
             self._charged = now - self._strike_start >= CHARGE_SECONDS
             self._strike_until = now + .16
+            self.last_input = action.labels[int(self._charged)]
             if action.keep:
                 self._slot = action.effects[int(self._charged)]
         elif buttons & LT and self._actions[0].block_lt and not self._active_mask & LT:

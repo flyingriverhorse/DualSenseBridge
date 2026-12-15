@@ -25,6 +25,7 @@ class DynamicTab(ttk.Frame):
         self.pack_data = self.crop = self.monitor = self.running = None
         self.active_pack = None
         self.actions = ()
+        self.last_input = ""
         self.last_game = self.pending = None
         self.f8_down = False
         self.enabled, self.hotkey = tk.BooleanVar(), tk.BooleanVar()
@@ -381,6 +382,7 @@ class DynamicTab(ttk.Frame):
         self.engine.set_item(None)
         self.engine.set_actions(())
         self.actions = ()
+        self.last_input = ""
         self.active_pack = None
         self.running = None
 
@@ -419,15 +421,20 @@ class DynamicTab(ttk.Frame):
         pack = self.active_pack
         if not pack:
             return
+        # Keep the last match visible when the player returns to the settings window.
+        self.last_input = self.engine.last_input or self.last_input
+        button_note = f" · Last input: {self.last_input}" if self.last_input else ""
         # Windows can keep reporting the last game while another window is in front.
         if foreground_exe() != target:
+            visual_note = ""
             if self.monitor:
                 self.monitor.pedal = False
                 if self.monitor.detector or self.monitor.check_driving:
                     self.monitor.observe(None, 0)
+                visual_note = self.monitor.last_match + self.monitor.hud_error
             self.engine.set_actions(())
             self.engine.set_item(None)
-            self.live.set(f"{target} · paused in the background")
+            self.live.set(f"{target} · paused in the background{visual_note}{button_note}")
             return
         if self.monitor:
             self.monitor.pedal = pedal
@@ -438,7 +445,7 @@ class DynamicTab(ttk.Frame):
                 return
         self.engine.set_actions(self.actions)
         if not self.monitor:
-            self.live.set(f"{target} · Controller input · no screen capture")
+            self.live.set(f"{target} · Controller input · no screen capture{button_note}")
             return
         item, status = self.monitor.result
         hud = pack.hud if self.monitor.detector and pack.hud else {}
@@ -449,7 +456,7 @@ class DynamicTab(ttk.Frame):
                 status = "On foot · " + ("normal triggers" if hud["idle"] == "off" else hud["idle"])
                 status += self.monitor.driving_error + self.monitor.detector.model_error
         if self.actions:
-            status += " · Controller input"
+            status += button_note or " · Controller input"
         self.live.set(f"{target} · {status}{self.monitor.hud_error}")
         effects = self.effects.get(item["preset"]) if item else None
         if item and effects is None:

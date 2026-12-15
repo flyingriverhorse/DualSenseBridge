@@ -57,6 +57,7 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.tick("sample.exe", True)
         assert engine._item is None and "background" in tab.live.get()
+        assert "Last match" in tab.live.get() and "light_all" in tab.live.get()
         monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "sample.exe")
         monitor.observe(None, 2)
         tab.tick("sample.exe", True)

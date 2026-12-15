@@ -53,6 +53,10 @@ def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypa
     monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
     tab.tick("example.exe", True)
     assert engine._melee is None and engine._triggers(1.46)[:2] == (b"left", b"right")
+    for _ in range(2):
+        tab.tick("example.exe", True)
+        assert "RB" in tab.live.get() and "charge_hold" in tab.live.get()
+        assert "background" in tab.live.get()
     monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "example.exe")
     tab.tick("example.exe", True)
     assert engine._melee
@@ -61,6 +65,7 @@ def test_controller_only_enables_without_capture_and_restores_base(tab, monkeypa
     tab.tick("example.exe", True)
     tab.tick("new.exe", True)
     assert engine._melee is None
+    assert "charge_hold" not in tab.live.get()
     tab.tick("example.exe", True)
     tab.enabled.set(False)
     tab.toggle()
@@ -226,6 +231,7 @@ def test_kept_rules_survive_edits_until_removed_and_clear_on_focus_loss(tab, mon
     monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: "other.exe")
     tab.tick("example.exe", True)
     assert engine._triggers(3)[:2] == (b"left", b"right")
+    assert "D-pad Right" in tab.live.get() and "light_all" in tab.live.get()
     panel.rules.selection_set("1")
     panel.remove_button.invoke()
     assert tab.load("example.exe").feedback.keep_after_release == ()
