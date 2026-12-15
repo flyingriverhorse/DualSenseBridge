@@ -9,6 +9,7 @@ from PIL import Image, ImageTk
 
 from bridge_profiles import game_folders
 from dynamic import Pack, Detector, bounds, hud_icon
+from feedback_panel import FeedbackPanel
 from game_watch import foreground_exe, known_games
 from hud_capture import Monitor, capture_once, capture_status
 from output import effect_from_dict
@@ -21,12 +22,6 @@ class DynamicTab(ttk.Frame):
         self.presets = profiles["_presets"]
         self.effects = {name: tuple(effect_from_dict(p.get(k)) for k in ("L2", "R2"))
                         for name, p in self.presets.items()}
-        folders = game_folders()
-        # A personal base effect can override a game without losing its HUD detector.
-        self.sources = {exe: None for exe in known_games(profiles)}
-        for key, path in folders.items():
-            for exe in profiles.get(key, {}).get("_exe", []):
-                self.sources[exe.lower()] = path
         self.pack_data = self.crop = self.monitor = self.running = None
         self.active_pack = None
         self.actions = ()
@@ -36,12 +31,12 @@ class DynamicTab(ttk.Frame):
         self.name, self.preset = tk.StringVar(), tk.StringVar(value="gun_semi")
         self.note = tk.StringVar(value="Pick a game executable to start.")
         self.live = tk.StringVar(value="No active game.")
-        box = ttk.LabelFrame(self, text="1   Game", padding=8)
+        box = ttk.LabelFrame(self, text="Game", padding=8)
         box.pack(fill="x")
         row = ttk.Frame(box)
         row.pack(fill="x")
-        saved = {p.parent.name for p in self.root.glob("*.exe/profile.json")}
-        self.games = ttk.Combobox(row, values=sorted(saved | set(self.sources)), width=28, state="readonly")
+        self.games = ttk.Combobox(row, width=28, state="readonly")
+        self.refresh_games(profiles)
         self.games.pack(side="left", fill="x", expand=True)
         self.games.bind("<<ComboboxSelected>>", lambda _: self.open_game(self.games.get()))
         ttk.Button(row, text="Browse…", command=self.browse).pack(side="left", padx=4)
@@ -49,8 +44,15 @@ class DynamicTab(ttk.Frame):
         ttk.Checkbutton(box, text="Switch triggers automatically for this game in Xbox mode",
                         variable=self.enabled, command=self.toggle).pack(anchor="w", pady=(6, 0))
 
-        box = ttk.LabelFrame(self, text="2   Learn an item", padding=8)
-        box.pack(fill="x", pady=6)
+        self.pages = ttk.Notebook(self)
+        self.pages.pack(fill="both", expand=True, pady=(8, 4))
+        icons = ttk.Frame(self.pages, padding=8)
+        self.options = FeedbackPanel(self.pages, self.presets, self.change_feedback,
+                                     lambda: self.pages.select(icons))
+        self.pages.add(self.options, text="Automatic feedback")
+        self.pages.add(icons, text="HUD icons")
+        box = ttk.LabelFrame(icons, text="Learn an item", padding=8)
+        box.pack(fill="x")
         self.instructions = ("Switch to the game during the countdown. On the first image, "
                              "drag around the active icon. Leave out changing text and numbers.")
         self.guide = ttk.Label(box, text=self.instructions, wraplength=410, justify="left")
@@ -76,11 +78,8 @@ class DynamicTab(ttk.Frame):
                      state="readonly").grid(row=1, column=1, sticky="ew", padx=5, pady=4)
         fields.columnconfigure(1, weight=1)
         ttk.Button(fields, text="Save item", command=self.learn).grid(row=2, column=1, sticky="ew", padx=5)
-        ttk.Label(box, textvariable=self.note, wraplength=410, justify="left",
-                  foreground="#245995").pack(anchor="w", pady=(6, 0))
-
-        box = ttk.LabelFrame(self, text="3   Saved items", padding=8)
-        box.pack(fill="both", expand=True)
+        box = ttk.LabelFrame(icons, text="Saved items", padding=8)
+        box.pack(fill="both", expand=True, pady=(6, 0))
         self.items = ttk.Treeview(box, columns=("name", "preset"), show="headings", height=5,
                                   selectmode="browse")
         for key in ("name", "preset"):
@@ -95,13 +94,55 @@ class DynamicTab(ttk.Frame):
         row.pack(fill="x", pady=(5, 0))
         ttk.Button(row, text="Remove selected", command=self.remove).pack(side="left")
         ttk.Button(row, text="Open folder", command=self.folder).pack(side="right")
-        ttk.Label(self, textvariable=self.live, wraplength=410, justify="left").pack(anchor="w", pady=6)
+        ttk.Label(self, textvariable=self.note, wraplength=460, justify="left",
+                  foreground="#245995").pack(anchor="w", pady=(4, 0))
+        ttk.Label(self, textvariable=self.live, wraplength=460, justify="left").pack(anchor="w", pady=4)
         bundled = [exe for exe, source in self.sources.items() if source]
         if len(bundled) == 1:
             self.open_game(bundled[0])
 
+    def refresh_games(self, profiles):
+        """Keep new personal games discoverable without shadowing a bundled detector."""
+        self.sources = dict.fromkeys(known_games(profiles))
+        for key, path in game_folders().items():
+            for exe in profiles.get(key, {}).get("_exe", []):
+                self.sources[exe.lower()] = path
+        saved = {p.parent.name for p in self.root.glob("*.exe/profile.json")}
+        self.games["values"] = sorted(saved | set(self.sources))
+
     def load(self, exe):
         return Pack(self.root, exe, self.sources.get(exe))
+
+    def select_feedback(self, exes):
+        """Open the first executable from the editor, keeping the others available separately."""
+        self.games["values"] = sorted(set(self.games["values"]) | set(exes))
+        self.open_game(exes[0])
+        self.pages.select(self.options)
+
+    def change_feedback(self, settings):
+        """Save source choices locally. Editing options alone never turns on the master switch."""
+        pack = self.pack_data
+        if not pack:
+            return
+        try:
+            settings.validate_presets(self.effects)
+        except ValueError as exc:
+            self.options.load(pack)
+            self.note.set(str(exc))
+            return
+        pack.feedback = settings
+        if not pack.can_switch:
+            pack.enabled = False
+            self.enabled.set(False)
+        self.persist(self.feedback_note())
+
+    def feedback_note(self):
+        pack = self.pack_data
+        if not pack.can_switch:
+            return "Choose controller input, driving detection or a HUD icon to get started."
+        if pack.enabled:
+            return "Automatic switching enabled for this game in Xbox mode."
+        return "Ready. Turn on automatic switching above to use these settings."
 
     def suggest_preset(self, event=None):
         if self.pack_data and self.name.get() in self.pack_data.choices:
@@ -126,18 +167,10 @@ class DynamicTab(ttk.Frame):
             self.games["values"] = sorted(set(self.games["values"]) | {exe})
             self.enabled.set(self.pack_data.enabled)
             self.refresh()
-            self.note.set("Capture another item in the same HUD area." if self.pack_data.items
-                          else "Capture the game or open a screenshot to choose the icon area.")
+            self.note.set(self.feedback_note())
             if self.pack_data.hud:
-                hud = self.pack_data.hud
-                guide = ["Automatic HUD detection. No setup capture required."]
-                if hud.get("melee"):
-                    guide.append("Square / Xbox X for melee, hold for a charged strike.")
-                if hud.get("driving"):
-                    guide.append("Driving switches automatically with L2 / R2 in chase view.")
-                self.guide.config(text=" ".join(guide))
-                self.note.set("Built-in HUD detection ready. Enable switching above. "
-                              "Capture only to test or teach an extra icon.")
+                self.guide.config(text="Automatic HUD detection is available. Capture only to test "
+                                       "or teach another icon. Turn HUD icons on under Automatic feedback.")
         except (OSError, ValueError, TypeError) as exc:
             self.games.set("")
             self.pack_data = None
@@ -146,6 +179,7 @@ class DynamicTab(ttk.Frame):
             self.note.set(str(exc))
 
     def refresh(self):
+        self.options.load(self.pack_data)
         self.items.delete(*self.items.get_children())
         if self.pack_data:
             for i, item in enumerate(self.pack_data.items):
@@ -159,7 +193,7 @@ class DynamicTab(ttk.Frame):
         if self.pack_data and self.pack_data.path.exists():
             os.startfile(self.pack_data.folder)
         else:
-            self.note.set("Save an item or enable built-in detection to create a local folder.")
+            self.note.set("Save an item or change a feedback setting to create a local folder.")
 
     def show_icon(self, image):
         self.crop = image
@@ -283,7 +317,7 @@ class DynamicTab(ttk.Frame):
             image = hud_icon(image, self.pack_data.hud)
             if image is None:
                 self.refresh()
-                self.note.set("No clear item icon in the lower right. Try again with the HUD visible.")
+                self.note.set("No clear icon in the saved HUD area. Try again with the HUD visible.")
                 return
             if match:
                 self.preset.set(match["preset"])
@@ -294,7 +328,8 @@ class DynamicTab(ttk.Frame):
     def persist(self, message):
         try:
             self.pack_data.save()
-            self.stop()
+            if self.running == self.pack_data.exe:
+                self.stop()
             self.refresh()
             self.note.set(message)
         except (OSError, ValueError) as exc:
@@ -307,7 +342,8 @@ class DynamicTab(ttk.Frame):
             return
         try:
             self.pack_data.learn(self.name.get(), self.preset.get(), self.crop)
-            self.persist("Saved. Capture another item or enable automatic switching above.")
+            self.persist("Saved. Capture another item or enable automatic switching above."
+                         if self.pack_data.feedback.hud else "Saved. Select HUD icons under Automatic feedback to use it.")
         except (ValueError, OSError) as exc:
             self.note.set(str(exc))
 
@@ -325,7 +361,8 @@ class DynamicTab(ttk.Frame):
     def toggle(self):
         if not self.pack_data or (self.enabled.get() and not self.pack_data.can_switch):
             self.enabled.set(False)
-            self.note.set("Choose controller input, driving detection or a HUD icon first.")
+            self.note.set(self.feedback_note() if self.pack_data else "Choose a game first.")
+            self.pages.select(self.options)
             return
         if self.enabled.get():
             try:

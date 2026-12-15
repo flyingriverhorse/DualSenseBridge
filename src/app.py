@@ -235,7 +235,7 @@ class App:
         from editor_tab import EditorTab
         self.game = None                       # last game exe seen in the foreground
         self.editor = EditorTab(nb, engine, lambda: self.profiles, self.label, USER_PROFILES,
-                                self.profiles_saved, lambda: self.game)
+                                self.profiles_saved, lambda: self.game, self.open_feedback)
         nb.add(self.editor, text="Profile editor")
         from controls_tab import ControlsTab
         self.controls = ControlsTab(nb, self.settings.get("controls"), self.apply_controls)
@@ -482,6 +482,7 @@ class App:
         self.profiles, self.games, self.resolve = load_profiles()
         from game_watch import known_games
         self.known = known_games(self.profiles)
+        self.dynamic.refresh_games(self.profiles)
         self.set_profile_names()
         pick = key if key else (current if current in self.games else None)
         self.cmb.set(self.label(pick) if pick else self.names[0])
@@ -492,6 +493,11 @@ class App:
             save_settings(self.settings)        # the new profile replaces "Remember for this game"
         if self.game and self.game in exes:
             self.on_game(self.game)             # the game in front just got this profile
+
+    def open_feedback(self, exes):
+        """Edit automatic feedback for the executable selected in Profile editor."""
+        self.dynamic.select_feedback(exes)
+        self.nb.select(self.dynamic)
 
     def apply_controls(self, cfg):
         self.engine.set_mapping(cfg)

@@ -132,3 +132,95 @@ def test_controller_profile_from_game_folder_can_be_enabled_directly(tab, tmp_pa
     tab.tick("example.exe", True)
     assert tab.monitor is None and tab.engine._melee
     assert "capture" in tab.live.get().lower()
+
+
+def test_feedback_controls_configure_an_executable_from_scratch(tab, monkeypatch):
+    """Use actual Tk controls to set and edit a rule, then reload after switching games."""
+    tab.select_feedback(["example.exe", "second.exe"])
+    panel = tab.options
+    assert tab.games.get() == "example.exe" and "second.exe" in tab.games["values"]
+    assert not panel.controller.get() and not panel.driving.get() and not panel.hud.get()
+    assert panel.hud_check.instate(["disabled"])
+    panel.controller_check.invoke()
+    assert panel.controller.get() and tab.load("example.exe").feedback.controller
+    assert panel.rules.get_children() and not tab.enabled.get()
+    assert "no screen capture" in panel.summary.get().lower()
+    editor = panel.edit_binding(0)
+    editor.button.set("RB")
+    editor.extra.set("LB")
+    editor.press.set("investigate")
+    editor.hold.set("charge_hold")
+    editor.save_button.invoke()
+    assert tab.load("example.exe").feedback.bindings == (("RB+LB", "investigate", "charge_hold"),)
+    editor = panel.edit_binding()
+    editor.button.set("LB")
+    editor.extra.set("RB")
+    editor.save_button.invoke()
+    assert "already" in editor.error.get().lower()
+    editor.button.set("A")
+    editor.extra.set("None")
+    editor.save_button.invoke()
+    assert len(tab.load("example.exe").feedback.bindings) == 2
+    panel.rules.selection_set("1")
+    panel.remove_button.invoke()
+    assert len(tab.load("example.exe").feedback.bindings) == 1
+    tab.enabled.set(True)
+    tab.toggle()
+    tab.tick("example.exe", True)
+    assert tab.monitor is None
+    panel.driving_check.invoke()
+    panel.drive_preset.set("driving_rough")
+    panel.drive_combo.event_generate("<<ComboboxSelected>>")
+    tab.update()
+    assert "chase" in panel.summary.get().lower()
+    assert tab.load("example.exe").feedback.drive_preset == "driving_rough"
+    tab.tick("example.exe", True)
+    assert tab.monitor is not None
+    tab.open_game("second.exe")
+    assert not tab.enabled.get() and not panel.controller.get() and not panel.driving.get()
+    tab.open_game("example.exe")
+    assert tab.enabled.get() and panel.controller.get() and panel.driving.get()
+    panel.driving_check.invoke()
+    assert tab.monitor is None
+    panel.controller_check.invoke()
+    assert not tab.enabled.get() and not tab.load("example.exe").enabled
+
+
+def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monkeypatch):
+    exe = "007firstlight.exe"
+    monkeypatch.setattr("dynamic_tab.foreground_exe", lambda: exe)
+    tab.open_game(exe)
+    panel = tab.options
+    assert panel.driving.get() and panel.controller.get() and panel.hud.get()
+    panel.hud_check.invoke()
+    panel.driving_check.invoke()
+    tab.enabled.set(True)
+    tab.toggle()
+    tab.tick(exe, True)
+    assert tab.monitor is None and tab.engine._melee
+    assert tab.engine._item is None
+    panel.defaults_button.invoke()
+    assert tab.load(exe).feedback == tab.load(exe).defaults
+    tab.tick(exe, True)
+    assert tab.monitor and tab.monitor.detector and panel.hud.get()
+
+
+def test_profile_editor_opens_per_game_settings(tab, window, tmp_path):
+    from bridge_profiles import read_profiles
+    from editor_tab import EditorTab
+
+    editor = EditorTab(window, tab.engine, read_profiles, str, str(tmp_path / "mine.json"),
+                       lambda key: None, on_feedback=tab.select_feedback)
+    try:
+        editor.feedback_button.invoke()
+        assert ".exe" in editor.lbl_status.cget("text")
+        editor.var_exe.set("Alpha.EXE, bravo.exe")
+        editor.feedback_button.invoke()
+        assert tab.games.get() == "alpha.exe" and "bravo.exe" in tab.games["values"]
+        assert tab.pages.select() == str(tab.options)
+        tab.options.controller_check.invoke()
+        assert tab.load("alpha.exe").feedback.controller
+        assert not tab.load("bravo.exe").feedback.controller
+        assert not (tmp_path / "mine.json").exists()
+    finally:
+        editor.destroy()

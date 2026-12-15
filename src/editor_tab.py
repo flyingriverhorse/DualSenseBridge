@@ -123,10 +123,12 @@ class EditorTab(ttk.Frame):
     `on_saved(key)` is called after a save or delete (key None), `current_game()` returns the
     last game .exe seen in the foreground (or None)."""
 
-    def __init__(self, parent, engine, profiles, label, user_path, on_saved, current_game=lambda: None):
+    def __init__(self, parent, engine, profiles, label, user_path, on_saved, current_game=lambda: None,
+                 on_feedback=None):
         super().__init__(parent)
         self.engine, self.profiles, self.label = engine, profiles, label
         self.user_path, self.on_saved, self.current_game = user_path, on_saved, current_game
+        self.on_feedback = on_feedback
         self.loaded_key = None
         pad = {"padx": 12, "pady": 4}
 
@@ -175,9 +177,14 @@ class EditorTab(ttk.Frame):
         ttk.Entry(row, textvariable=self.var_exe, width=22).pack(side="left", padx=6)
         ttk.Button(row, text="Browse…", command=self.browse_exe).pack(side="left")
         ttk.Button(row, text="Game in front", command=self.use_current_game).pack(side="left", padx=6)
-        ttk.Label(box, text="Optional. With the game's .exe, this profile switches on by itself when "
-                            "the game starts (Xbox mode on).", foreground="#666", wraplength=460,
-                  justify="left").pack(anchor="w", padx=8)
+        row = ttk.Frame(box)
+        row.pack(fill="x", padx=8, pady=2)
+        self.feedback_button = ttk.Button(row, text="Automatic feedback…", command=self.edit_feedback)
+        self.feedback_button.pack(side="right", padx=(6, 0))
+        if not on_feedback:
+            self.feedback_button.state(["disabled"])
+        ttk.Label(row, text="Add a game to switch profiles at launch. Button effects work without a HUD.",
+                  foreground="#666", wraplength=315, justify="left").pack(side="left")
         row = ttk.Frame(box)
         row.pack(fill="x", padx=8, pady=(2, 8))
         self.btn_delete = ttk.Button(row, text="Delete this profile", command=self.delete, state="disabled")
@@ -304,6 +311,14 @@ class EditorTab(ttk.Frame):
             self.add_exe(exe)
         else:
             self.lbl_status.config(text="No game seen yet: start the game, switch back here and press again.")
+
+    def edit_feedback(self):
+        """Open per-executable options without saving over the base trigger profile."""
+        exes = pe.exe_list(self.var_exe.get())
+        if exes and self.on_feedback:
+            self.on_feedback(exes)
+        else:
+            self.lbl_status.config(text="Choose a Game .exe first using Browse or Game in front.")
 
     def add_exe(self, exe):
         exes = pe.exe_list(self.var_exe.get()) + pe.exe_list([exe])

@@ -1,0 +1,192 @@
+"""Game-specific feedback controls shared by the profile editor and Dynamic triggers."""
+
+from dataclasses import replace
+import tkinter as tk
+from tkinter import ttk
+
+from feedback import BUTTONS, DEFAULT_BINDING, Feedback, button_mask
+
+
+class BindingDialog(tk.Toplevel):
+    """Edit a button or two-button combination without changing the controller mapping."""
+
+    def __init__(self, parent, index):
+        super().__init__(parent)
+        self.panel, self.index = parent, index
+        self.title("Add button" if index is None else "Edit button")
+        self.resizable(False, False)
+        self.transient(parent.winfo_toplevel())
+        self.bind("<Escape>", lambda _: self.destroy())
+        self.bind("<Return>", lambda _: self.save())
+        name, press, hold = DEFAULT_BINDING if index is None else parent.settings.bindings[index]
+        first, _, extra = name.partition("+")
+        self.button = tk.StringVar(self, first)
+        self.extra = tk.StringVar(self, extra or "None")
+        self.press, self.hold = tk.StringVar(self, press), tk.StringVar(self, hold)
+        self.error = tk.StringVar(self)
+        form = ttk.Frame(self, padding=14)
+        form.pack(fill="both", expand=True)
+        for row, (label, var, choices) in enumerate((
+            ("Xbox button", self.button, list(BUTTONS)),
+            ("Second button", self.extra, ["None", *BUTTONS]),
+            ("On press", self.press, parent.presets),
+            ("On hold", self.hold, parent.presets),
+        )):
+            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", padx=(0, 14), pady=4)
+            ttk.Combobox(form, values=choices, textvariable=var, state="readonly",
+                         width=23).grid(row=row, column=1, sticky="ew")
+        ttk.Label(form, text="Use the Xbox buttons after remapping. A pair takes priority over a single "
+                             "button. Hold for 0.38 s to apply the second effect.",
+                  wraplength=320, justify="left").grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Label(form, textvariable=self.error, foreground="#b03030", wraplength=320).grid(
+            row=5, column=0, columnspan=2, sticky="w", pady=4)
+        self.save_button = ttk.Button(form, text="Save button", command=self.save)
+        self.save_button.grid(row=6, column=1, sticky="e")
+        ttk.Button(form, text="Cancel", command=self.destroy).grid(row=6, column=0, sticky="w")
+        owner = parent.winfo_toplevel()
+        self.geometry(f"+{owner.winfo_rootx() + 40}+{owner.winfo_rooty() + 70}")
+        self.grab_set()
+        self.focus_set()
+
+    def save(self):
+        """Keep both orders of the same button pair from producing competing rules."""
+        name = self.button.get()
+        if self.extra.get() != "None":
+            name += "+" + self.extra.get()
+        rows = list(self.panel.settings.bindings)
+        try:
+            mask = button_mask(name)
+        except ValueError as exc:
+            self.error.set(str(exc))
+            return
+        if any(i != self.index and button_mask(old[0]) == mask for i, old in enumerate(rows)):
+            self.error.set("This button is already assigned. Edit its existing row.")
+            return
+        rule = (name, self.press.get(), self.hold.get())
+        if self.index is None:
+            rows.append(rule)
+        else:
+            rows[self.index] = rule
+        self.panel.change(replace(self.panel.settings, bindings=tuple(rows)))
+        self.destroy()
+
+
+class FeedbackPanel(ttk.Frame):
+    """Edit independent sources for the selected executable. The master switch is separate."""
+
+    def __init__(self, parent, presets, change, open_icons):
+        super().__init__(parent, padding=10)
+        self.presets = sorted(presets)
+        self.change = change
+        self.controller, self.block_lt = tk.BooleanVar(self), tk.BooleanVar(self)
+        self.driving, self.hud = tk.BooleanVar(self), tk.BooleanVar(self)
+        self.drive_preset, self.summary = tk.StringVar(self), tk.StringVar(self)
+        self.settings = Feedback()
+
+        buttons = ttk.LabelFrame(self, text="Button effects", padding=8)
+        buttons.pack(fill="x")
+        row = ttk.Frame(buttons)
+        row.pack(fill="x")
+        self.controller_check = ttk.Checkbutton(row, text="Controller input", variable=self.controller,
+                                                command=self.update_options)
+        self.controller_check.pack(side="left")
+        self.block_check = ttk.Checkbutton(row, text="Pause other buttons while LT is down",
+                                           variable=self.block_lt, command=self.update_options)
+        self.block_check.pack(side="right")
+        row = ttk.Frame(buttons)
+        row.pack(fill="x", pady=(6, 4))
+        tools = ttk.Frame(row)
+        tools.pack(side="right", padx=(6, 0))
+        self.add_button = ttk.Button(tools, text="Add…", width=9, command=self.edit_binding)
+        self.edit_button = ttk.Button(tools, text="Edit…", width=9, command=self.edit_selected)
+        self.remove_button = ttk.Button(tools, text="Remove", width=9, command=self.remove)
+        for button in (self.add_button, self.edit_button, self.remove_button):
+            button.pack(fill="x", pady=1)
+        self.rules = ttk.Treeview(row, columns=("buttons", "press", "hold"), show="headings",
+                                  height=3, selectmode="browse")
+        for key, title, size in (("buttons", "Xbox input", 112), ("press", "On press", 122),
+                                  ("hold", "Hold 0.38 s", 122)):
+            self.rules.heading(key, text=title, anchor="w")
+            self.rules.column(key, width=size, minwidth=70)
+        scroll = ttk.Scrollbar(row, command=self.rules.yview)
+        scroll.pack(side="right", fill="y")
+        self.rules.configure(yscrollcommand=scroll.set)
+        self.rules.pack(fill="both", expand=True)
+        self.rules.bind("<Double-1>", lambda _: self.edit_selected())
+        ttk.Label(buttons, text="Uses mapped Xbox buttons. X is Square by default.").pack(anchor="w")
+
+        screen = ttk.LabelFrame(self, text="Screen capture", padding=8)
+        screen.pack(fill="x", pady=(8, 4))
+        screen.columnconfigure(0, weight=1)
+        self.driving_check = ttk.Checkbutton(screen, text="Driving detection", variable=self.driving,
+                                             command=self.update_options)
+        self.driving_check.grid(row=0, column=0, sticky="w")
+        self.drive_combo = ttk.Combobox(screen, values=self.presets, textvariable=self.drive_preset,
+                                        state="readonly", width=19)
+        self.drive_combo.grid(row=0, column=1, sticky="ew")
+        self.drive_combo.bind("<<ComboboxSelected>>", lambda _: self.update_options())
+        self.hud_check = ttk.Checkbutton(screen, text="HUD icons", variable=self.hud,
+                                         command=self.update_options)
+        self.hud_check.grid(row=1, column=0, sticky="w", pady=6)
+        self.icons_button = ttk.Button(screen, text="Set up HUD icons…", command=open_icons)
+        self.icons_button.grid(row=1, column=1, sticky="ew")
+        ttk.Label(screen, textvariable=self.summary, justify="left", wraplength=430,
+                  foreground="#245995").grid(row=2, column=0, columnspan=2, sticky="w")
+        row = ttk.Frame(self)
+        row.pack(fill="x", pady=(4, 0))
+        ttk.Label(row, text="Changes are saved for this game.").pack(side="left")
+        self.defaults_button = ttk.Button(row, text="Restore game defaults", command=self.restore)
+        self.defaults_button.pack(side="right")
+        self.load(None)
+
+    def load(self, pack):
+        """Refresh controls without activating capture or writing to disk."""
+        self.settings = settings = pack.feedback if pack else Feedback()
+        self.defaults = pack.defaults if pack else Feedback()
+        self.controller.set(settings.controller)
+        self.block_lt.set(settings.block_lt)
+        self.driving.set(settings.driving)
+        self.drive_preset.set(settings.drive_preset)
+        self.hud.set(bool(pack and pack.uses_icons))
+        self.rules.delete(*self.rules.get_children())
+        for i, binding in enumerate(settings.bindings):
+            self.rules.insert("", "end", iid=str(i), values=binding)
+        if settings.bindings:
+            self.rules.selection_set("0")
+        for widget in (self.controller_check, self.driving_check, self.icons_button, self.defaults_button):
+            widget.state(["!disabled" if pack else "disabled"])
+        self.hud_check.state(["!disabled" if pack and (pack.items or pack.hud) else "disabled"])
+        self.drive_combo.configure(state="readonly" if settings.driving else "disabled")
+        for widget in (self.add_button, self.edit_button, self.remove_button, self.block_check):
+            widget.state(["!disabled" if settings.controller else "disabled"])
+        sources = []
+        if settings.driving:
+            sources.append("Driving checks the center of the chase camera when you use LT or RT, then while coasting.")
+        if self.hud.get():
+            sources.append("HUD detection reads the saved icon area.")
+        self.summary.set(" ".join(sources) or "No screen capture. Controller input works without a HUD.")
+
+    def update_options(self):
+        """A new controller rule works immediately with the default X press and hold pair."""
+        bindings = self.settings.bindings
+        if self.controller.get() and not bindings:
+            bindings = (DEFAULT_BINDING,)
+        self.change(Feedback(controller=self.controller.get(), bindings=bindings, block_lt=self.block_lt.get(),
+                             driving=self.driving.get(), drive_preset=self.drive_preset.get(), hud=self.hud.get()))
+
+    def restore(self):
+        """Restore the game's sources without clearing personal icon images."""
+        self.change(self.defaults)
+
+    def edit_binding(self, index=None):
+        return BindingDialog(self, index)
+
+    def edit_selected(self):
+        if self.controller.get() and self.rules.selection():
+            self.edit_binding(int(self.rules.selection()[0]))
+
+    def remove(self):
+        if self.rules.selection():
+            rows = list(self.settings.bindings)
+            rows.pop(int(self.rules.selection()[0]))
+            self.change(replace(self.settings, bindings=tuple(rows), controller=bool(rows)))
