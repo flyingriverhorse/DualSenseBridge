@@ -54,6 +54,25 @@ def wheel_frames() -> list[Frame]:
     return _table(ROOT / WHEEL_GAME, "wheels.csv")
 
 
+def wheel_tabs(frames: list[Frame]) -> dict[str, str]:
+    """Read the reviewed active heading for analysis only. The CNN sees open or closed."""
+    expected = {f.path.name for f in frames if f.menu == "open"}
+    values = {}
+    with (ROOT / WHEEL_GAME / "csv/wheel_tabs.csv").open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            name, tab = row["file"], row["tab"]
+            if name in values or name not in expected:
+                raise ValueError(f"Unexpected or repeated wheel entry for {name}")
+            if tab not in ("weapons", "fishing", "items", "horse", "unreadable"):
+                raise ValueError(f"Invalid menu heading for {name}")
+            if tab != "unreadable" and not row["active_heading"].strip():
+                raise ValueError(f"Missing visible heading for {name}")
+            values[name] = tab
+    if set(values) != expected:
+        raise ValueError("Some open wheels are missing their reviewed headings.")
+    return values
+
+
 def _table(base: Path, manifest: str) -> list[Frame]:
     """Resolve reviewed frame names only within the dataset's image folder."""
     frames = []
@@ -167,6 +186,7 @@ if __name__ == "__main__":
         rows = load(game) + load(game, confirmation=True)
         if game == WHEEL_GAME:
             rows.extend(wheel_frames())
+            print("Active wheel headings", dict(Counter(wheel_tabs(rows).values())))
         print(game, audit(rows))
         if args.originals:
             rebuild(rows, args.originals, args.output / game)

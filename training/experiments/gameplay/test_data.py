@@ -6,7 +6,7 @@ from io import BytesIO
 from PIL import Image
 import pytest
 
-from .data import GAMES, audit, load, prepare, wheel_frames
+from .data import GAMES, audit, load, prepare, wheel_frames, wheel_tabs
 
 
 @pytest.mark.parametrize("game", GAMES)
@@ -41,13 +41,27 @@ def test_extra_wheels_are_separate_from_both_earlier_rounds():
     original = load(GAMES[1]) + load(GAMES[1], confirmation=True)
     wheels = wheel_frames()
     audit(original + wheels)
-    assert len(wheels) == 178
+    assert len(wheels) == 193
     publishers = {}
     for frame in wheels:
         assert publishers.setdefault(frame.publisher, frame.split) == frame.split
         assert frame.page not in {f.page for f in original}
-    for split, expected in (("train", 8), ("validation", 2), ("test", 14)):
+    for split, expected in (("train", 11), ("validation", 2), ("test", 26)):
         assert sum(f.menu == "open" and f.split == split for f in wheels) == expected
+
+
+def test_reviewed_tab_belongs_to_an_open_wheel_only():
+    rows = load(GAMES[1]) + load(GAMES[1], confirmation=True) + wheel_frames()
+    tabs = wheel_tabs(rows)
+    assert len(tabs) == 50
+    assert sum(tab == "weapons" for tab in tabs.values()) == 22
+    assert tabs["rmenu04-001.jpg"] == "weapons"
+    assert tabs["iig-r-031.jpg"] == "fishing"
+    assert tabs["wheel-a056.jpg"] == "horse"
+    assert tabs["wheel-a019.jpg"] == "items"
+    assert {r.path.name for r in rows if r.menu == "open"} == set(tabs)
+    with pytest.raises(ValueError, match="missing|Unexpected"):
+        wheel_tabs(rows[:2])
 
 
 def test_damaged_and_mixed_manifests_are_rejected():

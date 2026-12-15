@@ -43,14 +43,18 @@ The [revised profile](layout_jitter/models/profile.json) keeps the hybrid map mo
 
 ## More wheel examples
 
-The [third table](csv/wheels.csv) adds 178 full gameplay views from 75 new pages across 31 source hosts. These bring the RDR2 set to 526 images with 35 open wheels. The first two runs use only the original tables, so their results remain reproducible.
+The [third table](csv/wheels.csv) adds 193 gameplay views from 89 new pages across 31 source hosts. These bring the RDR2 set to 541 images with 50 open wheels. The first two runs use only the original tables, so their results remain reproducible.
 
 | Additional images | Open wheel | Other screens | Total |
 | --- | ---: | ---: | ---: |
-| Training | 8 | 44 | 52 |
+| Training | 11 | 44 | 55 |
 | Validation | 2 | 13 | 15 |
-| Test | 14 | 97 | 111 |
+| Test | 26 | 97 | 123 |
 
 Gamepressure and GamingPH supply the new training pages. LaRevueD'Geek, RDR2.org and GosuNoob supply validation. All other new hosts are reserved for testing. The split keeps a whole source host together. The original source tables and the new table have no common pages. The [data checks](../gameplay/data.py) compare near-identical frames and check file hashes across all three tables.
+
+The [reviewed headings](csv/wheel_tabs.csv) document the bright **active tab** in each open menu. The words of the other tabs may still be visible in gray. The original 35 wheel examples contained only seven on the Weapons tab. A targeted follow-up added 15 more screens on that tab, including [French](images/wheel-m017.jpg) and [Japanese](images/wheel-k032.jpg) examples. The total is now 22 Weapons, 14 Items, 11 Fishing and 3 Horse. The heading is a human annotation for comparing results across tabs. The model still only asks whether the wheel is open.
+
+The 22 Weapons tab images split into three training, one validation, two previous confirmation and 16 new test views. The new test includes 12 images deliberately collected for this tab. The sample does not reflect how frequently a player opens any particular menu. Some pages show similar moments from the same scripted mission, especially the snowy opening chapter.
 
 Compare [a full wheel in town](images/wheel-b030.jpg), [a dark scene](images/wheel-d096.jpg), [a different UI language](images/wheel-a069.jpg), [a fishing overlay](images/wheel-c074.jpg), [a guide with markings](images/wheel-g010.jpg) and [a rectangular inventory](images/wheel-g034.jpg). The dataset preserves visible markings and watermarks. The `trim` column records the video preview bars removed from each horizontal edge. A frame's `page` and `image_url` columns give the exact source.
