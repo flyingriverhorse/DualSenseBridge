@@ -48,7 +48,7 @@ jobs:
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed --uac-admin
           --name DualSenseBridge --icon assets/icon.ico
-          --add-data "profiles.json;." --add-data "profiles;profiles" --add-data "assets/icon.ico;assets"
+          --add-data "profiles;profiles" --add-data "assets/icon.ico;assets"
           --paths . --paths vendor
           --hidden-import vgamepad --hidden-import vgamepad.win
           --hidden-import vgamepad.win.virtual_gamepad --hidden-import vgamepad.win.vigem_client
@@ -78,7 +78,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path portable | Out-Null
-          Copy-Item dist/DualSenseBridge.exe, profiles.json, README.md, CHANGELOG.md, LICENSE portable/
+          Copy-Item dist/DualSenseBridge.exe, README.md, CHANGELOG.md, LICENSE portable/
           Copy-Item profiles portable/ -Recurse
           New-Item -ItemType Directory -Force -Path portable/docs | Out-Null
           Copy-Item docs/demo.gif, docs/how-it-works.svg, docs/screenshot-*.png portable/docs/

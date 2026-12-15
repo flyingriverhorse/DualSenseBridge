@@ -61,7 +61,7 @@ my_game/
 | Repository [training/requirements.txt](../../training/requirements.txt) | Lists NumPy, OpenCV, Pillow and ONNX for image handling, export and evaluation. | Install once in each training environment. |
 | `cnn/requirements.txt` | Selects the CPU build of PyTorch and its package index. | Install in the CPU environment if you train on CPU. |
 | `cnn/requirements-cuda.txt` | Selects the CUDA build of PyTorch and its package index. | Install in a separate environment for GPU training. |
-| `presets.json` | A list of available effect IDs from the repository's [profiles.json](../../profiles.json). | Look up IDs here. Adding a name to this copy cannot create a new effect in the app. |
+| `presets.json` | A list of available effect IDs from the repository's [profiles/profiles.json](../../profiles/profiles.json). | Look up IDs here. Adding a name to this copy cannot create a new effect in the app. |
 | `cnn/config.json` | Holds the folder ID, game executable, base preset, normalized search region and ordered classes. | Edit in [step 1](01-setup.md) and [step 3](03-prepare-images.md). Finalize it before preparation. |
 | `src/__init__.py`, `src/detection/__init__.py` and `cnn/__init__.py` | Empty markers that let Python find the local modules by package name. | Leave in place. Run commands from the project root. |
 

@@ -18,7 +18,7 @@ Connect a DualSense, turn on **Xbox mode** and choose the game in **Dynamic trig
 
 Open the [editable draw.io file](diagrams/profile-loading.drawio). The other two diagrams cover [model training](hud/README.md#from-a-hud-screenshot-to-a-game-profile) and [wheel selection](radial/README.md#how-visibility-pauses-item-recognition).
 
-Keep [profiles.json](../profiles.json) at the root. It defines shared L2 and R2 presets. To add a game, put its executable names, detector settings and preset references in `profiles/<game>/profile.json`. The app discovers these folders at startup. See [how local and bundled files interact](../profiles/README.md#where-the-settings-come-from).
+[profiles/profiles.json](../profiles/profiles.json) defines shared L2 and R2 presets. To add a game, put its executable names, detector settings and preset references in `profiles/<game>/profile.json`. The app discovers these folders at startup. See [how local and bundled files interact](../profiles/README.md#where-the-settings-come-from).
 
 ## Add a game
 

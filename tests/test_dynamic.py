@@ -12,7 +12,8 @@ from src.controller.engine import Engine
 
 
 def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
-    catalog = tmp_path / "profiles.json"
+    catalog = tmp_path / "profiles/profiles.json"
+    catalog.parent.mkdir()
     catalog.write_text('{"legacy": {"preset": "off"}}')
     monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
     folder = tmp_path / "profiles" / "example"
@@ -27,7 +28,8 @@ def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
 def test_new_game_folders_are_discovered_without_code_changes(tmp_path, monkeypatch):
     from src.windows.game_watch import known_games
 
-    catalog = tmp_path / "profiles.json"
+    catalog = tmp_path / "profiles/profiles.json"
+    catalog.parent.mkdir()
     catalog.write_text('{"_presets": {}, "off": {}}')
     monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
     for name in ("alpha", "beta"):

@@ -332,4 +332,4 @@ class EditorTab(ttk.Frame):
         self.clipboard_clear()
         self.clipboard_append(text)
         self.lbl_status.config(text="Copied. Paste it into a GitHub issue to share it, "
-                                    "or into profiles.json.")
+                                    "or into profiles/profiles.json.")

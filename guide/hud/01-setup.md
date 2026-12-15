@@ -11,14 +11,14 @@ Start from a local checkout of DualSenseBridge. This chapter uses Windows PowerS
 | Folder ID | A unique name starting with a lowercase letter or digit. Use only lowercase letters, digits and underscores. | `my_game` |
 | Game process | The executable that owns the actual game window. You can check **Dynamic triggers → Last game** while the game is running. | `my_game.exe` |
 | Actions | States you can distinguish by the active icon's shape | Inspect, Charge |
-| Feedback | One distinct preset ID per action from [profiles.json](../../profiles.json) | `investigate`, `charge_hold` |
+| Feedback | One distinct preset ID per action from [profiles/profiles.json](../../profiles/profiles.json) | `investigate`, `charge_hold` |
 | Base preset | The normal profile setting for the game | `light_all` |
 
 Pick a unique folder ID and executable mapping. An existing catalog key or a remembered game choice can take priority when the app loads profiles.
 
 ## Set up Python once
 
-Open PowerShell in the repository root, the folder containing `guide/`, `src/` and `profiles.json`. Use 64-bit Python 3.12. If you already have the shared training environment, skip the installation block.
+Open PowerShell in the repository root, the folder containing `guide/`, `src/` and `profiles/`. Use 64-bit Python 3.12. If you already have the shared training environment, skip the installation block.
 
 ```powershell
 py -3.12 -m venv build/cnn

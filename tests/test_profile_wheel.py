@@ -24,8 +24,9 @@ RADIAL = json.loads((EXAMPLE / "profile.json").read_text())["detection"]["radial
 @pytest.fixture
 def pack(tmp_path, monkeypatch):
     # The folder name is deliberately different from the example and the process.
-    catalog = tmp_path / "profiles.json"
-    catalog.write_bytes((ROOT / "profiles.json").read_bytes())
+    catalog = tmp_path / "profiles/profiles.json"
+    catalog.parent.mkdir()
+    catalog.write_bytes((ROOT / "profiles/profiles.json").read_bytes())
     monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
     copytree(EXAMPLE, tmp_path / "profiles" / "fresh_game")
     entry = bridge_profiles.read_profiles()["fresh_game"]

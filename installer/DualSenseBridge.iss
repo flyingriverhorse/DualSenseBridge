@@ -46,7 +46,6 @@ Name: "hidhide"; Description: "Install HidHide driver (hides the DualSense, no d
 
 [Files]
 Source: "{#Root}\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Root}\profiles.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\profiles\*"; DestDir: "{app}\profiles"; Flags: ignoreversion recursesubdirs
 Source: "{#Root}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion

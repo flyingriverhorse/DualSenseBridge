@@ -16,7 +16,7 @@ def test_modules_and_profiles_are_independent_of_the_working_directory(tmp_path,
         importlib.import_module(name)
     from src.games.bridge_profiles import game_folders, profiles_path
 
-    assert Path(profiles_path()) == REPO / "profiles.json"
+    assert Path(profiles_path()) == REPO / "profiles/profiles.json"
     assert game_folders()["007_first_light"] == REPO / "profiles/007_first_light/profile.json"
     assert Path.cwd() == tmp_path
 

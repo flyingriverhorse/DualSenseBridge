@@ -1,27 +1,28 @@
-"""Reading trigger profiles from profiles.json (shared by bridge.py and app.py)."""
+"""Load the shared preset catalog and game folders for the desktop and console."""
 
 import json
-import os
 import sys
 from pathlib import Path
 
 
 def profiles_path():
-    """Next to the .exe (editable) if present, else the copy bundled inside it, else the repository root."""
+    """Prefer the editable catalog, with a fallback for older portable installations."""
     if getattr(sys, "frozen", False):
-        beside = os.path.join(os.path.dirname(sys.executable), "profiles.json")
-        if os.path.exists(beside):
-            return beside
-        return os.path.join(sys._MEIPASS, "profiles.json")
-    return str(Path(__file__).resolve().parents[2] / "profiles.json")
+        external = Path(sys.executable).parent
+        for path in (external / "profiles/profiles.json", external / "profiles.json"):
+            if path.is_file():
+                return str(path)
+        return str(Path(sys._MEIPASS) / "profiles/profiles.json")
+    return str(Path(__file__).resolve().parents[2] / "profiles/profiles.json")
 
 
 def game_folders():
     """Discover game folders, preferring external profiles over packaged defaults."""
-    roots = [Path(profiles_path()).parent]
     if getattr(sys, "frozen", False):
-        roots = [Path(sys._MEIPASS), Path(sys.executable).parent]
-    return {p.parent.name: p for root in roots for p in sorted((root / "profiles").glob("*/profile.json"))}
+        roots = [Path(sys._MEIPASS) / "profiles", Path(sys.executable).parent / "profiles"]
+    else:
+        roots = [Path(profiles_path()).parent]
+    return {p.parent.name: p for root in roots for p in sorted(root.glob("*/profile.json"))}
 
 
 def read_profiles():

@@ -1,7 +1,8 @@
 """profiles.json: every game resolves and every effect builds."""
 
 import json
-import os
+from pathlib import Path
+import sys
 
 import pytest
 
@@ -13,7 +14,36 @@ GAMES = [k for k in PROFILES if not k.startswith("_")]
 
 
 def test_path_points_at_the_repo_file():
-    assert os.path.samefile(profiles_path(), os.path.join(os.path.dirname(__file__), "..", "profiles.json"))
+    assert Path(profiles_path()) == Path(__file__).resolve().parents[1] / "profiles/profiles.json"
+
+
+def test_frozen_catalog_and_game_folders_resolve_independently(tmp_path, monkeypatch):
+    from src.games.bridge_profiles import game_folders
+
+    bundled = tmp_path / "bundle"
+    external = tmp_path / "portable"
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundled), raising=False)
+    monkeypatch.setattr(sys, "executable", str(external / "DualSenseBridge.exe"))
+    for root, name in [(bundled, "demo"), (bundled, "other"), (external, "demo")]:
+        directory = root / "profiles" / name
+        directory.mkdir(parents=True)
+        (directory / "profile.json").write_text(json.dumps({"preset": root.name}))
+
+    catalog = bundled / "profiles/profiles.json"
+    catalog.write_text('{"_presets": {"bundled": {}}}')
+    assert Path(profiles_path()) == catalog
+    assert read_profiles()["demo"]["preset"] == "portable"
+    assert read_profiles()["other"]["preset"] == "bundle"
+    assert set(game_folders()) == {"demo", "other"}
+
+    old = external / "profiles.json"
+    old.write_text('{"_presets": {"legacy": {}}}')
+    assert "legacy" in read_profiles()["_presets"]
+    current = external / "profiles/profiles.json"
+    current.write_text('{"_presets": {"current": {}}}')
+    assert "current" in read_profiles()["_presets"]
+    assert read_profiles()["demo"]["preset"] == "portable"
 
 
 def test_there_is_an_off_profile():

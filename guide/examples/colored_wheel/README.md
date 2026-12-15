@@ -33,7 +33,7 @@ profiles/
       charge.png
 ```
 
-Set `_exe` to a list containing the actual foreground executable. Choose a base `preset` from [the shared catalog](../../../profiles.json). The example uses `off` and `_auto_apply: false`, so installing it leaves the current controller mode alone. Reuse shared preset IDs in each sample. You can rename the images and labels.
+Set `_exe` to a list containing the actual foreground executable. Choose a base `preset` from [the shared catalog](../../../profiles/profiles.json). The example uses `off` and `_auto_apply: false`, so installing it leaves the current controller mode alone. Reuse shared preset IDs in each sample. You can rename the images and labels.
 
 ## 3. Measure the wheel
 

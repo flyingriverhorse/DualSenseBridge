@@ -10,12 +10,12 @@ Game models and settings live in each profile. Shared detection code in [src/det
 
 | File | Purpose |
 | --- | --- |
-| [profiles.json](../profiles.json) | Shared `_presets` define both trigger effects. The desktop app, console bridge and training starter all read this file. |
+| [profiles.json](profiles.json) | Shared `_presets` define both trigger effects. The desktop app, console bridge and training starter all read this file. |
 | `profiles/<game>/profile.json` | `_exe` links the game process to its base preset, detection settings, images and models. Existing preset IDs can be reused across games. |
 | `my_profiles.json` | The desktop profile editor saves personal profiles and executable overrides here. |
 | Personal per-game detection settings | Each executable remembers its own opt-in, enabled sources and local examples. |
 
-When running a packaged build, a `profiles.json` beside the executable replaces its bundled catalog. A game folder beside the executable overrides the bundled folder with the same ID. Keep all required assets together. Legacy entries in the catalog still take priority over a game profile with the same key. [The loader](../src/games/bridge_profiles.py) reads data from game folders and imports no Python code from them.
+The packaged app first checks `profiles/profiles.json` under the executable directory. If absent, it accepts a legacy `profiles.json` beside the executable, then falls back to the bundled catalog. When upgrading a customized installation, merge any edits from the legacy file into the new catalog. A game folder beside the executable overrides the bundled folder with the same ID. Keep all required assets together. Legacy entries in the catalog still take priority over a game profile with the same key. [The loader](../src/games/bridge_profiles.py) reads data from game folders and imports no Python code from them.
 
 To support another game with the existing readers, add a folder, restart and enable feedback. See the [complete wheel example](../guide/examples/colored_wheel/README.md) and [profile loading diagram](../guide/diagrams/profile-loading.svg).
 
@@ -97,7 +97,7 @@ The worker waits about 150 ms between capture cycles, or 80 ms with an active wh
 
 ## A portable game folder
 
-Create `profiles/example_game/profile.json` when sharing settings or installing a model. Choose a unique lowercase folder name with underscores and replace `example.exe` with the foreground game process. `_exe` can list several process names. Each receives its own personal settings. Presets come from [profiles.json](../profiles.json).
+Create `profiles/example_game/profile.json` when sharing settings or installing a model. Choose a unique lowercase folder name with underscores and replace `example.exe` with the foreground game process. `_exe` can list several process names. Each receives its own personal settings. Presets come from [profiles.json](profiles.json).
 
 This example is for profile authors. The folder supplies two example crops from the target game. They share the same rectangle. The centered wheel needs no reference image. When the scanner appears, the app applies `investigate`. When the lantern appears, it applies `charge_hold`. Both can come from the same wheel position.
 

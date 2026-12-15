@@ -138,7 +138,7 @@ Automatic capture reads selected areas of the foreground game and keeps the fram
 
 The [007 First Light profile](profiles/007_first_light/profile.json) applies automatically when game switching is enabled. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) leaves your current settings in place until you opt in. Existing personal profiles and remembered preferences stay in your user folder. Add a game by creating `profiles/<game>/profile.json`. See the [game folder guide](profiles/README.md). External folders take precedence over the bundled copy. Existing legacy catalog entries also work. The editor and general Xbox controller features remain available.
 
-[Shared presets](profiles.json) describe trigger effects. The 007 profile maps the detected state to a preset.
+[Shared presets](profiles/profiles.json) describe trigger effects. The 007 profile maps the detected state to a preset.
 
 | State | Preset |
 | --- | --- |
@@ -233,8 +233,8 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ```
 DualSenseBridge/
-├── profiles.json          shared trigger presets
-├── profiles/              game folders, profiles and runtime models
+├── profiles/              game folders and runtime models
+│   └── profiles.json      shared trigger presets
 ├── guide/                 CNN training guide, project starter and worked example
 ├── training/              labeled grids, preparation, fitting and export checks
 ├── requirements.txt

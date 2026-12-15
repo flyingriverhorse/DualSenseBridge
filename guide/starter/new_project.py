@@ -20,7 +20,7 @@ def create(folder: Path, *, first_person: bool = False, radial_menu: bool = Fals
         raise ValueError("Choose a new game ID with lowercase letters, digits and underscores.")
     if folder.exists():
         raise FileExistsError(f"Choose a new folder. Already exists: {folder}")
-    presets = json.loads((REPO / "profiles.json").read_text(encoding="utf-8"))["_presets"]
+    presets = json.loads((REPO / "profiles/profiles.json").read_text(encoding="utf-8"))["_presets"]
     config = {
         "game": game,
         "exe": f"{game}.exe",
