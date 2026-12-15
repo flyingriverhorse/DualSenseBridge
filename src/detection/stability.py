@@ -1,6 +1,9 @@
 """Common visual confirmation rules for item icons and first-person game views."""
 
 
+MATCH_GRACE_SECONDS = 1.
+
+
 class StableMatch:
     """Accept two consecutive observations and tolerate one second of missing evidence."""
 
@@ -13,7 +16,7 @@ class StableMatch:
         if candidate and candidate == self.previous:
             self.active = candidate
             self.last_seen = now
-        elif now - self.last_seen >= 1:
+        elif now - self.last_seen >= MATCH_GRACE_SECONDS:
             self.active = None
         self.previous = candidate
         return self.active, score

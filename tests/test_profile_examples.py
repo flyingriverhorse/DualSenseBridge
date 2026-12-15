@@ -26,7 +26,8 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
     game = tmp_path / "example_game"
     visuals = game / "visuals"
     visuals.mkdir(parents=True)
-    open_wheel().save(visuals / "wheel.png")
+    if profile["detection"]["radial"].get("reference"):
+        open_wheel().save(visuals / "wheel.png")
     scanner().save(visuals / "scanner.png")
     prop(22).save(visuals / "lantern.png")
     path = game / "profile.json"
@@ -36,16 +37,21 @@ def test_documented_visual_folder_confirms_an_item_without_controller_input(tmp_
     assert not pack.enabled and pack.needs_capture and not pack.feedback.controller
     manager = DetectionManager(pack)
     blank = Image.new("RGB", (240, 240), "#191919")
-    menu = iter([open_wheel(), open_wheel(), blank, blank, blank, blank])
+    previous = None
+    for use, image in enumerate((scanner(), prop(22), scanner())):
+        # Keep the wheel identical. Only the equipped item changes between selections.
+        menu = iter([open_wheel(), open_wheel(), blank, blank, blank])
+        frames = {pack.feedback.equipment.region: image}
 
-    def grab(region):
-        return next(menu) if region == pack.feedback.radial.region else scanner()
+        def grab(region=None, *, center=False):
+            return next(menu) if center or region == pack.feedback.radial.region else frames[region]
 
-    for i in range(6):
-        manager.process(grab, i * .1)
-        if i < 5:
-            assert manager.output().item is None
-    assert manager.output().item == {"name": "Slot 6", "preset": "investigate"}
+        for i in range(5):
+            manager.process(grab, use + i * .1)
+            if i < 4:
+                assert manager.output().item == previous
+        previous = pack.feedback.equipment.samples[use % 2].item()
+        assert manager.output().item == previous
 
 
 def test_documented_alternate_hud_areas_and_button_rules():

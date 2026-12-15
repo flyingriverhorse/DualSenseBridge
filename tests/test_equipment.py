@@ -146,3 +146,25 @@ def test_personal_overrides_preserve_shared_equipment_model(tmp_path):
     assert not loaded.needs_capture
     assert loaded.feedback.equipment.classes == loaded.defaults.equipment.classes
     assert loaded.feedback.equipment.model == "equipment.onnx"
+
+
+def test_personal_switches_follow_new_profile_models_without_copying_the_old_labels(tmp_path):
+    source = tmp_path / "profile.json"
+    shared = {"equipment": MODEL_CONFIG, "radial": {"enabled": True}}
+    source.write_text(json.dumps({"detection": shared}))
+    pack = Pack(tmp_path / "local", "first.exe", source)
+    pack.enabled = True
+    pack.feedback = pack.feedback.override({"driving": {"enabled": True}})
+    pack.save()
+    personal = json.loads(pack.path.read_text())["detection"]
+    assert "equipment" not in personal and "radial" not in personal
+
+    shared["equipment"] = dict(MODEL_CONFIG, region=[.2, .4, .6, .5], confidence=.91)
+    source.write_text(json.dumps({"detection": shared}))
+    loaded = Pack(tmp_path / "local", "first.exe", source)
+    assert loaded.enabled and loaded.feedback.equipment.region == (.2, .4, .6, .5)
+    assert loaded.feedback.equipment.confidence == .91
+    loaded.feedback = loaded.feedback.override({"equipment": {"enabled": False}})
+    loaded.save()
+    assert json.loads(loaded.path.read_text())["detection"]["equipment"] == {"enabled": False}
+    assert not Pack(tmp_path / "local", "first.exe", source).feedback.equipment.enabled

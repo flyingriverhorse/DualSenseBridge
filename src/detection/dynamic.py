@@ -110,7 +110,6 @@ class Pack:
                 self.feedback = replace(self.feedback, hud_regions=())
         if self.region is not None:
             bounds((0, 0, 10000, 10000), self.region)
-        self.enabled = path == self.path and detection.get("enabled") is True
         self.items = data.get("items", [])
         if not isinstance(self.items, list) or not all(
                 isinstance(i, dict) and all(isinstance(i.get(k), str) for k in ("name", "preset", "icon"))
@@ -118,6 +117,7 @@ class Pack:
             raise ValueError("Invalid item list.")
         if self.items and not self.region:
             raise ValueError("Missing HUD region.")
+        self.enabled = path == self.path and detection.get("enabled") is True and self.can_switch
         self.local_icons = {i["icon"] for i in self.items} if path == self.path else set()
         self.local_visuals = self.feedback.visuals - self.defaults.visuals
 
@@ -135,13 +135,26 @@ class Pack:
 
     @property
     def needs_capture(self):
-        """Controller-only profiles have no reason to create a screen capture thread."""
-        return (self.uses_icons or self.feedback.driving
-                or self.feedback.radial.enabled or self.feedback.equipment.enabled)
+        """The wheel pauses item recognition and never needs a capture thread on its own."""
+        return self.uses_icons or self.feedback.driving or self.feedback.equipment.enabled
 
     @property
     def can_switch(self):
         return self.feedback.controller or self.needs_capture
+
+    def item_presets(self):
+        """Offer the game’s existing effect labels for optional personal HUD corrections."""
+        choices = self.choices.copy()
+        view = self.feedback.equipment
+        for item in (self.hud or {}).get("classes") or ():
+            choices[item["name"]] = item["preset"]
+        for label in view.classes:
+            choices[label.name] = label.preset
+        for item in self.items:
+            choices[item["name"]] = item["preset"]
+        for sample in view.samples:
+            choices[sample.name] = sample.preset
+        return choices
 
     def add_visual(self, image):
         """Stage a user-selected crop in memory. Only save() writes referenced images."""
@@ -210,7 +223,15 @@ class Pack:
         data = {"_exe": [self.exe], "detection": {"region": self.region, "enabled": self.enabled},
                 "items": self.items}
         if self.feedback != self.defaults:
-            data["detection"].update(self.feedback.as_dict())
+            options = self.feedback.as_dict()
+            # A local switch must not pin the player to an old model, label order or crop.
+            for key in ("equipment", "radial"):
+                selected, default = getattr(self.feedback, key), getattr(self.defaults, key)
+                if selected == default:
+                    del options[key]
+                elif selected == replace(default, enabled=selected.enabled):
+                    options[key] = {"enabled": selected.enabled}
+            data["detection"].update(options)
         temp = self.folder / f"profile-{uuid4().hex}.tmp"
         try:
             temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

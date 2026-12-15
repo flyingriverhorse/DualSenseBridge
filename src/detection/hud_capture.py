@@ -89,7 +89,7 @@ class Monitor(threading.Thread):
         self._lock = threading.Lock()
 
     def pause(self):
-        """Clear pending selections exactly once when leaving a game."""
+        """Clear recognition history exactly once when leaving a game."""
         if not self.paused:
             self.paused = True
             self.pedal = False

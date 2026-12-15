@@ -1,4 +1,4 @@
-"""Exercise visual selection from menu frames, without any keyboard or controller input."""
+"""Check menu visibility independently of the items available in the game."""
 
 from dataclasses import replace
 import json
@@ -12,13 +12,10 @@ from src.games.feedback import Feedback
 
 
 HIGHLIGHT = "#fab532"
-SLOTS = ["light_all", "charge_hold", None, "bow", "off", "investigate", "racing", "light_all"]
 CONFIG = {
     "enabled": True,
     "region": [0.2, 0.1, 0.6, 0.8],
     "reference": "visuals/menu.png",
-    "highlight": HIGHLIGHT,
-    "slots": SLOTS,
 }
 
 
@@ -45,25 +42,23 @@ def radial_pack(tmp_path, config=CONFIG):
 
 def test_radial_capture_is_per_game_and_opt_in(tmp_path):
     pack = radial_pack(tmp_path)
-    assert pack.can_switch and pack.needs_capture and not pack.uses_icons
+    assert not pack.can_switch and not pack.needs_capture and not pack.uses_icons
     assert not pack.enabled and not pack.feedback.controller
     pack.feedback.validate_presets(read_profiles()["_presets"])
-    assert pack.feedback.radial.slots == tuple(SLOTS)
+    assert pack.feedback.radial.as_dict() == {**CONFIG, "open_threshold": .48}
     assert pack.visual(pack.feedback.radial.reference).size == (240, 240)
     pack.feedback = replace(pack.feedback, radial=replace(pack.feedback.radial, enabled=False))
     pack.save()
     restored = Pack(tmp_path / "personal", "wheel.exe", tmp_path / "source/profile.json")
     assert not restored.needs_capture and restored.defaults.radial.enabled
-    assert restored.feedback.radial.slots == tuple(SLOTS)
+    assert restored.feedback.radial.configured and not restored.feedback.radial.enabled
     assert restored.visual(restored.feedback.radial.reference).size == (240, 240)
 
 
 @pytest.mark.parametrize("change", [
     {"reference": "../bad.png"}, {"reference": "visuals/../../outside.png"},
-    {"enabled": "true"}, {"slots": []}, {"slots": ["racing"]}, {"slots": [None] * 6},
-    {"slots": [3, "off"]}, {"slots": ["off", "unknown"]}, {"highlight": "yellow"},
-    {"region": [-.1, 0, 1, 1]}, {"first_angle": float("inf")}, {"require_match": 1},
-    {"inner_radius": .8, "outer_radius": .4}, {"min_fill": 0}, {"tolerance": 300},
+    {"enabled": "true"}, {"region": [-.1, 0, 1, 1]}, {"reference": ""},
+    {"open_threshold": .05}, {"open_threshold": float("inf")}, {"open_threshold": True},
 ])
 def test_bad_radial_settings_are_rejected_before_switching(tmp_path, change):
     with pytest.raises(ValueError):
@@ -80,7 +75,7 @@ def test_personal_menu_crop_is_saved_only_on_commit_and_scoped_to_the_executable
     pack.save()
     assert (pack.folder / name).is_file()
     loaded = Pack(tmp_path, "wheel.exe")
-    assert loaded.enabled and loaded.feedback == pack.feedback
+    assert not loaded.enabled and loaded.feedback == pack.feedback
     with pytest.raises(OSError):
         Pack(tmp_path, "other.exe").visual(name)
     with pytest.raises(ValueError):
@@ -90,46 +85,89 @@ def test_personal_menu_crop_is_saved_only_on_commit_and_scoped_to_the_executable
     assert not (pack.folder / name).exists()
 
 
-def test_wheel_commits_the_last_stable_slot_only_after_closing(tmp_path):
+def test_old_slot_assignments_cannot_supply_a_preset_or_break_a_working_profile(tmp_path):
+    legacy = {**CONFIG, "slots": ["obsolete_preset", "racing"], "highlight": "#001122",
+              "first_angle": 25, "require_match": False, "open_threshold": .6}
+    pack = radial_pack(tmp_path, legacy)
+    pack.feedback.validate_presets(read_profiles()["_presets"])
+    assert pack.feedback.radial.as_dict() == {**CONFIG, "open_threshold": .6}
+    assert not pack.can_switch
+
+
+@pytest.mark.parametrize("count,offset", [(8, 0), (6, 30), (4, 45)])
+def test_menu_ignores_highlights_and_needs_two_consecutive_closed_frames(tmp_path, count, offset):
     from src.detection.radial import RadialDetector
 
     pack = radial_pack(tmp_path)
-    detector = RadialDetector(pack.feedback.radial, pack.visual("visuals/menu.png"))
+    detector = RadialDetector(pack.feedback.radial, wheel(0, count, offset))
     closed = Image.new("RGB", (300, 300), HIGHLIGHT)
     assert not detector.update(closed).visible
-    for i in (0, 0, 3, 5, 5):
-        reading = detector.update(wheel(i, size=300))
-        assert reading.visible and reading.hover == i and reading.selected is None
-    assert detector.update(closed).selected is None
-    event = detector.update(closed)
-    assert event.selected == 5 and not event.visible
-    assert detector.update(closed).selected is None
+    for highlight in (0, 1, None, [0, 2], 3):
+        reading = detector.update(wheel(highlight, count, offset, size=300, color="#59ceec"))
+        assert reading.visible and reading.similarity >= .48
+    assert detector.update(closed).visible
+    assert detector.update(wheel(1, count, offset)).visible
+    assert detector.update(closed).visible
+    assert not detector.update(closed).visible
+    assert not detector.update(closed).visible
 
 
-@pytest.mark.parametrize("slots", [[0], [1, 1, None], [5, 5, 4], [2, 2], [[0, 4], [0, 4]]])
-def test_unstable_cancelled_unassigned_and_ambiguous_menus_never_commit(tmp_path, slots):
+def test_preview_does_not_change_runtime_state_and_reset_forgets_the_menu(tmp_path):
     from src.detection.radial import RadialDetector
 
-    pack = radial_pack(tmp_path)
-    detector = RadialDetector(pack.feedback.radial, wheel(0))
-    for slot in slots:
-        assert detector.update(wheel(slot)).visible
-    closed = Image.new("RGB", (240, 240))
-    assert detector.update(closed).selected is None
-    result = detector.update(closed)
-    assert result.cancelled and result.selected is None
-
-
-def test_rotated_six_slot_menu_resets_on_focus_loss(tmp_path):
-    from src.detection.radial import RadialDetector
-
-    pack = radial_pack(tmp_path, dict(CONFIG, slots=SLOTS[:6], first_angle=30))
-    frame = wheel(3, count=6, offset=30)
-    detector = RadialDetector(pack.feedback.radial, frame)
-    assert detector.update(frame).hover == 3
-    assert detector.update(frame).hover == 3
+    config = radial_pack(tmp_path).feedback.radial
+    detector = RadialDetector(config, wheel(0))
+    assert detector.inspect(wheel(5)).visible and not detector.visible
+    assert detector.update(wheel(2)).visible
     detector.reset()
-    for _ in range(3):
-        assert detector.update(Image.new("RGB", (240, 240))).selected is None
-    with pytest.raises(ValueError, match="wheel"):
-        RadialDetector(pack.feedback.radial, Image.new("RGB", (200, 200)))
+    assert not detector.update(Image.new("RGB", (240, 240))).visible
+    with pytest.raises(ValueError, match="outline"):
+        RadialDetector(config, Image.new("RGB", (200, 200)))
+
+
+@pytest.mark.parametrize("count,offset,diameter", [(4, 45, 196), (6, 30, 260), (8, 0, 318), (10, 12, 208), (12, 15, 224)])
+def test_automatic_centered_wheels_need_no_reference_or_crop(count, offset, diameter):
+    from src.detection.radial import RadialDetector
+
+    config = Feedback.from_game({"detection": {"radial": {"enabled": True}}}).radial
+    assert config.enabled and not config.reference and not config.region
+    assert config.as_dict() == {"enabled": True}
+    detector = RadialDetector(config)
+    frame = Image.new("RGB", (360, 360), "#528271")
+    start = (frame.width - diameter) // 2
+    for highlight in (0, 2, None):
+        frame.paste(wheel(highlight, count, offset, diameter, color="#81165c"), (start, start))
+        assert detector.update(frame).visible
+    assert detector.update(Image.new("RGB", (360, 360))).visible
+    assert not detector.update(Image.new("RGB", (360, 360))).visible
+
+
+def test_a_circle_a_cross_and_a_busy_scene_do_not_hide_the_held_item():
+    from src.detection.radial import RadialDetector
+    from test_equipment import prop
+
+    detector = RadialDetector(Feedback().override({"radial": {"enabled": True}}).radial)
+    target = Image.new("RGB", (240, 240), "#141922")
+    drawing = ImageDraw.Draw(target)
+    for r in (38, 63, 105):
+        drawing.ellipse((120 - r, 120 - r, 120 + r, 120 + r), outline="white", width=2)
+    assert not detector.inspect(target).visible
+    drawing.line((0, 120, 239, 120), fill="white", width=2)
+    drawing.line((120, 0, 120, 239), fill="white", width=2)
+    assert not detector.inspect(target).visible
+    assert not detector.inspect(prop(23)).visible
+
+
+@pytest.mark.parametrize("filename", [
+    "extraigx04-023.jpg", "qd03-051.jpg", "qd08a-041.jpg", "qd09-007.jpg", "qd10-069.jpg", "rkp1-010.jpg",
+])
+def test_busy_gameplay_does_not_count_as_a_selection_wheel(filename):
+    from pathlib import Path
+    from src.detection.radial import RadialDetector
+
+    screenshots = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
+    detector = RadialDetector(Feedback().override({"radial": {"enabled": True}}).radial)
+    with Image.open(screenshots / filename) as frame:
+        side = min(frame.size)
+        x, y = (frame.width - side) // 2, (frame.height - side) // 2
+        assert not detector.inspect(frame.crop((x, y, x + side, y + side))).visible

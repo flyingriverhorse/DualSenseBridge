@@ -70,7 +70,7 @@ class EquipmentDetector(StableMatch):
             if reference is not None:
                 self.examples.append((example, reference))
             else:
-                self.warning = "Some first-person examples are unavailable"
+                self.warning = "Some held item examples are unavailable"
         if self.config.model:
             folder = pack.shared if self.config.model == pack.defaults.equipment.model else pack.folder
             try:
@@ -80,7 +80,7 @@ class EquipmentDetector(StableMatch):
                 self.model = SceneModel(path, self.config.input_size, len(self.config.classes),
                                         self.config.confidence)
             except (ValueError, OSError, cv2.error):
-                self.warning = "First-person model unavailable"
+                self.warning = "Held item model unavailable"
         self.reset()
 
     @property
@@ -108,7 +108,7 @@ class EquipmentDetector(StableMatch):
                 return (self.config.classes[index].item() if index is not None else None), score
             except (ValueError, cv2.error):
                 self.model = None
-                self.warning = "First-person model output unavailable"
+                self.warning = "Held item model output unavailable"
         return None, 0.
 
     def update(self, image, now):

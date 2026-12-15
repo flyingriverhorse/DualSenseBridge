@@ -73,7 +73,6 @@ class VisualDialog(tk.Toplevel):
         self.tab = tab
         self.draft = copy(tab.pack_data)
         self.draft.pending_visuals = {}
-        self.presets = sorted(tab.presets)
         self.status = tk.StringVar(self)
         self.pending = None
         self.transient(tab.winfo_toplevel())

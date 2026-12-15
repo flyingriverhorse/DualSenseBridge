@@ -31,6 +31,7 @@ class DynamicTab(ttk.Frame):
         self.last_game = self.pending = None
         self.f8_down = False
         self.enabled, self.hotkey = tk.BooleanVar(), tk.BooleanVar()
+        self.choices = {}
         self.name, self.preset = tk.StringVar(), tk.StringVar(value="gun_semi")
         self.note = tk.StringVar(value="Pick a game executable to start.")
         self.live = tk.StringVar(value="No active game.")
@@ -51,7 +52,7 @@ class DynamicTab(ttk.Frame):
         self.pages.pack(fill="both", expand=True, pady=(8, 4))
         icons = ttk.Frame(self.pages, padding=8)
         self.options = FeedbackPanel(self.pages, self.presets, self.change_feedback,
-                                     lambda: self.pages.select(icons), self.configure_visual)
+                                     lambda: self.pages.select(icons), self.configure_hud)
         self.pages.add(self.options, text="Automatic feedback")
         self.pages.add(icons, text="HUD icons")
         self.pages.add(self.options.buttons, text="Button rules")
@@ -123,19 +124,16 @@ class DynamicTab(ttk.Frame):
         self.open_game(exes[0])
         self.pages.select(self.options)
 
-    def configure_visual(self, kind):
-        """Calibrate a visual source without modifying the running game."""
+    def configure_hud(self):
+        """Edit optional HUD locations without changing the game's automatic detectors."""
         if not self.pack_data:
             self.note.set("Choose a game first.")
             return
         from src.ui.calibration import RegionsDialog
-        from src.ui.equipment_dialog import EquipmentDialog
-        from src.ui.radial_dialog import RadialDialog
 
         self.cancel()
         self.hotkey.set(False)
-        dialog = {"hud": RegionsDialog, "equipment": EquipmentDialog, "radial": RadialDialog}[kind]
-        return dialog(self)
+        return RegionsDialog(self)
 
     def change_feedback(self, settings):
         """Save source choices locally. Editing options alone never turns on the master switch."""
@@ -144,9 +142,6 @@ class DynamicTab(ttk.Frame):
             return
         try:
             settings.validate_presets(self.effects)
-            if (settings.radial.enabled and settings.radial.require_match and not settings.equipment.enabled
-                    and not (settings.hud and (pack.hud or pack.items))):
-                raise ValueError("To confirm a wheel selection, enable HUD icons or first-person view first.")
         except ValueError as exc:
             self.options.load(pack)
             self.note.set(str(exc))
@@ -160,14 +155,16 @@ class DynamicTab(ttk.Frame):
     def feedback_note(self):
         pack = self.pack_data
         if not pack.can_switch:
+            if pack.feedback.radial.enabled:
+                return "The wheel pauses recognition. Enable an available item source to use it."
             return "Set up an automatic source or a button rule, then turn on switching."
         if pack.enabled:
             return "Automatic switching enabled for this game in Xbox mode."
         return "Ready. Turn on automatic switching above to use these settings."
 
     def suggest_preset(self, event=None):
-        if self.pack_data and self.name.get() in self.pack_data.choices:
-            self.preset.set(self.pack_data.choices[self.name.get()])
+        if self.name.get() in self.choices:
+            self.preset.set(self.choices[self.name.get()])
 
     def browse(self):
         path = filedialog.askopenfilename(filetypes=[("Game executable", "*.exe")])
@@ -183,7 +180,6 @@ class DynamicTab(ttk.Frame):
         self.guide.config(text=self.instructions)
         try:
             self.pack_data = self.load(exe)
-            self.names["values"] = list(self.pack_data.choices)
             self.games.set(exe)
             self.games["values"] = sorted(set(self.games["values"]) | {exe})
             self.enabled.set(self.pack_data.enabled)
@@ -201,6 +197,8 @@ class DynamicTab(ttk.Frame):
 
     def refresh(self):
         self.options.load(self.pack_data)
+        self.choices = self.pack_data.item_presets() if self.pack_data else {}
+        self.names["values"] = sorted(self.choices)
         self.items.delete(*self.items.get_children())
         if self.pack_data:
             for i, item in enumerate(self.pack_data.items):

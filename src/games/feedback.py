@@ -151,15 +151,13 @@ class Feedback:
     def visuals(self):
         """Names of visual crops retained by the current settings, including disabled sources."""
         names = {s.image for s in self.equipment.samples}
-        if self.radial.configured:
+        if self.radial.reference:
             names.add(self.radial.reference)
         return names
 
     def validate_presets(self, presets):
         """Report unknown effects before starting the capture thread or input rules."""
         names = [self.drive_preset] if self.driving else []
-        if self.radial.enabled:
-            names.extend(p for p in self.radial.slots if p is not None)
         if self.equipment.enabled:
             names.extend(c.preset for c in self.equipment.classes + self.equipment.samples)
         if self.controller:

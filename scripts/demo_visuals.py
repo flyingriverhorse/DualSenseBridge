@@ -1,10 +1,14 @@
-"""Original calibration examples for UI screenshots, independent of any game or user files."""
+"""Render the automatic detection screen from a temporary, self-contained game profile."""
+
+import json
+from pathlib import Path
+import tempfile
 
 from PIL import Image, ImageDraw
 
 
 def open_wheel():
-    """Draw eight selectable sectors and a contrasting sixth slot."""
+    """Draw a demonstration menu with a highlighted section."""
     image = Image.new("RGB", (240, 240), "#273c4d")
     draw = ImageDraw.Draw(image)
     for i in range(8):
@@ -40,26 +44,30 @@ def scanner():
 
 
 def visual_examples(tab, capture):
-    """Populate only temporary dialogs and show their actual detector previews."""
+    """Show only sources supplied by each game, without opening personal calibration tools."""
     tab.open_game("007firstlight.exe")
     capture(tab.winfo_toplevel(), "feedback")
-    areas = tab.configure_visual("hud")
+    areas = tab.configure_hud()
     areas.name.set("Left")
     areas.add_area((.02, .76, .28, .23))
     capture(areas, "feedback-areas")
     areas.destroy()
-    tab.open_game("example.exe")
-    view = tab.configure_visual("equipment")
-    view.use_crop(scanner(), (.55, .6, .4, .3))
-    view.name.set("Scanner")
-    view.preset.set("investigate")
-    view.add_button.invoke()
-    capture(view, "feedback-view")
-    view.destroy()
-    wheel = tab.configure_visual("radial")
-    wheel.use_crop(open_wheel(), (.29, .125, .42, .75))
-    wheel.slots = ["light_all", "charge_hold", None, "bow", "off", "investigate", "racing", "light_all"]
-    wheel.resize()
-    wheel.check()
-    capture(wheel, "feedback-wheel")
-    wheel.destroy()
+    with tempfile.TemporaryDirectory(prefix="dsb-demo-game-") as folder:
+        game = Path(folder)
+        (game / "visuals").mkdir()
+        scanner().save(game / "visuals/scanner.png")
+        profile = {"_exe": ["adventure.exe"], "detection": {
+            "radial": {"enabled": True},
+            "equipment": {"region": [.55, .6, .4, .3], "samples": [
+                {"name": "Scanner", "preset": "investigate", "image": "visuals/scanner.png"}
+            ]},
+        }}
+        source = game / "profile.json"
+        source.write_text(json.dumps(profile), encoding="utf-8")
+        tab.sources["adventure.exe"] = source
+        try:
+            tab.open_game("adventure.exe")
+            capture(tab.winfo_toplevel(), "feedback-auto")
+        finally:
+            del tab.sources["adventure.exe"]
+            tab.open_game("007firstlight.exe")

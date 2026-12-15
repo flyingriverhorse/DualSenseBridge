@@ -1,8 +1,4 @@
-"""Recognize a game's open selection wheel and commit a stable choice on close.
-
-The reference describes geometry only. The changing center label, background outside
-the circle and the previous selection color are not templates for an item.
-"""
+"""Detect the open menu from its outline, independently of the highlighted item."""
 
 from dataclasses import dataclass
 
@@ -17,13 +13,10 @@ SIZE = 240
 
 @dataclass(frozen=True)
 class WheelReading:
-    """A hover is temporary. A selection is emitted only once, after two closed frames."""
+    """Visibility and outline similarity for a single preview or capture cycle."""
 
     visible: bool
-    hover: int | None = None
-    selected: int | None = None
-    cancelled: bool = False
-    similarity: float = 0.
+    similarity: float
 
 
 def _pixels(image):
@@ -35,68 +28,80 @@ def _edges(rgb):
     return cv2.Canny(cv2.GaussianBlur(gray, (3, 3), 0), 40, 100)
 
 
-class RadialDetector:
-    """Compare the ring outline and count highlight pixels in clockwise sectors."""
+def wheel_geometry(edges):
+    """Look for a rim and well-separated dividers without knowing the menu layout."""
+    half = SIZE // 2
+    # In polar coordinates each row is one degree, each column a distance from the center.
+    polar = cv2.warpPolar(edges, (half, 360), (half - .5, half - .5), half,
+                          cv2.WARP_POLAR_LINEAR | cv2.WARP_FILL_OUTLIERS)
+    rings = cv2.dilate(polar, np.ones((1, 5), np.uint8)).mean(axis=0) / 255.
+    # Search for a prominent outer rim. Busy scenes can have many incidental short edges.
+    peak = float(rings[half // 3:].max())
+    if peak < .65:
+        return 0.
+    radius = int(np.flatnonzero(rings >= peak - .08)[-1])
+    background = float(rings[int(.56 * radius):int(.90 * radius)].mean())
+    contrast = (peak - background) / max(1e-6, 1 - background)
+    if contrast <= 0.:
+        return 0.
+    radial = cv2.dilate(polar, np.ones((5, 1), np.uint8))
+    # Dividers extend across the annulus. Lines crossing the hub often belong to a reticle.
+    spokes = radial[:, int(.52 * radius):int(.93 * radius)].mean(axis=1) / 255.
+    # Near the center the same line spans more degrees. Allow for both sides of that line.
+    inner = polar[:, int(.12 * radius):int(.36 * radius)]
+    hub = cv2.dilate(inner, np.ones((13, 1), np.uint8)).mean(axis=1) / 255.
+    angles = np.flatnonzero((spokes > .70) & (spokes > hub + .18))
+    # Group neighboring edges of one divider, including those spanning 359 and 0 degrees.
+    gaps = np.diff(np.r_[angles, angles[:1] + 360])
+    if np.count_nonzero(gaps > 7) < 4 or gaps.max() > 110 or spokes.mean() > .52:
+        return 0.
+    return contrast
 
-    def __init__(self, config: RadialMenu, reference):
+
+class RadialDetector:
+    """Pause item recognition as soon as the menu appears and debounce its disappearance."""
+
+    def __init__(self, config: RadialMenu, reference=None):
         self.config = config
-        self.color = np.array(list(bytes.fromhex(config.highlight[1:])), dtype=np.int16)
+        self.reset()
+        self.outline = None
+        if reference is None:
+            return
         y, x = np.indices((SIZE, SIZE), dtype=np.float32) - (SIZE - 1) / 2
         radius = np.hypot(x, y) / (SIZE / 2)
-        angle = np.degrees(np.arctan2(x, -y)) - config.first_angle
-        count = len(config.slots)
-        sectors = np.floor(angle * count / 360 + .5).astype(np.int32) % count
-        ring = (radius >= config.inner_radius) & (radius <= config.outer_radius)
-        self.sectors = sectors[ring]
-        self.ring = ring
-        self.totals = np.maximum(1, np.bincount(self.sectors, minlength=count))
         # Ignore the center and the outer corners. Count matching edges with a little
         # tolerance for anti-aliasing, rescaling and a change of highlighted wedge.
         self.search = (radius >= .28) & (radius <= 1.)
         self.outline = (_edges(_pixels(reference)) != 0) & self.search
         if self.outline.sum() < 80:
-            raise ValueError("Select the open wheel with its rim and slot boundaries visible.")
-        self.reset()
+            raise ValueError("The menu reference needs a clear outline.")
 
     def reset(self):
-        """Forgetting a menu on focus loss must never turn a hover into a selection."""
+        """Clear visibility and any partial closure on focus loss."""
         self.visible = False
-        self.hover = None
-        self._hits = self._misses = 0
+        self._misses = 0
 
     def inspect(self, image):
-        """Measure an isolated frame, including calibration previews, without committing."""
-        pixels = _pixels(image)
-        live = cv2.dilate(_edges(pixels), np.ones((5, 5), np.uint8)) != 0
+        """Measure the ring in a screenshot without affecting the live session."""
+        edges = _edges(_pixels(image))
+        if self.outline is None:
+            score = wheel_geometry(edges)
+            return WheelReading(score >= self.config.open_threshold, score)
+        live = cv2.dilate(edges, np.ones((5, 5), np.uint8)) != 0
         match = float(live[self.outline].mean())
         background = float(live[self.search].mean())
         # Discount accidental overlap in richly textured scenes.
         similarity = max(0., (match - background) / max(1e-6, 1 - background))
-        if similarity < self.config.open_threshold:
-            return WheelReading(False, similarity=similarity)
-        colors = np.abs(pixels[self.ring].astype(np.int16) - self.color)
-        highlighted = colors.max(axis=1) <= self.config.tolerance
-        fractions = np.bincount(self.sectors[highlighted], minlength=len(self.totals)) / self.totals
-        runner_up, best = np.argsort(fractions)[-2:]
-        confident = (fractions[best] >= self.config.min_fill and fractions[runner_up] < fractions[best] * .75)
-        return WheelReading(True, int(best) if confident else None, similarity=similarity)
+        return WheelReading(similarity >= self.config.open_threshold, similarity)
 
     def update(self, image):
-        """Debounce highlights and menu closure. An ambiguous last hover cancels the choice."""
+        """Wait for two consecutive closed frames before resuming the game view."""
         reading = self.inspect(image)
         if reading.visible:
             self.visible = True
             self._misses = 0
-            self._hits = self._hits + 1 if self.hover == reading.hover else 1
-            self.hover = reading.hover
-            return reading
-        if not self.visible:
-            return reading
-        self._misses += 1
-        if self._misses < 2:
-            return WheelReading(True, self.hover, similarity=reading.similarity)
-        selected = self.hover if self._hits >= 2 else None
-        if selected is not None and self.config.slots[selected] is None:
-            selected = None
-        self.reset()
-        return WheelReading(False, selected=selected, cancelled=selected is None, similarity=reading.similarity)
+        elif self.visible:
+            self._misses += 1
+            if self._misses >= 2:
+                self.reset()
+        return WheelReading(self.visible, reading.similarity)

@@ -70,54 +70,39 @@ def flag(value):
 
 @dataclass(frozen=True)
 class RadialMenu:
-    """A cropped open wheel, its highlight color and clockwise slot presets."""
+    """Recognize the open menu so its contents cannot be mistaken for equipped items."""
 
     enabled: bool = False
     region: tuple = ()
     reference: str = ""
-    highlight: str = "#ffb532"
-    slots: tuple = ()
-    first_angle: float = 0
-    inner_radius: float = .46
-    outer_radius: float = .96
-    tolerance: int = 36
-    min_fill: float = .045
     open_threshold: float = .48
-    require_match: bool = False
 
     @property
     def configured(self):
-        return bool(self.reference and self.slots and self.region)
+        return bool(self.enabled or self.region)
 
     def as_dict(self):
-        if not self.configured:
-            return {"enabled": False}
-        return dict(asdict(self), region=list(self.region), slots=list(self.slots))
+        settings = {"enabled": self.enabled}
+        if self.region:
+            settings["region"] = list(self.region)
+        if self.reference:
+            settings["reference"] = self.reference
+        if self.reference or self.open_threshold != .48:
+            settings["open_threshold"] = self.open_threshold
+        return settings
 
     def override(self, section):
-        """Allow local changes to a supplied wheel without copying the shared reference."""
+        """Detect centered wheels automatically. Shared references remain optional."""
         if not isinstance(section, dict):
             raise ValueError("Invalid radial menu settings.")
-        values = {**asdict(self), **section}
-        enabled = flag(values["enabled"])
-        if not enabled and not self.configured and set(section) <= {"enabled"}:
-            return self
-        slots = values["slots"]
-        if not isinstance(slots, (list, tuple)) or not 2 <= len(slots) <= 24 or not any(slots):
-            raise ValueError("Use 2 to 24 menu slots and assign at least one preset.")
-        slots = tuple(label(value, "slot preset") if value is not None else None for value in slots)
-        color = values["highlight"]
-        if not isinstance(color, str) or not re.fullmatch("#[0-9a-fA-F]{6}", color):
-            raise ValueError("Use a highlight color like #ffb532.")
-        inner = number(values["inner_radius"], .05, .94, "Inner radius")
-        outer = number(values["outer_radius"], inner + .04, 1, "Outer radius")
+        reference = visual_name(section["reference"]) if "reference" in section else self.reference
+        region = rectangle(section["region"]) if "region" in section else self.region
+        if reference and not region:
+            raise ValueError("A wheel reference needs its game region.")
         return RadialMenu(
-            enabled=enabled, region=rectangle(values["region"]), reference=visual_name(values["reference"]),
-            highlight=color.lower(), slots=slots, first_angle=number(values["first_angle"], -360, 360, "Angle"),
-            inner_radius=inner, outer_radius=outer, tolerance=int(number(values["tolerance"], 1, 120, "Tolerance")),
-            min_fill=number(values["min_fill"], .005, 1, "Minimum highlight area"),
-            open_threshold=number(values["open_threshold"], .1, 1, "Wheel threshold"),
-            require_match=flag(values["require_match"]),
+            enabled=flag(section.get("enabled", self.enabled or bool(region))),
+            region=region, reference=reference,
+            open_threshold=number(section.get("open_threshold", self.open_threshold), .1, 1, "Wheel threshold"),
         )
 
 
@@ -141,9 +126,9 @@ class Example(Choice):
 
 def _choices(entries, *, samples=False):
     if not isinstance(entries, list):
-        raise ValueError("Expected a list of first-person labels.")
+        raise ValueError("Expected a list of held item labels.")
     if samples and len(entries) > 32:
-        raise ValueError("Use up to 32 reference images or train a first-person model.")
+        raise ValueError("Use up to 32 reference images or train a held item model.")
     choices = []
     for row in entries:
         if not isinstance(row, dict):
@@ -185,8 +170,9 @@ class Equipment:
     def override(self, section):
         """A personal override may disable recognition and retain all examples and model metadata."""
         if not isinstance(section, dict):
-            raise ValueError("Invalid first-person settings.")
-        enabled = flag(section.get("enabled", self.enabled))
+            raise ValueError("Invalid held item view settings.")
+        supplied = bool(section.get("model") or section.get("samples"))
+        enabled = flag(section.get("enabled", self.enabled or supplied))
         if not enabled and not self.configured and set(section) <= {"enabled"}:
             return self
         samples = _choices(section["samples"], samples=True) if "samples" in section else self.samples
@@ -197,7 +183,7 @@ class Equipment:
         if bool(model) != bool(classes):
             raise ValueError("Specify the model and its ordered classes together.")
         if not samples and not model:
-            raise ValueError("Add a first-person example or a model.")
+            raise ValueError("Add a held item example or a model.")
         size = section.get("input_size", self.input_size)
         if (not isinstance(size, (list, tuple)) or len(size) != 2
                 or not all(type(v) is int and 32 <= v <= 512 for v in size)):

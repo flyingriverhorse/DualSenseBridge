@@ -12,6 +12,7 @@ from src.detection.driving import CarDetector, DrivingState
 from src.detection.dynamic import Detector
 from src.detection.equipment import EquipmentDetector
 from src.detection.radial import RadialDetector
+from src.detection.stability import MATCH_GRACE_SECONDS
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,7 @@ class Decision:
 
 
 class DetectionManager:
-    """Own recognition history, debounce menu confirmations and decide which source wins."""
+    """Combine item and driving observations while excluding open menu frames."""
 
     def __init__(self, pack):
         self.settings = pack.feedback
@@ -43,18 +44,18 @@ class DetectionManager:
             except (OSError, ValueError, cv2.error):
                 self.errors.append("HUD unavailable (check saved icons)")
         self.idle = pack.hud.get("idle") if self.detector and pack.hud else None
-        if self.settings.radial.enabled:
-            try:
-                cfg = self.settings.radial
-                self.wheel = RadialDetector(cfg, pack.visual(cfg.reference))
-            except (OSError, ValueError, cv2.error):
-                self.errors.append("Radial menu unavailable (check the reference)")
         if self.settings.equipment.enabled:
             self.equipment = EquipmentDetector(pack)
-        if (self.wheel and self.settings.radial.require_match and not self.detector
-                and not (self.equipment and self.equipment.available)):
-            self.wheel = None
-            self.errors.append("Radial menu needs confirmation from HUD icons or first-person view")
+        if self.settings.radial.enabled:
+            if self.detector or (self.equipment and self.equipment.available):
+                try:
+                    cfg = self.settings.radial
+                    reference = pack.visual(cfg.reference) if cfg.reference else None
+                    self.wheel = RadialDetector(cfg, reference)
+                except (OSError, ValueError, cv2.error):
+                    self.errors.append("Radial menu unavailable (check the reference)")
+            else:
+                self.errors.append("Radial menu needs HUD icons or a held item view")
         self.driving = DrivingState()
         self.driving_error = ""
         self.car_model = None
@@ -64,7 +65,7 @@ class DetectionManager:
 
     @property
     def available(self):
-        return bool(self.detector or self.wheel or (self.equipment and self.equipment.available)
+        return bool(self.detector or (self.equipment and self.equipment.available)
                     or (self.settings.driving and not self.driving_error))
 
     @property
@@ -79,51 +80,32 @@ class DetectionManager:
         return "".join(f" · {message}" for message in messages)
 
     def reset(self):
-        """Clear all active choices on focus loss, including unconfirmed wheel selections."""
+        """Require fresh observations when the game regains focus."""
         for source in (self.detector, self.wheel, self.equipment, self.driving):
             if source:
                 source.reset()
-        self.selected = self.pending = self.before_menu = None
         self.capture_errors = ()
-        self.deadline = 0.
+        self.hold_until = 0.
         self.result = (None, "Paused · game is in the background" + self.last_match)
 
     def _menu(self, frame, now):
-        """Freeze prior output while browsing. Only closing a stable menu can commit a slot."""
+        """Keep the previous effect while browsing and briefly during the equip animation."""
         if frame is None:
-            # A failed read is never evidence that the game confirmed a choice.
+            # Let the remaining working sources continue independently.
             self.wheel.reset()
-            self.selected = self.pending = self.before_menu = None
             return False
         was_open = self.wheel.visible
-        event = self.wheel.update(frame)
-        if event.visible:
+        if self.wheel.update(frame).visible:
             if not was_open:
-                self.before_menu = self.result[0]
-                self.pending = None
+                # A pre-menu frame must never confirm a post-menu match.
                 for source in (self.detector, self.equipment):
                     if source:
                         source.reset()
-            hover = "no selection" if event.hover is None else f"slot {event.hover + 1}"
-            self.result = (self.before_menu, f"Radial menu · previewing {hover}")
+                self.result = (self.result[0], "Radial menu open · keeping current effect")
             return True
-        if not was_open:
-            return False
-        if event.selected is None:
-            self.result = (self.before_menu, "Radial menu · selection unchanged")
-        else:
-            choice = {"name": f"Slot {event.selected + 1}", "preset": self.settings.radial.slots[event.selected]}
-            if self.settings.radial.require_match:
-                self.pending, self.deadline = choice, now + 2.
-                self.result = (self.before_menu, f"Waiting to confirm {choice['name']}")
-            else:
-                self._commit(choice)
-        return True
-
-    def _commit(self, item):
-        self.selected, self.pending = item, None
-        self.last_match = f" · Last match: {item['name']} · {item['preset']}"
-        self.result = (item, f"Radial menu · {item['name']} · {item['preset']}")
+        if was_open:
+            self.hold_until = now + MATCH_GRACE_SECONDS
+        return False
 
     def _drive(self, grab, now, pedal):
         """Load NanoDet lazily, allowing pedal-gated and fully visual driving profiles."""
@@ -143,13 +125,15 @@ class DetectionManager:
             self.driving.reset()
             self.driving_error = "Driving unavailable"
         if self.driving.active:
-            self.selected = self.pending = None
+            self.hold_until = 0.
             self.last_match = " · Last match: Driving"
 
     def process(self, grab, now, pedal=False):
         """Read only enabled regions. An open menu hides the scene and all item icons."""
-        if self.wheel and not self.driving.active and self._menu(grab(self.settings.radial.region), now):
-            return
+        if self.wheel and not self.driving.active:
+            region = self.settings.radial.region
+            if self._menu(grab(region) if region else grab(center=True), now):
+                return
         frames = []
         if self.detector:
             for area in self.hud_areas:
@@ -167,7 +151,7 @@ class DetectionManager:
         self._choose(frames, view, now)
 
     def _choose(self, frames, view, now):
-        """Prefer confirmed HUD evidence, then a first-person match, then the saved slot."""
+        """Only gameplay images can establish which item is equipped."""
         item, status = None, "Base profile"
         if self.detector and frames:
             item, score = self.detector.update_regions(frames, now)
@@ -176,32 +160,19 @@ class DetectionManager:
             status += f"{location} · match {score:.0%}"
         if view is not None:
             observed, score = self.equipment.update(view, now)
-            if not item and observed:
+            # In wheel games the icon can still show the previous choice during a swap.
+            if observed and (not item or self.wheel):
                 item = observed
-                status = f"First-person · {item['name']} · {item['preset']} · match {score:.0%}"
+                status = f"Held item · {item['name']} · {item['preset']} · match {score:.0%}"
             elif not item and not frames:
-                status = f"First-person · no match · {score:.0%}"
-        if self.pending:
-            if now > self.deadline:
-                self.pending = None
-            elif item and item["preset"] == self.pending["preset"]:
-                self._commit(self.pending)
-                return
-            elif not item:
-                self.result = (self.before_menu, f"Waiting to confirm {self.pending['name']}")
-                return
-            else:
-                self.pending = None  # The game shows a different item after closing.
+                status = f"Held item · no match · {score:.0%}"
         if item:
-            if self.selected and item["preset"] != self.selected["preset"]:
-                self.selected = None
+            self.hold_until = 0.
             if not self.driving.active:
                 self.last_match = f" · Last match: {item['name']} · {item['preset']}"
-        elif self.selected:
-            item = self.selected
-            status = f"Radial menu · {item['name']} · {item['preset']}"
-        elif self.wheel and not frames and view is None:
-            status = "Watching for the radial menu"
+        elif now < self.hold_until:
+            item = self.result[0]
+            status = "Waiting for equipped item"
         elif not frames and view is None and self.settings.driving:
             status = ("Driving ready · use L2 or R2 in chase view" if self.settings.drive_requires_pedal
                       else "Watching for chase view")

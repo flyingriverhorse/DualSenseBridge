@@ -243,7 +243,7 @@ def test_visual_options_are_primary_and_controller_rules_are_optional(tab):
     panel = tab.options
     assert tab.pages.select() == str(panel)
     assert tab.pages.tab(panel.buttons, "text") == "Button rules"
-    assert panel.radial_check.instate(["disabled"]) and panel.equipment_check.instate(["disabled"])
+    assert not panel.radial_check.grid_info() and not panel.equipment_check.grid_info()
     assert not panel.controller.get() and not panel.driving.get()
     panel.driving_check.invoke()
     assert not tab.load("example.exe").feedback.drive_requires_pedal
@@ -255,7 +255,7 @@ def test_visual_options_are_primary_and_controller_rules_are_optional(tab):
 
 def test_add_hud_location_and_restore_the_default_without_removing_icons(tab):
     tab.open_game("007firstlight.exe")
-    editor = tab.configure_visual("hud")
+    editor = tab.configure_hud()
     assert len(editor.areas) == 1
     editor.name.set("Left")
     editor.add_area((.01, .73, .28, .23))
@@ -269,59 +269,65 @@ def test_add_hud_location_and_restore_the_default_without_removing_icons(tab):
     assert len(tab.load("007firstlight.exe").hud_areas) == 1
 
 
-def test_visual_dialogs_save_only_confirmed_examples_and_run_without_buttons(tab, monkeypatch):
-    from test_radial import wheel, HIGHLIGHT, SLOTS
+def test_automatic_item_sources_require_no_player_setup_and_follow_the_game(tab, tmp_path, monkeypatch):
+    from test_radial import wheel
     from test_equipment import prop, AREA
     from PIL import Image
 
+    # Install a game folder, just like a packaged profile. The player supplies no crops.
+    folder = tmp_path / "installed"
+    (folder / "visuals").mkdir(parents=True)
+    for name, seed in (("scanner", 11), ("gloves", 22)):
+        prop(seed).save(folder / f"visuals/{name}.png")
+    source = folder / "profile.json"
+    data = {"_exe": ["example.exe"], "detection": {
+        "radial": {"enabled": True},
+        "equipment": {"region": AREA, "samples": [
+            {"name": "Scanner", "preset": "investigate", "image": "visuals/scanner.png"},
+            {"name": "Gloves", "preset": "melee_hits", "image": "visuals/gloves.png"},
+        ]},
+    }}
+    source.write_text(json.dumps(data))
+    monkeypatch.setattr("src.ui.dynamic_tab.game_folders", lambda: {"installed": source})
+    tab.refresh_games({"installed": data})
     tab.open_game("example.exe")
-    editor = tab.configure_visual("equipment")
-    editor.use_crop(prop(11), AREA)
-    editor.name.set("Scanner")
-    editor.preset.set("investigate")
-    editor.add_button.invoke()
-    assert not (tab.pack_data.folder / "visuals").exists()
-    editor.destroy()
-    assert not tab.load("example.exe").feedback.equipment.enabled
-    editor = tab.configure_visual("equipment")
-    editor.use_crop(prop(11), AREA)
-    editor.name.set("Scanner")
-    editor.preset.set("investigate")
-    editor.add_button.invoke()
-    editor.save_button.invoke()
-    assert tab.load("example.exe").feedback.equipment.enabled
-    assert not tab.enabled.get()
-    editor = tab.configure_visual("radial")
-    editor.use_crop(wheel(5), (.1, .1, .8, .8))
-    editor.color.set(HIGHLIGHT)
-    editor.slots = list(SLOTS)
-    editor.require_match.set(True)
-    editor.save_button.invoke()
-    settings = tab.load("example.exe").feedback
-    assert settings.radial.enabled and settings.equipment.enabled and not settings.controller
-    assert tab.options.radial.get() and tab.options.equipment.get()
+    panel = tab.options
+    assert panel.radial.get() and panel.equipment.get() and not panel.controller.get()
+    assert panel.radial_check.grid_info() and panel.equipment_check.grid_info()
+    assert not tab.enabled.get() and not tab.pack_data.path.exists()
+    assert not hasattr(panel, "equipment_button") and not hasattr(panel, "radial_button")
     tab.enabled.set(True)
     tab.toggle()
+    assert not (tab.pack_data.folder / "visuals").exists()
+    assert "equipment" not in json.loads(tab.pack_data.path.read_text())["detection"]
     tab.tick("example.exe", True)
     monitor = tab.monitor
     assert monitor.manager.available and not tab.engine._actions
     closed = Image.new("RGB", (240, 240))
-    menu = iter([wheel(5), wheel(5), closed, closed, closed, closed])
-    monkeypatch.setattr("src.detection.hud_capture.grab_game", lambda *args, **kw:
-                        prop(11) if args[2] == AREA else next(menu))
-    for i in range(6):
-        monitor.sample(None, i * .2)
-        tab.tick("example.exe", True)
-        if i < 5:
-            assert tab.engine._item is None
-    assert tab.engine._item == tab.effects["investigate"]
-    tab.options.radial_check.invoke()
-    tab.options.equipment_check.invoke()
+    frames = {tuple(AREA): prop(11)}
+
+    def grab(screen, exe, region=None, *, center=False):
+        assert exe == "example.exe"
+        return next(menu) if center else frames[tuple(region)]
+
+    monkeypatch.setattr("src.detection.hud_capture.grab_game", grab)
+    previous = None
+    for use, (seed, effect, name) in enumerate(((11, "investigate", "Scanner"), (22, "melee_hits", "Gloves"))):
+        frames[tuple(AREA)] = prop(seed)
+        menu = iter([wheel(5), wheel(5), closed, closed, closed])
+        for i in range(5):
+            monitor.sample(None, use + i * .1)
+            tab.tick("example.exe", True)
+            if i < 4:
+                assert tab.engine._item == previous
+        previous = tab.effects[effect]
+        assert tab.engine._item == previous and name in tab.live.get()
+    assert not (tab.pack_data.folder / "visuals").exists()
+    panel.equipment_check.invoke()
     assert not tab.load("example.exe").enabled and tab.monitor is None
-    assert len(list((tab.pack_data.folder / "visuals").glob("*.png"))) == 2
-    tab.options.defaults_button.invoke()
-    assert len(tab.load("example.exe").feedback.equipment.samples) == 1
-    assert tab.load("example.exe").feedback.radial.configured
+    panel.defaults_button.invoke()
+    assert panel.equipment.get() and panel.radial.get()
+    assert json.loads(source.read_text()) == data
 
 
 @pytest.mark.parametrize("driving", [False, True])
