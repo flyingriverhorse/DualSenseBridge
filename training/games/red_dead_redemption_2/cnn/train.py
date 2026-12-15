@@ -253,13 +253,13 @@ if __name__ == "__main__":
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument(
         "--output",
-        type=workspace_path,
         required=True,
         help="New folder under the current directory",
     )
     args = parser.parse_args()
     cv2.setNumThreads(1)
     torch.set_num_threads(2)
-    result = train(load(), args.output, args.device)
+    output = workspace_path(parser, args.output)
+    result = train(load(), output, args.device)
     print("Selected epoch", result["selected_epoch"])
     print("Model SHA-256", result["model_sha256"])

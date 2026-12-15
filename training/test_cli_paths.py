@@ -13,11 +13,13 @@ def test_workspace_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     root.mkdir()
     monkeypatch.chdir(root)
     target = root / "new" / "gallery"
-    assert workspace_path("new/gallery") == target.resolve()
-    assert workspace_path(str(target)) == target.resolve()
+    parser = argparse.ArgumentParser()
+    assert workspace_path(parser, "new/gallery") == target.resolve()
+    assert workspace_path(parser, str(target)) == target.resolve()
     for outside in (".", "../other", str(tmp_path / "work-copy")):
-        with pytest.raises(argparse.ArgumentTypeError):
-            workspace_path(outside)
+        with pytest.raises(SystemExit) as exc:
+            workspace_path(parser, outside)
+        assert exc.value.code == 2
 
 
 def test_workspace_rejects_external_link(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -28,5 +30,6 @@ def test_workspace_rejects_external_link(tmp_path: Path, monkeypatch: pytest.Mon
         (root / "link").symlink_to(tmp_path, target_is_directory=True)
     except OSError:
         pytest.skip("Directory symlinks are unavailable")
-    with pytest.raises(argparse.ArgumentTypeError):
-        workspace_path("link/gallery")
+    with pytest.raises(SystemExit) as exc:
+        workspace_path(argparse.ArgumentParser(), "link/gallery")
+    assert exc.value.code == 2

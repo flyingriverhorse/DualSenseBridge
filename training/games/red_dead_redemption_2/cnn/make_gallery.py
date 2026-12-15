@@ -155,11 +155,9 @@ def export_site(destination: Path) -> None:
 if __name__ == "__main__":
     cv2.setNumThreads(1)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--pages", type=workspace_path, help="Build a gallery under the current directory"
-    )
+    parser.add_argument("--pages", help="Build a gallery under the current directory")
     args = parser.parse_args()
-    if args.pages:
-        export_site(args.pages)
+    if args.pages is not None:
+        export_site(workspace_path(parser, args.pages))
     else:
         build()

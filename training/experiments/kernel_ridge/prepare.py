@@ -30,11 +30,13 @@ def prepare(source: Path, destination: Path) -> float:
 def main() -> None:
     """Print a candidate manifest row for manual labeling after conversion."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("icon", type=workspace_path)
-    parser.add_argument("output", type=workspace_path)
+    parser.add_argument("icon")
+    parser.add_argument("output")
     args = parser.parse_args()
-    aspect = prepare(args.icon, args.output)
-    print(f"{args.output.name},{aspect:.4f},<preset>,<train or check>")
+    source = workspace_path(parser, args.icon)
+    destination = workspace_path(parser, args.output)
+    aspect = prepare(source, destination)
+    print(f"{destination.name},{aspect:.4f},<preset>,<train or check>")
 
 
 if __name__ == "__main__":

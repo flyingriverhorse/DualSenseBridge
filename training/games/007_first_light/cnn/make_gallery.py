@@ -95,13 +95,12 @@ def export_site(destination: Path) -> None:
 def main() -> None:
     """Refresh the local gallery or prepare a static export without publishing anything."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--pages", type=workspace_path, help="Build a gallery under the current directory"
-    )
+    parser.add_argument("--pages", help="Build a gallery under the current directory")
     args = parser.parse_args()
-    if args.pages:
-        export_site(args.pages)
-        print(args.pages / "index.html")
+    if args.pages is not None:
+        destination = workspace_path(parser, args.pages)
+        export_site(destination)
+        print(destination / "index.html")
         return
     path = ROOT / "gallery" / "records.js"
     path.parent.mkdir(parents=True, exist_ok=True)

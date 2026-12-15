@@ -24,9 +24,9 @@ def discover(path: Path) -> list[str]:
 def main() -> None:
     """List links for human review from a saved public guide."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("html", type=workspace_path)
+    parser.add_argument("html")
     args = parser.parse_args()
-    for link in discover(args.html):
+    for link in discover(workspace_path(parser, args.html)):
         print(link)
 
 
