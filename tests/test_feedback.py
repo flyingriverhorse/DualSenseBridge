@@ -1,0 +1,129 @@
+"""Check per-game feedback independently of physical controllers and game windows."""
+
+from dataclasses import replace
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from bridge_profiles import game_folders, read_profiles
+from dynamic import Pack
+from engine import Engine
+from mapping import XBOX
+
+
+def game(tmp_path, detection):
+    """Load a portable, HUD-free game with a separate personal settings folder."""
+    source = tmp_path / "profile.json"
+    source.write_text(json.dumps({"preset": "light_all", "detection": detection}))
+    return Pack(tmp_path / "local", "example.exe", source)
+
+
+def test_no_hud_profile_is_opt_in_and_keeps_local_overrides(tmp_path):
+    pack = game(tmp_path, {
+        "controller": {"enabled": True, "bindings": {"X": "melee_hits", "X_hold": "melee_swing"}},
+        "driving": {"enabled": True, "preset": "racing"},
+        "hud": {"enabled": False},
+    })
+    assert not pack.enabled and pack.hud is None and pack.region is None
+    assert pack.can_switch and not pack.uses_icons and pack.needs_capture
+    assert pack.feedback.controller and pack.feedback.driving
+    pack.feedback = replace(pack.feedback, driving=False, bindings=(("RB", "light_all", "charge_hold"),))
+    pack.enabled = True
+    pack.save()
+    restored = Pack(tmp_path / "local", "Example.exe", tmp_path / "profile.json")
+    assert restored.enabled and restored.can_switch and not restored.needs_capture
+    assert restored.feedback == pack.feedback
+    assert not Pack(tmp_path / "local", "other.exe").can_switch
+    assert json.loads((tmp_path / "profile.json").read_text())["detection"]["driving"]["enabled"]
+    assert not (pack.folder / "icons").exists()
+
+
+def test_legacy_defaults_and_personal_region_survive_hud_opt_out(tmp_path):
+    source = game_folders()["007_first_light"]
+    original = Pack(tmp_path, "007firstlight.exe", source)
+    assert original.uses_icons and original.feedback.controller and original.feedback.driving
+    assert original.feedback.bindings == (("X", "melee_hits", "melee_swing"),)
+    assert original.feedback.block_lt
+    original.feedback = replace(original.feedback, hud=False, driving=False)
+    original.enabled = True
+    original.save()
+    loaded = Pack(tmp_path, original.exe, source)
+    assert loaded.can_switch and not loaded.needs_capture and not loaded.uses_icons
+    assert loaded.hud == original.hud and loaded.region == original.region
+    loaded.feedback = loaded.defaults
+    loaded.save()
+    assert Pack(tmp_path, original.exe, source).uses_icons
+
+
+def test_old_local_settings_inherit_new_sources_without_forcing_capture(tmp_path):
+    old = Pack(tmp_path / "local", "example.exe")
+    old.path.parent.mkdir(parents=True)
+    old.path.write_text('{"detection":{"enabled":true,"region":null},"items":[]}')
+    pack = game(tmp_path, {"controller": {"enabled": True, "bindings": {"A": "light_all"}}})
+    assert pack.feedback.bindings == (("A", "light_all", "light_all"),)
+    assert pack.can_switch and not pack.needs_capture
+    pack.save()
+    assert "controller" not in json.loads(pack.path.read_text())["detection"]
+
+
+@pytest.mark.parametrize("invalid", [
+    {"hud": {"enabled": "false"}},
+    {"driving": {"enabled": 1}},
+    {"driving": {"enabled": True, "preset": []}},
+    {"controller": []},
+    {"controller": {"enabled": True, "bindings": {}}},
+    {"controller": {"bindings": {"Bad": "off"}}},
+    {"controller": {"bindings": {"X_hold": "off"}}},
+    {"controller": {"bindings": {"X+X": "off"}}},
+    {"controller": {"bindings": {"X+Y": "off", "Y+X": "racing"}}},
+    {"controller": {"bindings": {"X": None}}},
+])
+def test_invalid_feedback_never_enables_capture(tmp_path, invalid):
+    with pytest.raises(ValueError):
+        game(tmp_path, invalid)
+
+
+def test_check_unknown_preset_before_starting_a_source(tmp_path):
+    pack = game(tmp_path, {"controller": {"enabled": True, "bindings": {"X": "missing"}}})
+    with pytest.raises(ValueError, match="missing"):
+        pack.feedback.validate_presets(read_profiles()["_presets"])
+
+
+def test_mapped_buttons_and_combinations_do_not_change_game_input(tmp_path):
+    pack = game(tmp_path, {"controller": {"enabled": True, "bindings": {
+        "X": "tap", "X_hold": "hold", "LB+X": "combo", "LT+RB": "trigger", "RT": "right"
+    }}})
+    effects = {key: (b"left", key.encode()) for key in ("tap", "hold", "combo", "trigger", "right")}
+    engine = Engine()
+    report = SimpleNamespace(wButtons=XBOX["X"], bLeftTrigger=0, bRightTrigger=0)
+    engine._pad = SimpleNamespace(report=report)
+    engine.set_item((b"base", b"normal"))
+    actions = pack.feedback.actions(effects)
+    engine.set_actions(actions)
+    assert engine._update_melee(1) == (110, 75)
+    assert engine._triggers(1)[1] == b"tap"
+    engine.set_actions(actions)
+    engine._update_melee(1.40)
+    assert engine._triggers(1.40)[1] == b"hold"
+    report.wButtons |= XBOX["LB"]
+    engine._update_melee(1.42)
+    assert engine._triggers(1.42)[1] == b"combo"
+    assert report.wButtons == XBOX["LB"] | XBOX["X"]
+    report.wButtons = XBOX["RB"]
+    report.bLeftTrigger = 150
+    engine._update_melee(1.50)
+    assert engine._triggers(1.50)[1] == b"trigger"
+    report.wButtons = 0
+    report.bLeftTrigger = 0
+    report.bRightTrigger = 90
+    engine._update_melee(1.55)
+    assert engine._triggers(1.55)[1] == b"right"
+    engine.set_actions(())
+    assert engine._triggers(1.56)[1] == b"normal"
+    engine.set_actions(actions)
+    assert engine._triggers(1.57)[1] == b"normal"
+    report.bRightTrigger = 0
+    assert engine._update_melee(1.59) == (0, 0)
+    engine.set_xbox(False)
+    assert engine._melee is None

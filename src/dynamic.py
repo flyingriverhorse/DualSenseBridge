@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from feedback import Feedback
 from hud_cnn import CnnModel, candidate
 from hud_model import HudModel
 
@@ -86,6 +87,8 @@ class Pack:
         detection = data.get("detection", {})
         if not isinstance(detection, dict):
             raise ValueError("Invalid detection settings.")
+        self.defaults = Feedback.from_game(defaults) if source else Feedback()
+        self.feedback = self.defaults.override(detection) if path == self.path else self.defaults
         self.region = detection.get("region") or (self.hud and self.hud["region"])
         if self.hud and self.region != self.hud["region"]:
             self.hud = None  # preserve an existing manually selected region
@@ -100,6 +103,20 @@ class Pack:
         if self.items and not self.region:
             raise ValueError("Missing HUD region.")
         self.local_icons = {i["icon"] for i in self.items} if path == self.path else set()
+
+    @property
+    def uses_icons(self):
+        """Only run HUD inference if an icon source is configured and selected."""
+        return bool(self.feedback.hud and self.region and (self.hud or self.items))
+
+    @property
+    def needs_capture(self):
+        """Controller-only profiles have no reason to create a screen capture thread."""
+        return self.uses_icons or self.feedback.driving
+
+    @property
+    def can_switch(self):
+        return self.feedback.controller or self.needs_capture
 
     def image(self, item):
         name = item["icon"]
@@ -142,6 +159,8 @@ class Pack:
         self.folder.mkdir(exist_ok=True, parents=True)
         data = {"_exe": [self.exe], "detection": {"region": self.region, "enabled": self.enabled},
                 "items": self.items}
+        if self.feedback != self.defaults:
+            data["detection"].update(self.feedback.as_dict())
         temp = self.path.with_suffix(".tmp")
         temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         temp.replace(self.path)

@@ -1,0 +1,140 @@
+"""Per-game feedback choices, independent of screen capture and controller hardware."""
+
+from dataclasses import dataclass
+
+from mapping import XBOX
+
+# The two extra bits exist only in the match mask. The gamepad report is never changed.
+LT, RT = 1 << 16, 1 << 17
+BUTTONS = {**XBOX, "LT": LT, "RT": RT}
+DEFAULT_BINDING = ("X", "melee_hits", "melee_swing")
+
+
+def button_mask(name):
+    """Match one mapped Xbox button or a two-button combination in either order."""
+    parts = name.split("+")
+    if len(parts) not in (1, 2) or len(set(parts)) != len(parts) or any(p not in BUTTONS for p in parts):
+        raise ValueError(f"Invalid button combination: {name}")
+    return sum(BUTTONS[p] for p in parts)
+
+
+def _preset(name):
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Choose a preset name.")
+    return name
+
+
+def _bindings(values):
+    """Pair each press with its optional hold effect, rejecting orphan and duplicate rules."""
+    if not isinstance(values, dict):
+        raise ValueError("Expected button bindings.")
+    result = []
+    masks = set()
+    for name, effect in values.items():
+        if name.endswith("_hold"):
+            if name[:-5] not in values:
+                raise ValueError(f"Missing press preset for {name}.")
+            continue
+        mask = button_mask(name)
+        if mask in masks:
+            raise ValueError(f"Duplicate button combination: {name}")
+        masks.add(mask)
+        result.append((name, _preset(effect), _preset(values.get(name + "_hold", effect))))
+    return tuple(result)
+
+
+def _flag(section, key, default):
+    value = section.get(key, default)
+    if not isinstance(value, bool):
+        raise ValueError(f"Expected true or false for {key}.")
+    return value
+
+
+@dataclass(frozen=True)
+class Action:
+    """Precomputed controller rule for the engine's input loop."""
+
+    mask: int
+    effects: tuple
+    block_lt: bool = False
+
+
+@dataclass(frozen=True)
+class Feedback:
+    """Three independent sources. A personal switch still gates the whole profile."""
+
+    controller: bool = False
+    bindings: tuple = ()
+    block_lt: bool = False
+    driving: bool = False
+    drive_preset: str = "racing"
+    hud: bool = True
+
+    @classmethod
+    def from_game(cls, profile):
+        """Read current settings and keep older HUD profiles working without a migration."""
+        hud = profile.get("hud") or {}
+        melee = hud.get("melee")
+        driving = hud.get("driving")
+        if melee and (not isinstance(melee, list) or len(melee) != 2):
+            raise ValueError("Expected two legacy melee presets.")
+        legacy = cls(
+            controller=bool(melee),
+            bindings=(("X", _preset(melee[0]), _preset(melee[1])),) if melee else (),
+            block_lt=bool(melee),
+            driving=bool(driving),
+            drive_preset=_preset(driving) if driving else "racing",
+        )
+        return legacy.override(profile.get("detection", {}))
+
+    def override(self, detection):
+        """Merge only explicitly supplied options, preserving the game's other defaults."""
+        if not isinstance(detection, dict):
+            raise ValueError("Invalid detection settings.")
+        controller = detection.get("controller", {})
+        driving = detection.get("driving", {})
+        icons = detection.get("hud", {})
+        if not all(isinstance(s, dict) for s in (controller, driving, icons)):
+            raise ValueError("Expected controller, driving and HUD settings.")
+        enabled = _flag(controller, "enabled", self.controller)
+        rules = _bindings(controller["bindings"]) if "bindings" in controller else self.bindings
+        if enabled and not rules:
+            raise ValueError("Assign a button before enabling controller input.")
+        return Feedback(
+            controller=enabled,
+            bindings=rules,
+            block_lt=_flag(controller, "block_lt", self.block_lt),
+            driving=_flag(driving, "enabled", self.driving),
+            drive_preset=_preset(driving.get("preset", self.drive_preset)),
+            hud=_flag(icons, "enabled", self.hud),
+        )
+
+    def as_dict(self):
+        """Write the same detection format for local settings and shared game folders."""
+        values = {}
+        for button, press, hold in self.bindings:
+            values[button] = press
+            if hold != press:
+                values[button + "_hold"] = hold
+        return {
+            "controller": {"enabled": self.controller, "bindings": values, "block_lt": self.block_lt},
+            "driving": {"enabled": self.driving, "preset": self.drive_preset},
+            "hud": {"enabled": self.hud},
+        }
+
+    def validate_presets(self, presets):
+        """Report unknown effects before starting the capture thread or input rules."""
+        names = [self.drive_preset] if self.driving else []
+        if self.controller:
+            names.extend(p for _, press, hold in self.bindings for p in (press, hold))
+        for name in names:
+            if name not in presets:
+                raise ValueError(f"Unknown preset: {name}")
+
+    def actions(self, effects):
+        """Prefer a combination over a single button. Preserve profile order for ties."""
+        if not self.controller:
+            return ()
+        rules = (Action(button_mask(name), (effects[press], effects[hold]), self.block_lt)
+                 for name, press, hold in self.bindings)
+        return tuple(sorted(rules, key=lambda rule: rule.mask.bit_count(), reverse=True))

@@ -16,6 +16,7 @@ import time
 import hid
 
 from dualsense_reader import find_controller, bus_type, parse_report, enable_full_mode, BT_REPORT_LEN
+from feedback import Action, LT, RT
 from hiding import Hiding, find_cli, _cli
 from gyro import GyroAim
 from mapping import Mapping, XBOX
@@ -57,6 +58,7 @@ class Engine(threading.Thread):
         self.want_xbox = False
         self.profile_name = None
         self._item = None
+        self._actions = ()
         self._melee = None
         self._reset_melee()
         self.l2_effect = None
@@ -112,8 +114,16 @@ class Engine(threading.Thread):
             self.set_melee(None)
 
     def set_melee(self, effects):
-        """Enable a (tap, charged) pair for the current foreground game only."""
-        self._melee = effects
+        """Keep the original mapped X tap/hold API for existing callers."""
+        self.set_actions((Action(XBOX["X"], effects, block_lt=True),) if effects else ())
+
+    def set_actions(self, actions):
+        """Swap immutable button rules without carrying a held press into another profile."""
+        with self._lock:
+            if self._actions != actions:
+                self._reset_melee()
+                self._actions = actions
+                self._melee = actions[0].effects if actions else None
 
     def set_item(self, effects):
         """Temporary HUD override, independent of the saved game profile."""
@@ -347,25 +357,42 @@ class Engine(threading.Thread):
         self._last_rumble = level
 
     def _reset_melee(self):
+        self._active_mask = 0
         self._strike_start = None
         self._charged = False
         self._strike_until = self._pulse_until = 0.
 
     def _update_melee(self, now):
-        """Read the mapped attack button. The game still receives the original input."""
-        if not self._melee or self._pad is None or self._model != "dualsense":
+        """Apply press/hold feedback after remapping. Never write to the gamepad report."""
+        with self._lock:
+            return self._button_pulse(now)
+
+    def _button_pulse(self, now):
+        if not self._actions or self._pad is None or self._model != "dualsense":
             self._reset_melee()
             return 0, 0
         report = self._pad.report
-        if report.bLeftTrigger >= 30 or self._preview is not None or now < self._test_until:
+        if self._preview is not None or now < self._test_until:
             self._reset_melee()
             return 0, 0
-        if report.wButtons & XBOX["X"]:
-            if self._strike_start is None:
+        buttons = report.wButtons
+        if report.bLeftTrigger >= 30:
+            buttons |= LT
+        if getattr(report, "bRightTrigger", 0) >= 30:
+            buttons |= RT
+        action = next((a for a in self._actions if buttons & a.mask == a.mask
+                       and not (a.block_lt and buttons & LT and not a.mask & LT)), None)
+        if action:
+            if self._strike_start is None or self._active_mask != action.mask:
+                self._active_mask = action.mask
+                self._melee = action.effects
                 self._strike_start = now
                 self._pulse_until = now + .075
             self._charged = now - self._strike_start >= CHARGE_SECONDS
             self._strike_until = now + .16
+        elif buttons & LT and self._actions[0].block_lt and not self._active_mask & LT:
+            self._reset_melee()
+            return 0, 0
         elif self._strike_start is not None:
             if self._charged:
                 self._pulse_until = now + .13
