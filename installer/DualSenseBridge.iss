@@ -3,7 +3,7 @@
 ; Driver installers are optional: if build\drivers\ has them, they are bundled.
 
 #ifndef AppVersion
-  #define AppVersion "0.0.0-dev"
+  #define AppVersion "0.4.0"
 #endif
 #define AppName "DualSense Bridge"
 #define AppExe "DualSenseBridge.exe"

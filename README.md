@@ -2,14 +2,14 @@
 
 A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**) controller show up as an **Xbox 360 controller**, over **USB or Bluetooth**, with **HD haptics on PC**, sound-to-vibration, adaptive-trigger profiles you can make yourself, gyro aiming and button remapping. An open-source alternative to DS4Windows and DSX.
 
-<p align="center"><img src="docs/demo.gif" alt="DualSense Bridge window: Xbox mode on, Silent Hill f profile, live trigger values" width="420"></p>
+<p align="center"><img src="docs/demo.gif" alt="Earlier DualSense Bridge release showing live trigger values" width="420"></p>
 
 - **Analog triggers** in every Xbox game (L2/R2 go 0–255, not just on/off)
 - **Rumble** from the game goes to the DualSense, over USB and Bluetooth
 - **No double input**: the real DualSense is hidden from games while Xbox mode is on ([HidHide](https://github.com/nefarius/HidHide))
-- **One click to switch back**: turn Xbox mode off and the DualSense is a normal DualSense again, with full native support in games like Silent Hill 2 or Sony's PC ports
-- **Trigger profiles (experimental)**: adaptive-trigger feel (resistance, weapon click, buzz) for 50+ games, with several feel presets
-- **Profile editor**: build your own L2 / R2 effects with sliders and feel every change on the controller live; save them for any game, including games that are not on the list
+- **Xbox mode** can be turned off to restore native DualSense support.
+- **007 First Light** is the only bundled game in 0.4.0. Dynamic triggers follow the HUD, driving camera and controller input.
+- **Profile editor** lets you build and save personal trigger effects.
 - **Dynamic triggers** can switch effects when the active item icon changes. Teach the app the icons for your game and HUD layout.
 - **Gyro aiming**: turn the controller to aim (moves the right stick, so it works in any Xbox game), while L2 is held or always
 - **Controls**: stick and trigger deadzones (stick drift), and remap any button (e.g. Touchpad → Back)
@@ -20,7 +20,7 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Trigger kick**: optional short kick in the triggers when the game rumbles (shots, hits)
 - **Light bar**: automatic color by mode (green = Xbox mode, blue = off, red = low battery), your own color, or off
 - **DualShock 4** works too (mapping, rumble, light bar; adaptive triggers are DualSense-only)
-- **Automatic per game**: when a game comes to the front, its trigger profile and Xbox mode switch on their own (built-in list for many games; "Remember for this game" for the rest). Native DualSense games switch Xbox mode off
+- **Automatic switching** recognizes 007 First Light and your own saved game rules.
 - Auto-reconnect, battery level and low-battery warning, tray icon, start with Windows, update check
 
 | Controller | Profile editor | Controls |
@@ -93,7 +93,7 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 ## Dynamic triggers (experimental)
 
-Use a DualSense in Xbox mode and a game that shows a distinct active item icon. The included game profiles provide base effects. Teach the icons for your own HUD before turning on detection.
+Use a DualSense in Xbox mode and a game that shows a distinct active item icon. The 007 profile comes with built-in detection. Personal profiles can use saved HUD examples.
 
 **007 First Light** has an experimental built-in detector. Choose `007firstlight.exe` and enable automatic switching. No initial capture is required. The app searches the lower-right HUD for a bright item symbol and compares its proportions and density with six examples across three effect presets. The 24 names in the item list suggest presets for manual corrections. They do not represent 24 individually recognized icons. Earlier custom regions are preserved.
 
@@ -117,35 +117,16 @@ Calibration uses a full game image in memory for the initial selection. Only sav
 
 ## Trigger profiles (experimental)
 
-> **These profiles are first guesses.** They are based on each game's default controls and have not been tested in every game. If a profile feels wrong, tune it in the **Profile editor**, then **Copy JSON** and send it in an issue or a pull request.
+The [007 First Light profile](profiles/007_first_light/profile.json) is the only game included in 0.4.0. Existing personal profiles and remembered preferences stay in your user folder. Older game folders and game entries in a legacy portable catalog are ignored. The editor and general Xbox controller features remain available.
 
-Shared presets live in [`profiles.json`](profiles.json). Each game has a [folder](profiles) with its own `profile.json`, optional `_variants` and L2 or R2 overrides. The loader also accepts older single-file profiles. For example, [Dead Space](profiles/dead_space/profile.json) uses this entry.
+[Shared presets](profiles.json) describe trigger effects. The 007 profile maps the detected state to a preset.
 
-```json
-{"_controls": "L2 Aim, R2 Fire", "preset": "gun_heavy"}
-```
-
-| Preset | Feel | Games |
-| --- | --- | --- |
-| `gun_semi` | L2 aim: light tension. R2: short pull, crisp click right when the shot fires | Atomic Heart, Control, Red Dead Redemption, Red Dead Redemption 2, Resident Evil 2, Resident Evil 3, Resident Evil 4, Resident Evil 7, Resident Evil Requiem, Resident Evil Village, Silent Hill 2 |
-| `gun_heavy` | L2 aim: firm. R2: longer, heavy pull, then a hard break (shotgun, plasma cutter) | Dead Space |
-| `gun_auto` | L2 aim: light. R2: light resistance with a rapid-fire rattle | Apex Legends, Atomic Heart Auto, Fortnite, Metro 2033 Redux, Metro Exodus, Metro Last Light Redux, Stalker 2, Titanfall 2 |
-| `gun_heavy_auto` | R2: heavy machine gun, slow strong pulses | Doom Eternal |
-| `melee_swing` | R2 heavy attack: tension builds early, then snaps back like committing to a swing | Control Resonant, Dark Souls 3, Elden Ring, Kingdom Come Deliverance, Kingdom Come Deliverance 2, Sekiro, Silent Hill 2 Melee, Silent Hill f |
-| `melee_light` | R2 attack: short, light tap of resistance that releases quickly | Silent Hill f Soft |
-| `melee_hits` | R2 attack: quick, solid click (blunt weapons, kicks) | Atomfall Melee, Dying Light, Dying Light 2, Dying Light The Beast |
-| `charge_hold` | R2 held to charge: resistance grows the deeper you press | Atomic Heart Melee, Black Myth Wukong, Silent Hill f Charge |
-| `bow` | L2 aim: light. R2: string tension rising to the end | Atomfall Bow, Skyrim |
-| `force_powers` | Both triggers: smooth resistance that grows, like pushing against a force | Star Wars Jedi Fallen Order, Star Wars Jedi Survivor |
-| `power_and_gun` | L2 power hand: crackling buzz. R2 gun: crisp click | BioShock, BioShock 2, BioShock Infinite |
-| `flashlight_and_gun` | L2 aim / flashlight: steady tension. R2 gun: crisp click | Alan Wake 2, Alan Wake Remastered |
-| `racing` | L2 brake: progressive, gets firm. R2 throttle: light, even spring | Assetto Corsa Competizione, Forza Motorsport |
-| `driving_rough` | Racing feel plus a light rumble in the throttle (off-road, trucks) | Euro Truck Simulator 2 |
-| `gun_old` | L2 aim: firm. R2: firm, longer pull with a heavy break (bolt-action rifles, revolvers, old shotguns) | Atomfall, Nobody Wants to Die Revolver |
-| `investigate` | Both triggers: soft, smooth resistance that grows a little (scanning, scrubbing time); never fights you | Nobody Wants to Die |
-| `light_all` | Both triggers a little heavier, works in any game | Call of Cthulhu, EA Sports FC, Final Fantasy 7 Rebirth, Final Fantasy 7 Remake, GTA V, Monster Hunter Wilds, Split Fiction |
-
-Some of these games support the DualSense natively on PC (marked `"_native_dualsense": true`, e.g. Silent Hill 2, Star Wars Jedi: Survivor, Final Fantasy VII Remake, Metro Exodus). For those, the game's own effects are better: turn Xbox mode off and play over USB.
+| State | Preset |
+| --- | --- |
+| On foot with no recognized item | `off` |
+| Short or charged melee input | `melee_hits` or `melee_swing` |
+| Recognized HUD icon | `gun_semi`, `gun_auto` or `gun_heavy` |
+| Driving in chase view | `racing` |
 
 **Why clicks sit early:** most Xbox games treat a trigger as pressed at about 12 % of its travel ([XInput threshold 30/255](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad)), which is zone 1. A click or snap placed deep in the travel lands *after* the game has already reacted and feels disconnected, so the presets put them in zones 1–4.
 
@@ -211,7 +192,7 @@ Every button can be remapped in the **Controls** tab.
 For scripting or debugging, everything also works without the window (run as administrator):
 
 ```
-.venv\Scripts\python.exe src\bridge.py --profile elden_ring
+.venv\Scripts\python.exe src\bridge.py --profile 007_first_light
 .venv\Scripts\python.exe src\bridge.py --list
 .venv\Scripts\python.exe src\dualsense_reader.py      # raw controller values
 .venv\Scripts\python.exe src\trigger_test.py          # cycle the trigger effects
@@ -229,8 +210,8 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ```
 DualSenseBridge/
-├── profiles.json          shared presets and native games
-├── profiles/              one folder per game with profile.json
+├── profiles.json          shared trigger presets
+├── profiles/              007 First Light profile and model files
 ├── requirements.txt
 ├── src/
 │   ├── app.py             window + tray icon (entry point)

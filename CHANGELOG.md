@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
-- **New trigger profiles:** Atomfall (+ bow and melee variants), Nobody Wants to Die (+ revolver variant), Silent Hill 2 for Xbox mode / Bluetooth (+ melee variant), Atomic Heart automatic-gun and melee variants. New presets `gun_old` (heavy break for bolt-action rifles and revolvers) and `investigate` (soft, growing resistance).
-- **Automatic switching** now also knows Atomic Heart, Atomfall, Call of Cthulhu and Nobody Wants to Die (.exe names taken from the Steam installs). Call of Cthulhu's R2 gets a light click for its few gun scenes.
+- Focused the built-in catalog and automatic game recognition on 007 First Light. Removed 51 other bundled profiles and the native game list. Saved personal profiles and preferences stay in place.
+- Added opt-in dynamic trigger switching in Xbox mode, local HUD calibration and automatic driving detection with NanoDet.
+- Added tap and hold feedback for Square / Xbox X and relaxed triggers when no item is recognized.
 
 ## 0.3.0
 

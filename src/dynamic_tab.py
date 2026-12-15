@@ -22,7 +22,11 @@ class DynamicTab(ttk.Frame):
         self.effects = {name: tuple(effect_from_dict(p.get(k)) for k in ("L2", "R2"))
                         for name, p in self.presets.items()}
         folders = game_folders()
-        self.sources = {exe: folders.get(key) for exe, key in known_games(profiles).items()}
+        # A personal base effect can override 007 without losing its HUD detector.
+        self.sources = {exe: None for exe in known_games(profiles)}
+        for key, path in folders.items():
+            for exe in profiles.get(key, {}).get("_exe", []):
+                self.sources[exe.lower()] = path
         self.pack_data = self.crop = self.monitor = self.running = None
         self.last_game = self.pending = None
         self.f8_down = False
@@ -90,6 +94,8 @@ class DynamicTab(ttk.Frame):
         ttk.Button(row, text="Remove selected", command=self.remove).pack(side="left")
         ttk.Button(row, text="Open folder", command=self.folder).pack(side="right")
         ttk.Label(self, textvariable=self.live, wraplength=410, justify="left").pack(anchor="w", pady=6)
+        if "007firstlight.exe" in self.sources:
+            self.open_game("007firstlight.exe")
 
     def load(self, exe):
         return Pack(self.root, exe, self.sources.get(exe))

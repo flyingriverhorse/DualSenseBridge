@@ -1,7 +1,0 @@
-{
-  "_controls": "Force powers on the triggers (check in game)",
-  "preset": "force_powers",
-  "_exe": [
-    "starwarsjedifallenorder.exe"
-  ]
-}

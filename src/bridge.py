@@ -11,7 +11,7 @@ Run (as administrator):
         python bridge.py
         python bridge.py --list
         python bridge.py --rumble-test  → rumbles the controller for 1 s at start
-        python bridge.py --profile silent_hill_f  → trigger effects from profiles.json
+        python bridge.py --profile 007_first_light  → 007 base trigger effects
 Test:   Win+R → joy.cpl → only "Controller (Xbox 360 For Windows)" should be listed
 """
 

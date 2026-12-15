@@ -75,7 +75,7 @@ def test_broken_user_file_is_ignored(tmp_path):
     path = tmp_path / "my_profiles.json"
     path.write_text("{not json")
     assert pe.load_user(str(path)) == {}
-    path.write_text(json.dumps({"alan_wake_2": {"L2": {}}, "my_ok": {"L2": {"mode": "feedback"}}}))
+    path.write_text(json.dumps({"007_first_light": {"L2": {}}, "my_ok": {"L2": {"mode": "feedback"}}}))
     assert list(pe.load_user(str(path))) == ["my_ok"]       # cannot shadow built-in profiles
 
 
@@ -155,8 +155,8 @@ def test_a_new_game_gets_its_own_profile(tmp_path):
 
 def test_your_profile_can_take_over_a_built_in_game(tmp_path):
     path = str(tmp_path / "p.json")
-    built_in = read_profiles()["alan_wake_2"]["_exe"][0]
-    key = pe.save_user(path, "AW2 heavier", None, {"mode": "feedback", "strength": 8}, exes=[built_in])
+    built_in = read_profiles()["007_first_light"]["_exe"][0]
+    key = pe.save_user(path, "007 heavier", None, {"mode": "feedback", "strength": 8}, exes=[built_in])
     merged = pe.merge(read_profiles(), pe.load_user(path))
     import game_watch
     assert game_watch.known_games(merged)[built_in] == key

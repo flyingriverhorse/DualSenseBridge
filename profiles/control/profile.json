@@ -1,8 +1,0 @@
-{
-  "_controls": "L2 Aim, R2 Fire (Service Weapon)",
-  "preset": "gun_semi",
-  "_exe": [
-    "control_dx11.exe",
-    "control_dx12.exe"
-  ]
-}

@@ -30,10 +30,10 @@ except OSError:
     pass
 import json  # noqa: E402
 with open(app.SETTINGS_FILE, "w") as f:
-    json.dump({"profile": "silent_hill_f", "xbox": True, "audio": True, "audio_hd": True,
+    json.dump({"profile": "007_first_light", "xbox": True, "audio": True, "audio_hd": True,
                "react": True, "check_updates": False,
                "audio_device": "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)",
-               "games": {"shf-win64-shipping.exe": {"profile": "silent_hill_f", "xbox": True}},
+               "games": {"007firstlight.exe": {"profile": "007_first_light", "xbox": True}},
                "controls": {"ls_deadzone": 8, "rs_deadzone": 6, "trigger_deadzone": 4, "trigger_full": 92,
                             "remap": {"Touchpad": "Back"}},
                "gyro": {"enabled": True, "activate": "While L2 is held", "full_speed": 120,
@@ -81,7 +81,7 @@ class DemoEngine:
             rumble = (int(180 * max(0, math.sin(t * 2.0))), int(90 * max(0, math.sin(t * 3.1 + 1))))
         return {"connected": True, "name": "DualSense", "model": "dualsense", "mode": "USB",
                 "battery": 85, "charging": "charging", "xbox": self.want_xbox, "hidden": True,
-                "L2": l2, "R2": r2, "rumble": rumble, "test": "", "error": "", "vigem": True,
+                "L2": l2, "R2": r2, "pedal": max(l2, r2) >= 40, "rumble": rumble, "test": "", "error": "", "vigem": True,
                 "kick": r2 > 200, "audio": None, "audio_error": "",
                 "audio_device": "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)",
                 "audio_mode": "HD haptics", "sticks": (138, 120, 196, 92),
@@ -112,7 +112,7 @@ def main():
     engine = DemoEngine()
     a = app.App(root, engine, False)
     a.tray and a.tray.stop()
-    a.on_game("shf-win64-shipping.exe")
+    a.on_game("007firstlight.exe")
     root.geometry("+80+80")
     nb = root.winfo_children()[0]
 

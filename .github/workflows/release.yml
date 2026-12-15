@@ -68,7 +68,9 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
-          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.0.0-dev" }
+          $version = python -c "from src.version import __version__; print(__version__)"
+          if ($LASTEXITCODE -ne 0 -or !$version) { throw "Missing application version" }
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag and app versions differ" }
           & $iscc "/DAppVersion=$version" installer/DualSenseBridge.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

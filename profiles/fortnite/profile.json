@@ -1,7 +1,0 @@
-{
-  "_controls": "L2 Aim, R2 Fire",
-  "preset": "gun_auto",
-  "_exe": [
-    "fortniteclient-win64-shipping.exe"
-  ]
-}

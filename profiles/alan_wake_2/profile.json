@@ -1,7 +1,0 @@
-{
-  "_controls": "L2 Aim / focus flashlight, R2 Fire",
-  "preset": "flashlight_and_gun",
-  "_exe": [
-    "alanwake2.exe"
-  ]
-}

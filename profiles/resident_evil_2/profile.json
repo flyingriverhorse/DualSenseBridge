@@ -1,7 +1,0 @@
-{
-  "_controls": "L2 Aim, R2 Fire",
-  "preset": "gun_semi",
-  "_exe": [
-    "re2.exe"
-  ]
-}

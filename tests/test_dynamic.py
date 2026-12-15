@@ -11,24 +11,26 @@ import bridge_profiles
 from engine import Engine
 
 
-def test_catalog_folders_and_legacy(tmp_path, monkeypatch):
+def test_upgrade_ignores_retired_profiles_without_deleting_them(tmp_path, monkeypatch):
     catalog = tmp_path / "profiles.json"
-    catalog.write_text('{"legacy": {"preset": "off"}}')
+    catalog.write_text('{"legacy": {"preset": "off"}, "off": {"preset":"off"}, "_native_exe":{"list":["old.exe"]}}')
     monkeypatch.setattr(bridge_profiles, "profiles_path", lambda: str(catalog))
     folder = tmp_path / "profiles" / "example"
     folder.mkdir(parents=True)
     (folder / "profile.json").write_text(json.dumps({
         "preset": "bow", "_variants": {"example_soft": {"preset": "light_all"}}}))
-    assert bridge_profiles.read_profiles() == {
-        "legacy": {"preset": "off"}, "example": {"preset": "bow"},
-        "example_soft": {"preset": "light_all"}}
+    assert bridge_profiles.read_profiles() == {"off": {"preset": "off"}}
+    assert not bridge_profiles.game_folders()
+    assert (folder / "profile.json").exists()
 
 
 def test_shipped_catalog():
-    assert (Path(bridge_profiles.profiles_path()).parent / "profiles/atomic_heart/profile.json").exists()
+    from game_watch import known_games
+    root = Path(bridge_profiles.profiles_path()).parent / "profiles"
+    assert {p.parent.name for p in root.glob("*/profile.json")} == {"007_first_light"}
     p = bridge_profiles.read_profiles()
-    assert p["atomic_heart_auto"]["preset"] == "gun_auto"
-    assert p["atomic_heart"]["preset"] == "gun_semi"
+    assert {k for k in p if not k.startswith("_")} == {"007_first_light", "off"}
+    assert known_games(p) == {"007firstlight.exe": "007_first_light"}
 
 
 def icon(vertical=False):

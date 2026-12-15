@@ -1,8 +1,0 @@
-{
-  "_controls": "L2 Aim, R2 Fire",
-  "preset": "gun_auto",
-  "_exe": [
-    "r5apex.exe",
-    "r5apex_dx12.exe"
-  ]
-}

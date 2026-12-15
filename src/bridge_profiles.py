@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+GAME = "007_first_light"
+
 
 def profiles_path():
     """Next to the .exe (editable) if present, else the copy bundled inside it, else next to this file."""
@@ -17,27 +19,27 @@ def profiles_path():
 
 
 def game_folders():
-    """Local game folders can override individual bundled games."""
+    """Prefer a local 007 profile, ignoring retired game folders left by upgrades."""
     roots = [Path(profiles_path()).parent]
     if getattr(sys, "frozen", False):
         roots = [Path(sys._MEIPASS), Path(sys.executable).parent]
-    return {p.parent.name: p for root in roots for p in sorted((root / "profiles").glob("*/profile.json"))}
+    for root in reversed(roots):
+        path = root / "profiles" / GAME / "profile.json"
+        if path.is_file():
+            return {GAME: path}
+    return {}
 
 
 def read_profiles():
     with open(profiles_path(), encoding="utf-8") as f:
-        catalog = json.load(f)
+        shared = json.load(f)
+    # Older portable installations may still contain the multi-game catalog.
+    catalog = {k: shared[k] for k in ("_help", "_presets", "off") if k in shared}
     for key, path in game_folders().items():
-        if key.startswith("_") or key == "off":
-            continue
         try:
             entry = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(entry, dict):
-                continue
-            variants = entry.pop("_variants", {})
-            for name, profile in [(key, entry), *variants.items()]:
-                if (name == key or name.startswith(key + "_")) and isinstance(profile, dict):
-                    catalog.setdefault(name, profile)  # legacy monolithic overrides still work
+            if isinstance(entry, dict):
+                catalog[key] = entry
         except (OSError, ValueError, AttributeError):
             continue
     return catalog

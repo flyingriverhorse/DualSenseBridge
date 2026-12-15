@@ -24,8 +24,10 @@ def test_learn_and_switch(tmp_path, monkeypatch):
         engine._pad = object()
         engine.set_profile("base", b"a", b"b")
         profiles = read_profiles()
+        profiles["my_007"] = {"_user": True, "_exe": ["007firstlight.exe"]}
         tab = DynamicTab(root, engine, profiles, tmp_path)
         tab.pack()
+        assert tab.games.get() == "007firstlight.exe" and tab.pack_data.hud
         tab.open_game("sample.exe")
         frames = []
         for name, preset, rect in [("A", "bow", (16, 11, 23, 28)),
