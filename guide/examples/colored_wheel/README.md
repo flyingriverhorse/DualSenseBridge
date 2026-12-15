@@ -70,4 +70,4 @@ Use actual paths to independent full-window screenshots. Check that the open vie
 
 ## 5. Play
 
-Place the game folder under `profiles/` beside the executable and restart DualSenseBridge. Choose the game in **Dynamic triggers**, enable **Xbox mode** and opt into automatic switching. Keep **Radial menu** and **Switch triggers from highlighted wheel icons** enabled. Hold the highlight briefly and close the wheel. The app needs two matching open frames and two closed frames. Cancelling can also close the wheel and change the effect.
+Place the game folder under `profiles/` beside the executable and restart DualSenseBridge. Choose the game in **Manage Game Profiles**, enable **Xbox mode** and opt into automatic switching. Keep **Radial menu** and **Switch triggers from highlighted wheel icons** enabled. Hold the highlight briefly and close the wheel. The app needs two matching open frames and two closed frames. Cancelling can also close the wheel and change the effect.

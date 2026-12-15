@@ -10,8 +10,8 @@ Work from the repository root. Start with the requested outcome. For setup quest
 ## Find the active configuration
 
 1. Identify the foreground game executable and the build the user runs. Check [the profile loader](../../../src/games/bridge_profiles.py) and [profile reference](../../../profiles/README.md#where-the-settings-come-from). The shared catalog is `profiles/profiles.json`. A packaged app prefers its external catalog, then a legacy catalog beside the executable, then the bundled copy. An external game folder can override a bundled game independently.
-2. Check `_exe`, the base `preset`, detector assets and per-game user overrides. `_auto_apply` controls automatic profile application. Dynamic trigger switching has a separate opt-in. The `choices` table supplies editor suggestions. Recognition depends on detector evidence.
-3. For live setup, check **Xbox mode**, **Dynamic triggers → game executable**, the master switch and the relevant source in **Automatic feedback**. The game must be in front. A remembered **Last match** can outlive the temporary effect. Preserve personal settings while testing.
+2. Check `_exe`, the base `preset`, detector assets and per-game user overrides. `_auto_apply` controls automatic profile application. `_auto_detect` enables detection by default for a built-in game. Check saved switches and personal rules first. The `choices` table supplies editor suggestions. Recognition depends on detector evidence.
+3. For live setup, check **Xbox mode**, **Manage Game Profiles → game executable**, the master switch and the relevant source in **Automatic feedback**. The game must be in front. A remembered **Last match** can outlive the temporary effect. Preserve personal settings while testing.
 
 ## Choose a detector by what is visible
 

@@ -2,7 +2,7 @@
 
 ## Play a supported game
 
-Connect a DualSense, turn on **Xbox mode** and choose the game in **Dynamic triggers**. Enable **Switch triggers automatically for this game in Xbox mode**. Bring the game to the foreground. The [game profile](../profiles/README.md#automatic-feedback-for-any-game) supplies the detection settings.
+Connect a DualSense and open the app and game. **007 First Light** and **Red Dead Redemption 2** select their profiles, Xbox mode and local detection automatically by default. Check **Home** for the last match when the game loses focus. To change the [game profile](../profiles/README.md#automatic-feedback-for-any-game) settings, open **Manage Game Profiles**. Manual selection and the profile editor are under **Advanced Settings**.
 
 | What changes on screen | Guide | Worked example |
 | --- | --- | --- |

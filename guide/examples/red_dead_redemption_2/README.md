@@ -4,7 +4,7 @@
 
 ## 1. Try it in the game
 
-Connect a DualSense and enable **Xbox mode**. In **Dynamic triggers** choose **rdr2.exe**. Enable **Switch triggers automatically for this game in Xbox mode**. In **Automatic feedback**, leave **Radial menu** and **Switch triggers from highlighted wheel icons** checked.
+Connect a DualSense and open the app and game. For a fresh install, the profile selects Xbox mode and starts wheel recognition automatically. If you have saved settings, check **Manage Game Profiles → rdr2.exe** and the two wheel options under **Automatic feedback**.
 
 Bring the game to the foreground. Open the **Weapons** tab, hold the highlight briefly on one icon and close the wheel. The previous effect stays active while browsing. Check **Last wheel position** for the direction and **Last match** for the last recognized effect. Moving focus away clears the temporary output. A remembered status can still be visible.
 

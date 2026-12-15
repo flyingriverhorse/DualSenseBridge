@@ -14,7 +14,7 @@ Most games can use the first approach. The [RDR2 example](../examples/red_dead_r
 
 ## During play
 
-For a supported game, turn on **Xbox mode** and **Switch triggers automatically for this game in Xbox mode** once. Play normally. The game profile supplies its detectors. You can leave **Button rules** off. You never have to record the menu, mark a region, pick a highlight color or enter a preset for a wheel position.
+RDR2 starts automatically by default. For a custom profile, check Xbox mode and the per-game switch under **Manage Game Profiles**. The game profile supplies its detectors. You can leave **Button rules** off. You never have to record the menu, mark a region, pick a highlight color or enter a preset for a wheel position.
 
 ![Automatic held item and menu detection in an example profile](../../docs/screenshot-feedback-auto.png)
 

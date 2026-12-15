@@ -4,6 +4,8 @@ DualSenseBridge discovers `profiles/<game>/profile.json` on startup. [007 First 
 
 The `choices` table pairs game menu names with DualSense presets in the HUD editor. Personal items take priority. Set `_auto_apply` to `false` to list a game without automatically applying its base profile or changing Xbox mode when it opens. The default is `true`. Your own saved game rules still work.
 
+Set `_auto_detect` to `true` for a tested game folder that should start local detection with the built-in profile. The default is off. Automatic detection requires a foreground game, a connected DualSense and active Xbox mode. A saved on/off choice for that executable takes priority. Disabling automatic game switching or using a personal game rule prevents the built-in detection default from being applied. Independently enabled local switches still work in Xbox mode.
+
 Game models and settings live in each profile. Shared detection code in [src/detection](../src/detection/) handles HUD recognition, wheel visibility, template matching and timing. When a layout needs custom code, [src/games/vision.py](../src/games/vision.py) selects a reader by its registered marker. The [RDR2 reader](../src/games/red_dead_redemption_2.py) handles its tab, arc and icon positions. 007 uses the shared CNN reader with its own model. The [original 007 extractor](../src/games/first_light_007.py) supports pre-CNN profiles and historical comparisons.
 
 ## Where the settings come from
@@ -13,7 +15,7 @@ Game models and settings live in each profile. Shared detection code in [src/det
 | [profiles.json](profiles.json) | Shared `_presets` define both trigger effects. The desktop app, console bridge and training starter all read this file. |
 | `profiles/<game>/profile.json` | `_exe` links the game process to its base preset, detection settings, images and models. Existing preset IDs can be reused across games. |
 | `my_profiles.json` | The desktop profile editor saves personal profiles and executable overrides here. |
-| Personal per-game detection settings | Each executable remembers its own opt-in, enabled sources and local examples. |
+| Personal per-game detection settings | Each executable remembers its own switch, enabled sources and local examples. |
 
 The packaged app first checks `profiles/profiles.json` under the executable directory. If absent, it accepts a legacy `profiles.json` beside the executable, then falls back to the bundled catalog. When upgrading a customized installation, merge any edits from the legacy file into the new catalog. A game folder beside the executable overrides the bundled folder with the same ID. Keep all required assets together. Legacy entries in the catalog still take priority over a game profile with the same key. [The loader](../src/games/bridge_profiles.py) reads data from game folders and imports no Python code from them.
 
@@ -21,8 +23,8 @@ To support another game with the existing readers, add a folder, restart and ena
 
 ## Automatic feedback for any game
 
-1. Open **Dynamic triggers**. Choose the supported game with **Browse…** or **Last game**. You can also use **Profile editor → Game .exe → Automatic feedback…**.
-2. Connect a DualSense, turn on **Xbox mode** and enable **Switch triggers automatically for this game in Xbox mode** once.
+1. Open **Manage Game Profiles**. Choose an executable with **Browse…** or **Last game**. You can also use **Advanced Settings → Profile editor → Game .exe → Automatic feedback…**.
+2. Connect a DualSense, turn on **Xbox mode** and check **Switch triggers automatically for this game in Xbox mode**. The two bundled profiles do this automatically when using the defaults.
 3. Bring the game to the foreground. The app loads the game's detection methods automatically. Select items normally and check **Last match** when you return to the app.
 
 The game profile supplies the model, images, regions and preset assignments. Playing with a supported profile needs no screenshots or controller shortcuts. **Automatic feedback** lets you disable individual sources. **Button rules** are optional.
@@ -148,7 +150,7 @@ A game can have just `_exe` and `preset`. Optional `L2` and `R2` objects overrid
 
 ### Button rules
 
-For an optional input-only game, select **Dynamic triggers → Button rules**. The visual methods above work with **Controller input** off. Use the following example only when the game's actions have predictable button assignments.
+For an optional input-only game, select **Manage Game Profiles → Button rules**. The visual methods above work with **Controller input** off. Use the following example only when the game's actions have predictable button assignments.
 
 ![Optional controller button rules](../docs/screenshot-feedback-rules.png)
 

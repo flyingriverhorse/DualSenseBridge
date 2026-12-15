@@ -23,9 +23,9 @@ To repeat this run, follow the [007 worked example](../../../../guide/examples/0
 
 **A regular player can skip every installation and training command on this page.** The app includes the [game settings](../../../../profiles/007_first_light/profile.json) and the [tested ONNX model](../../../../profiles/007_first_light/model.onnx).
 
-1. Connect the controller. In DualSenseBridge, turn on **Xbox mode**.
-2. Open **Dynamic triggers** and choose `007firstlight.exe` for **007 First Light**.
-3. Under **Automatic feedback**, select **HUD icons** and **Switch triggers automatically for this game in Xbox mode**.
+1. Connect the DualSense and open DualSenseBridge and the game. Xbox mode and HUD detection start automatically by default.
+2. To review saved choices, open **Manage Game Profiles → 007firstlight.exe**.
+3. Check the per-game switch and **Automatic feedback → HUD icons**.
 4. Switch back to the game. Keep the lower-right icon visible. Change to an item with a different preset and give the detector two consecutive frames.
 
 **HUD icons → Capture in 5 s** is optional. Use it when you want to teach the app a personal match. A saved template takes priority over a prediction. A custom region uses personal matching only. Saving a template changes local settings and leaves the trained weights alone.

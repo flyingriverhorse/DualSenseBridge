@@ -2,7 +2,7 @@
 
 A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**) controller show up as an **Xbox 360 controller**, over **USB or Bluetooth**, with **HD haptics on PC**, sound-to-vibration, adaptive-trigger profiles you can make yourself, gyro aiming and button remapping. An open-source alternative to DS4Windows and DSX.
 
-<p align="center"><img src="docs/demo.gif" alt="Earlier DualSense Bridge release showing live trigger values" width="420"></p>
+<p align="center"><img src="docs/demo.gif" alt="Home showing 007 HUD recognition from a recorded frame" width="420"></p>
 
 - **Analog triggers** in every Xbox game (L2/R2 go 0–255, not just on/off)
 - **Rumble** from the game goes to the DualSense, over USB and Bluetooth
@@ -20,14 +20,14 @@ A small, free Windows app that makes a **PS5 DualSense** (or **PS4 DualShock 4**
 - **Trigger kick**: optional short kick in the triggers when the game rumbles (shots, hits)
 - **Light bar**: automatic color by mode (green = Xbox mode, blue = off, red = low battery), your own color, or off
 - **DualShock 4** works too (mapping, rumble, light bar; adaptive triggers are DualSense-only)
-- **Automatic switching** recognizes 007 First Light and your own saved game rules.
+- **Automatic switching** recognizes 007 First Light, Red Dead Redemption 2 and your saved game rules.
 - Auto-reconnect, battery level and low-battery warning, tray icon, start with Windows, update check
 
-| Controller | Profile editor | Controls |
+| Home | Advanced Settings → Profile editor | Controls |
 | --- | --- | --- |
-| ![Controller tab](docs/screenshot-controller.png) | ![Profile editor tab](docs/screenshot-editor.png) | ![Controls tab](docs/screenshot-controls.png) |
+| ![Home with a simulated controller and a recorded 007 HUD match](docs/screenshot-controller.png) | ![Profile editor tab](docs/screenshot-editor.png) | ![Controls tab](docs/screenshot-controls.png) |
 
-| Gyro | Dynamic triggers | Settings |
+| Gyro | Manage Game Profiles | Settings |
 | --- | --- | --- |
 | ![Gyro tab](docs/screenshot-gyro.png) | ![Automatic visual feedback for 007 First Light](docs/screenshot-feedback.png) | ![Settings tab](docs/screenshot-settings.png) |
 
@@ -62,18 +62,19 @@ Requires Windows 10/11 and Python 3.10+.
 
 ## Use
 
-Start **DualSense Bridge** from the Start menu or desktop shortcut and accept the administrator prompt.
+Connect a DualSense, start **DualSense Bridge** and open **007 First Light** or **Red Dead Redemption 2**. With the default settings, bringing the game to the foreground selects its profile, turns on Xbox mode and starts local detection. No training capture is needed. The images above use a simulated controller and recorded gameplay.
 
-| Part of the window | What it does |
+| Where | What you can do |
 | --- | --- |
-| **Controller** | Connection (USB / Bluetooth) and battery. Reconnects on its own. |
-| **Xbox mode** | **ON**: games see an Xbox 360 controller, the DualSense is hidden. **OFF**: games see the DualSense as it is. |
-| **Trigger profile** | Pick your game (type to search). Effects apply while Xbox mode is on. |
-| **Test trigger effects** | Plays every effect for a few seconds; press L2/R2 to feel them. |
-| **Per game** | Shows the game in front. With auto-switch on, its profile and Xbox mode are applied automatically. **Remember for this game** saves the current profile + Xbox mode for it; **Forget** removes that. |
-| **Live** | Trigger values and the rumble the game is sending. |
+| **Home** | Check the connection, battery, game, detection state, item and trigger effect. **Match** shows a score only when the current item has one. A dash means no score is available. |
+| **Xbox mode** | Toggle between the virtual Xbox 360 controller and native controller support. |
+| **Manage Game Profiles** | Review the current game, disable automatic detection for that executable or teach a new item under **HUD icons**. |
+| **Advanced Settings → Profiles and diagnostics** | Choose a manual profile, disable automatic game switching, remember a game rule, test trigger effects or inspect live input. |
+| **Advanced Settings → Profile editor** | Create or preview a personal effect. |
 
-The **Profile editor** tab builds trigger effects:
+When you switch back to the app, recognition pauses. **Last match** is a history entry. Returning to the game requires fresh observations. A saved per-game switch takes priority over the default. To stop visual detection for a game, clear **Switch triggers automatically for this game in Xbox mode** under **Manage Game Profiles**.
+
+### Create a personal effect
 
 1. **Start from** any profile (or *off*), pick a mode for L2 and R2, move the sliders. The 10-zone strip shows where the trigger resists (blue), buzzes (orange) or clicks (red); the black line is where your trigger is.
 2. Tick **Feel it on the controller now** to feel each change as you make it (works with Xbox mode off too; it stops when you leave the tab).
@@ -93,11 +94,11 @@ Closing the window keeps the app in the **tray**. Right-click the tray icon to t
 
 ## Dynamic triggers (experimental)
 
-Connect a DualSense and turn on **Xbox mode**. In **Dynamic triggers → Automatic feedback**, select the game's actual executable. Enable **Switch triggers automatically for this game in Xbox mode** once. The game profile supplies its visual detectors. No calibration or gameplay shortcut is needed with a supported profile.
+The two bundled games are ready to use. For other games, open **Manage Game Profiles → Automatic feedback**, select the executable and check its sources. Turn on Xbox mode and enable the per-game switch when ready.
 
 ### Built-in 007 First Light profile
 
-Select `007firstlight.exe`. **HUD icons** and **Driving detection** are already configured. Turn on the master switch and bring the game to the foreground. You can skip calibration. The [007 CNN](profiles/007_first_light/README.md) checks the active icon in the lower right. It selects one of three effect groups or rejects an uncertain match. The triggers relax when no item is recognized. A separate [NanoDet model](profiles/_models/README.md) looks for a third-person chase camera and selects `racing` without requiring a pedal press.
+**HUD icons** and **Driving detection** are preconfigured for `007firstlight.exe`. The [007 CNN](profiles/007_first_light/README.md) checks the active icon in the lower right. It selects one of three effect groups or rejects an uncertain match. The triggers relax when no item is recognized. A separate [NanoDet model](profiles/_models/README.md) looks for a third-person chase camera and selects `racing` without requiring a pedal press.
 
 Earlier personal choices are kept. **Restore game defaults** returns to the bundled sources and button assignments. **Button rules → Controller input** is optional and off by default. The existing Square / Xbox X rule uses the press duration. The HUD model cannot infer a melee animation from a missing icon.
 
@@ -105,7 +106,7 @@ The 007 profile uses gameplay references from [Interface In Game](https://interf
 
 ### Red Dead Redemption 2
 
-In **Dynamic triggers**, select **rdr2.exe** and enable **Switch triggers automatically for this game in Xbox mode**. Leave **Radial menu** and **Switch triggers from highlighted wheel icons** on. Hold the red highlight over an icon on the **Weapons** tab, then close the wheel. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) applies the matching trigger preset. Cancelling the menu can also trigger a switch.
+The `rdr2.exe` profile enables **Radial menu** and **Switch triggers from highlighted wheel icons** by default. Hold the red highlight over an icon on the **Weapons** tab, then close the wheel. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) applies the matching trigger preset. Cancelling the menu can also trigger a switch.
 
 ### Other games
 
@@ -136,7 +137,7 @@ Automatic capture reads selected areas of the foreground game and keeps the fram
 
 ## Trigger profiles (experimental)
 
-The [007 First Light profile](profiles/007_first_light/profile.json) applies automatically when game switching is enabled. The [RDR2 profile](profiles/red_dead_redemption_2/README.md) leaves your current settings in place until you opt in. Existing personal profiles and remembered preferences stay in your user folder. Add a game by creating `profiles/<game>/profile.json`. See the [game folder guide](profiles/README.md). External folders take precedence over the bundled copy. Existing legacy catalog entries also work. The editor and general Xbox controller features remain available.
+The [007 First Light profile](profiles/007_first_light/profile.json) and [RDR2 profile](profiles/red_dead_redemption_2/README.md) both support automatic switching. Existing personal profiles and remembered preferences stay in your user folder. Add a game by creating `profiles/<game>/profile.json`. See the [game folder guide](profiles/README.md). External folders take precedence over the bundled copy. Existing legacy catalog entries also work. The editor and general Xbox controller features remain available.
 
 [Shared presets](profiles/profiles.json) describe trigger effects. The 007 profile maps the detected state to a preset.
 
@@ -219,7 +220,7 @@ For scripting or debugging, everything also works without the window (run as adm
 
 ## Developing
 
-- [Work with an agent](agent.md) to trace a profile, reproduce a detection issue or add a game using the [GitHub Copilot skill](.github/skills/dualsensebridge-profiles/SKILL.md).
+- [Work with an agent](AGENTS.md) to trace a profile, reproduce a detection issue or add a game using the [GitHub Copilot skill](.github/skills/dualsensebridge-profiles/SKILL.md).
 - [Add a game profile](profiles/README.md) with its own executable mapping and optional model.
 - [Train a visual model for your game](guide/README.md). Choose a HUD icon or a [first-person RGB model](guide/first-person/README.md), label screenshots and test the exported model with OpenCV.
 - [Prepare training data and export an ONNX classifier](training/README.md). Training dependencies are separate from the desktop app.

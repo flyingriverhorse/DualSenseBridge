@@ -18,9 +18,9 @@ The `dist/` directory contains local build outputs and is ignored by Git. A fres
 
 ## Use the built-in profile
 
-1. Start the CNN-enabled app and connect a DualSense. Turn on **Xbox mode**.
-2. Open **Dynamic triggers**. Select `007firstlight.exe` for **007 First Light**.
-3. Under **Automatic feedback**, select **HUD icons** and enable **Switch triggers automatically for this game in Xbox mode**. To isolate the CNN and personal icons, leave only HUD icons enabled. Button rules have their own tab.
+1. Connect a DualSense, start the app and open 007 First Light. The bundled profile starts Xbox mode and detection automatically by default.
+2. To check a previous override, open **Manage Game Profiles → 007firstlight.exe**.
+3. Under **Automatic feedback**, check **HUD icons** and **Switch triggers automatically for this game in Xbox mode**. To isolate the CNN and personal icons, leave only HUD icons enabled. Button rules have their own tab.
 4. Bring the game window to the front. Wait for the active icon in the lower right, then change to an item that belongs to a different preset group.
 
 No setup capture is needed. The classifier returns one of three preset IDs or no match. Several items can share a preset. The list of 24 item names helps with personal corrections.

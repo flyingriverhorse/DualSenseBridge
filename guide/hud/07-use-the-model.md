@@ -67,7 +67,7 @@ If you run the app from source, the corresponding location is `profiles/<game>/`
 ## Try it in the game
 
 1. Start the test copy, connect a DualSense and activate **Xbox mode**.
-2. In **Dynamic triggers**, choose the executable you configured. If you are unsure of the process name, bring the game to the foreground and check **Last game**.
+2. In **Manage Game Profiles**, choose the executable you configured. If you are unsure of the process name, bring the game to the foreground and check **Last game**.
 3. In **Automatic feedback**, select **HUD icons** and enable **Switch triggers automatically for this game in Xbox mode**. A profile containing the CNN settings needs no first capture. For an isolated model test, disable other visual sources and leave **Button rules → Controller input** off.
 4. Switch back to the game. Show a clear icon for one trained action, then a different trained action. Hold each long enough for two consecutive detections.
 5. Check a menu, an unrelated icon and a hidden HUD. Look for an unexpected change or an effect that stays active. Repeat with a different scene and the HUD scale you normally use.

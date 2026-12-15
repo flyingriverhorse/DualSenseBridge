@@ -1,6 +1,6 @@
 # 007 First Light in 0.4.0
 
-Choose `007firstlight.exe` under **Dynamic triggers**. Connect a DualSense, turn on **Xbox mode** and enable **Switch triggers automatically for this game in Xbox mode**. Bring the game to the foreground. The bundled [profile](profile.json) and two local models work without an initial capture.
+Connect a DualSense and open the app and game. The bundled [profile](profile.json) enables Xbox mode and local recognition by default. To review or disable it, open **Manage Game Profiles → 007firstlight.exe**.
 
 | Source | Default | What happens |
 | --- | --- | --- |

@@ -15,9 +15,9 @@ DualSenseBridge 0.4.0 watches a small part of the game window. When the active i
 
 The Windows app already contains the [007 profile](../../../profiles/007_first_light/README.md) and its model. You can skip Python, training and manual capture.
 
-1. Connect a DualSense, start DualSenseBridge and enable **Xbox mode**.
-2. Open **Dynamic triggers**. Choose `007firstlight.exe` for **007 First Light** if it is not already selected.
-3. Under **Automatic feedback**, select **HUD icons** and **Switch triggers automatically for this game in Xbox mode**. For an isolated icon test, turn off the other visual sources and leave **Button rules → Controller input** off.
+1. Connect a DualSense and open DualSenseBridge and the game. Xbox mode and HUD detection start automatically with the defaults.
+2. To inspect your settings, open **Manage Game Profiles → 007firstlight.exe**.
+3. Check the per-game switch and **Automatic feedback → HUD icons**. For an isolated icon test, turn off the other visual sources and leave **Button rules → Controller input** off.
 4. Bring the game window to the front. Wait until the active item icon is visible in the lower right. Change items and watch the icon change.
 
 Two consecutive matches with a score of at least **0.80** select a preset. After about one second without a renewed match, the temporary effect expires. Two items in the same group can feel the same. The 24 names in the manual list are suggestions for saving personal matches. The CNN makes a much smaller choice between feedback groups.

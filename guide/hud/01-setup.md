@@ -9,7 +9,7 @@ Start from a local checkout of DualSenseBridge. This chapter uses Windows PowerS
 | Setting | How to choose it | Example only |
 | --- | --- | --- |
 | Folder ID | A unique name starting with a lowercase letter or digit. Use only lowercase letters, digits and underscores. | `my_game` |
-| Game process | The executable that owns the actual game window. You can check **Dynamic triggers → Last game** while the game is running. | `my_game.exe` |
+| Game process | The executable that owns the actual game window. You can check **Manage Game Profiles → Last game** while the game is running. | `my_game.exe` |
 | Actions | States you can distinguish by the active icon's shape | Inspect, Charge |
 | Feedback | One distinct preset ID per action from [profiles/profiles.json](../../profiles/profiles.json) | `investigate`, `charge_hold` |
 | Base preset | The normal profile setting for the game | `light_all` |

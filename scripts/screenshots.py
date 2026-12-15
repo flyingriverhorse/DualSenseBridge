@@ -18,9 +18,11 @@ try:
 except Exception:
     pass
 
-from PIL import ImageGrab  # noqa: E402
+from PIL import Image, ImageGrab  # noqa: E402
 
 from src.ui import app  # noqa: E402
+from src.detection.dynamic import bounds  # noqa: E402
+from src.ui import dynamic_tab  # noqa: E402
 from src.games.feedback import Feedback  # noqa: E402
 from scripts.demo_visuals import visual_examples  # noqa: E402
 
@@ -35,7 +37,6 @@ with open(app.SETTINGS_FILE, "w") as f:
     json.dump({"profile": "007_first_light", "xbox": True, "audio": True, "audio_hd": True,
                "react": True, "check_updates": False,
                "audio_device": "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)",
-               "games": {"007firstlight.exe": {"profile": "007_first_light", "xbox": True}},
                "controls": {"ls_deadzone": 8, "rs_deadzone": 6, "trigger_deadzone": 4, "trigger_full": 92,
                             "remap": {"Touchpad": "Back"}},
                "gyro": {"enabled": True, "activate": "While L2 is held", "full_speed": 120,
@@ -47,6 +48,10 @@ with open(app.USER_PROFILES, "w") as f:
                                          "end_strength": 7}}}, f)
 from src.windows import game_watch  # noqa: E402
 game_watch.foreground_exe = lambda: None
+game_watch.GameWatcher.start = lambda self: None
+dynamic_tab.foreground_exe = lambda: "007firstlight.exe"
+dynamic_tab.Monitor.start = lambda self: None
+app.App.start_tray = lambda self: None
 
 
 class DemoEngine:
@@ -96,13 +101,8 @@ def grab(root, path):
     root.update()
     time.sleep(0.25)
     root.update()
-    import ctypes.wintypes as wt
     hwnd = int(root.wm_frame(), 16)
-    rect = wt.RECT()
-    # the visible window, without the invisible resize border Windows adds around it
-    if ctypes.windll.dwmapi.DwmGetWindowAttribute(hwnd, 9, ctypes.byref(rect), ctypes.sizeof(rect)) != 0:
-        ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
-    img = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom), all_screens=True)
+    img = ImageGrab.grab(window=hwnd)
     img.save(path)
     return img
 
@@ -111,17 +111,22 @@ def main():
     import tkinter as tk
     os.makedirs(DOCS, exist_ok=True)
     root = tk.Tk()
-    root.attributes("-topmost", True)
     engine = DemoEngine()
     a = app.App(root, engine, False)
     a.tray and a.tray.stop()
     a.on_game("007firstlight.exe")
     root.geometry("+80+80")
-    nb = root.winfo_children()[0]
+    nb = a.nb
 
     for _ in range(5):
         root.update()
         time.sleep(0.1)
+    a.tick()
+    with Image.open("training/games/007_first_light/cnn/screenshots/qd03-106.jpg") as frame:
+        x, y, w, h = bounds((0, 0, *frame.size), a.dynamic.active_pack.region)
+        hud = frame.crop((x, y, x + w, y + h)).convert("RGB")
+    for now in (1., 1.15):
+        a.dynamic.monitor.manager.observe(hud, now)
     a.tick()
     nb.select(0)
     grab(root, os.path.join(DOCS, "screenshot-controller.png"))
@@ -136,13 +141,17 @@ def main():
     a.dynamic.enabled.set(True)
     a.dynamic.toggle()
     a.on_game("example.exe")
-    for tab, name in ((a.editor, "editor"), (a.controls, "controls"), (a.gyro, "gyro"),
+    a.open_advanced()
+    a.tools.select(a.editor)
+    grab(root, os.path.join(DOCS, "screenshot-editor.png"))
+    a.show_screen(nb)
+    for tab, name in ((a.controls, "controls"), (a.gyro, "gyro"),
                       (nb.tabs()[-1], "settings")):
         nb.select(tab)
         a.tick()
         grab(root, os.path.join(DOCS, f"screenshot-{name}.png"))
 
-    nb.select(a.dynamic)
+    a.manage_profiles()
     a.dynamic.pages.select(a.dynamic.options.buttons)
     grab(root, os.path.join(DOCS, "screenshot-feedback-rules.png"))
     button = a.dynamic.options.edit_binding(2)
@@ -153,16 +162,19 @@ def main():
     a.tick()
     visual_examples(a.dynamic, lambda widget, key: grab(widget, os.path.join(DOCS, f"screenshot-{key}.png")))
 
-    # demo GIF: Controller tab with moving triggers and rumble
+    # Demo the actual HUD pipeline using a saved icon and an empty frame.
     a.on_game("007firstlight.exe")
-    nb.select(0)
+    a.show_screen(nb)
+    a.tick()
     engine.still = False
     frames = []
-    for i in range(48):
-        engine.t = i * 0.13
+    blank = Image.new("RGB", hud.size)
+    for i in range(24):
+        engine.t = i * .2
+        a.dynamic.monitor.manager.observe(hud if 4 <= i < 15 else blank, engine.t)
         a.tick()
         frames.append(grab(root, os.path.join(app.SETTINGS_DIR, "frame.png")).convert("P", palette=1, colors=128))
-    frames[0].save(os.path.join(DOCS, "demo.gif"), save_all=True, append_images=frames[1:], duration=90, loop=0, optimize=True)
+    frames[0].save(os.path.join(DOCS, "demo.gif"), save_all=True, append_images=frames[1:], duration=200, loop=0, optimize=True)
     root.destroy()
     print("Saved tab and calibration screenshots and demo.gif under docs/")
 

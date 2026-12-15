@@ -1,6 +1,6 @@
 # DualSenseBridge repository instructions
 
-Use [agent.md](agent.md) for user scenarios and the [game profile skill](.github/skills/dualsensebridge-profiles/SKILL.md) when adding, validating or troubleshooting a game. Answer in the user's language. Follow the English terminology in the existing UI and guides when editing them.
+Use the [guide](guide/README.md) for user scenarios and the [game profile skill](.github/skills/dualsensebridge-profiles/SKILL.md) when adding, validating or troubleshooting a game. Answer in the user's language. Follow the English terminology in the existing UI and guides when editing them.
 
 ## Where changes belong
 
