@@ -1,0 +1,239 @@
+{
+  "model_sha256": "b8735a2239614b20db4d5a1ec98fdc02babb1f4d41a9c74ad6d8f039ea59609f",
+  "samples_sha256": "385bd75bf3e88f3e8a2ca6565485c877a255f158d8c09b044ee7973d322bdd7c",
+  "config_sha256": "756547dacfd6dcd80ca308ec6169f4288e1fed181524cf3293d63cca78b41121",
+  "labels": [
+    "gun_semi",
+    "gun_auto",
+    "gun_heavy",
+    "unknown"
+  ],
+  "minimum_score": 0.8,
+  "splits": {
+    "train": {
+      "count": 257,
+      "correct": 257,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "known_rejected": 0,
+      "unknown_activated": 0,
+      "confusion": [
+        [
+          129,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          48,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          73
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 129,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gun_auto": {
+          "support": 48,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gun_heavy": {
+          "support": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unknown": {
+          "support": 73,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "errors": []
+    },
+    "validation": {
+      "count": 90,
+      "correct": 86,
+      "accuracy": 0.955556,
+      "macro_f1": 0.962521,
+      "known_rejected": 3,
+      "unknown_activated": 0,
+      "confusion": [
+        [
+          50,
+          0,
+          0,
+          3
+        ],
+        [
+          1,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          27
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 53,
+          "precision": 0.980392,
+          "recall": 0.943396,
+          "f1": 0.961538
+        },
+        "gun_auto": {
+          "support": 9,
+          "precision": 1.0,
+          "recall": 0.888889,
+          "f1": 0.941176
+        },
+        "gun_heavy": {
+          "support": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "unknown": {
+          "support": 27,
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.947368
+        }
+      },
+      "errors": [
+        {
+          "file": "gsc04-007.pgm",
+          "expected": "gun_semi",
+          "predicted": "unknown"
+        },
+        {
+          "file": "gsc04-017.pgm",
+          "expected": "gun_semi",
+          "predicted": "unknown"
+        },
+        {
+          "file": "gsc04-031.pgm",
+          "expected": "gun_auto",
+          "predicted": "gun_semi"
+        },
+        {
+          "file": "gsc09-012.pgm",
+          "expected": "gun_semi",
+          "predicted": "unknown"
+        }
+      ]
+    },
+    "test": {
+      "count": 88,
+      "correct": 84,
+      "accuracy": 0.954545,
+      "macro_f1": 0.851278,
+      "known_rejected": 1,
+      "unknown_activated": 2,
+      "confusion": [
+        [
+          31,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          4,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          48
+        ]
+      ],
+      "classes": {
+        "gun_semi": {
+          "support": 31,
+          "precision": 0.939394,
+          "recall": 1.0,
+          "f1": 0.96875
+        },
+        "gun_auto": {
+          "support": 6,
+          "precision": 1.0,
+          "recall": 0.666667,
+          "f1": 0.8
+        },
+        "gun_heavy": {
+          "support": 1,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.666667
+        },
+        "unknown": {
+          "support": 50,
+          "precision": 0.979592,
+          "recall": 0.96,
+          "f1": 0.969697
+        }
+      },
+      "errors": [
+        {
+          "file": "extraigx04-055.pgm",
+          "expected": "unknown",
+          "predicted": "gun_heavy"
+        },
+        {
+          "file": "extraigx09-009.pgm",
+          "expected": "unknown",
+          "predicted": "gun_semi"
+        },
+        {
+          "file": "pp-085.pgm",
+          "expected": "gun_auto",
+          "predicted": "gun_semi"
+        },
+        {
+          "file": "pp-102.pgm",
+          "expected": "gun_auto",
+          "predicted": "unknown"
+        }
+      ]
+    }
+  }
+}

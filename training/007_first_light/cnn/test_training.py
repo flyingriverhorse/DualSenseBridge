@@ -58,3 +58,55 @@ def test_delivered_onnx_matches_frozen_report_and_profile():
     assert (ROOT / "model.onnx").read_bytes() == (profile / "model.onnx").read_bytes()
     expected = json.loads((ROOT / "metrics.json").read_text(encoding="utf-8"))
     assert evaluate(ROOT) == expected
+
+
+def test_cuda_is_opt_in_and_keeps_the_cpu_artifacts_separate(monkeypatch, capsys):
+    """A missing CUDA build must not silently overwrite or retrain the CPU reference."""
+    torch = pytest.importorskip("torch")
+    from .train import destination_for, training_device, main
+
+    assert training_device("cpu") == torch.device("cpu")
+    assert destination_for("cpu", False) == ROOT
+    assert destination_for("cpu", True) == ROOT.parent / "experiments/no_augmentation"
+    assert destination_for("cuda", False) == ROOT.parent / "experiments/cuda"
+    assert destination_for("cuda", True) == ROOT.parent / "experiments/cuda_no_augmentation"
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(RuntimeError, match="CUDA"):
+        training_device("cuda")
+    monkeypatch.setattr("sys.argv", ["train", "--device", "cuda"])
+    with pytest.raises(SystemExit) as failure:
+        main()
+    assert failure.value.code == 2
+    assert "requirements-cuda.txt" in capsys.readouterr().err
+
+
+def test_evaluate_candidate_without_modifying_reference(tmp_path, monkeypatch):
+    """An explicitly selected export uses the shared manifest and its own weight hash."""
+    from hashlib import sha256
+
+    import onnx
+    from .evaluate import main
+
+    reference = ROOT / "model.onnx"
+    graph = onnx.load(reference)
+    graph.doc_string = "Test candidate with distinct metadata"
+    candidate = tmp_path / "model.onnx"
+    onnx.save(graph, candidate)
+    report = evaluate(ROOT, model_path=candidate)
+    assert report["model_sha256"] == sha256(candidate.read_bytes()).hexdigest()
+    assert report["model_sha256"] != sha256(reference.read_bytes()).hexdigest()
+    assert not (tmp_path / "metrics.json").exists()
+    monkeypatch.setattr("sys.argv", ["evaluate", "--model", str(candidate), "--write"])
+    main()
+    assert json.loads((tmp_path / "metrics.json").read_text(encoding="utf-8")) == report
+
+
+def test_cuda_export_is_portable_to_the_cpu_runtime():
+    """Recheck the recorded GPU run through OpenCV without requiring a GPU on CI."""
+    run = ROOT.parent / "experiments" / "cuda"
+    history = json.loads((run / "history.json").read_text(encoding="utf-8"))
+    report = json.loads((run / "metrics.json").read_text(encoding="utf-8"))
+    assert history["device"] == "cuda" and history["cuda"] and history["gpu_name"]
+    assert history["model_sha256"] == report["model_sha256"]
+    assert history["opencv_max_absolute_error"] <= 1e-4
+    assert evaluate(ROOT, model_path=run / "model.onnx") == report

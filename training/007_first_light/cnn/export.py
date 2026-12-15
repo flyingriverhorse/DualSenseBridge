@@ -66,7 +66,8 @@ def export(model: nn.Sequential, validation: list[Record], destination: Path) ->
     model.eval()
     grids = np.stack([read_grid(ROOT, row) for row in validation])
     with torch.no_grad():
-        reference = model(torch.from_numpy(grids).float().unsqueeze(1) / 255.0).numpy()
+        inputs = torch.from_numpy(grids).float().unsqueeze(1) / 255.0
+        reference = model(inputs.to(next(model.parameters()).device)).cpu().numpy()
     destination.parent.mkdir(exist_ok=True, parents=True)
     temp = destination.with_name(f".{uuid4().hex}.onnx")
     try:

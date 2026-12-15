@@ -44,10 +44,10 @@ def summarize(truth: list[int], predicted: list[int], labels: list[str]) -> dict
     }
 
 
-def evaluate(directory: Path) -> dict:
+def evaluate(directory: Path, *, model_path: Path | None = None) -> dict:
     """Evaluate the frozen export, pairing any mistakes with their reviewable input filenames."""
     hud, labels = configuration(directory)
-    path = directory / "model.onnx"
+    path = model_path if model_path is not None else directory / "model.onnx"
     model = CnnModel(path, hud["classes"])
     rows = read_records(directory)
     results = {}
@@ -79,14 +79,23 @@ def main() -> None:
     """Print a fresh evaluation. Persist the test results only when explicitly requested."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--write", action="store_true", help="Update metrics.json beside the game model"
+        "--model",
+        type=Path,
+        default=ROOT / "model.onnx",
+        help="Evaluate a different ONNX export with the same data",
+    )
+    parser.add_argument(
+        "--write", action="store_true", help="Write the report beside the evaluated model"
     )
     args = parser.parse_args()
-    report = evaluate(ROOT)
+    report = evaluate(ROOT, model_path=args.model)
     if args.write:
-        (ROOT / "metrics.json").write_text(
-            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+        path = (
+            args.model.with_name("metrics.json")
+            if args.model.name == "model.onnx"
+            else args.model.with_suffix(".metrics.json")
         )
+        path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     for split, result in report["splits"].items():
         print(
             f"{split} {result['correct']}/{result['count']} ({result['accuracy']:.1%}), macro F1 {result['macro_f1']:.3f}"
