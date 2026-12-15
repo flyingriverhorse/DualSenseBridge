@@ -20,6 +20,8 @@ After investigating the first test results we reserved **139 more images** for a
 
 The second set has 64 screenshots from EtalonGame and 75 public in-game video previews from different video pages than the original test. We removed the standard top and bottom padding on those previews. Some scenes include guide markers, small map insets or creator watermarks. Repeated images from the same article or video are correlated. Interpret each test as a small sample of conditions.
 
+The [additional RDR2 wheel study](../red_dead_redemption_2/README.md#more-wheel-examples) has its own table of 178 images. The data audit includes all 1,021 images. The two training commands below continue to use only the original 704-image table for their splits.
+
 ## How we collected the data
 
 1. Look for actual gameplay in public walkthroughs, interface galleries and video previews. Save the source page, direct image URL and SHA-256 digest of the original. The URL for each image is in the corresponding game's `csv/frames.csv`.

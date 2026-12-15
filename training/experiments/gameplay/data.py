@@ -16,6 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 GAMES = ("metro_exodus", "red_dead_redemption_2")
+WHEEL_GAME = "red_dead_redemption_2"
 SPLITS = ("train", "validation", "test")
 
 
@@ -44,12 +45,21 @@ def load(game: str, *, confirmation: bool = False) -> list[Frame]:
     """Read only flat image names, with one row per reviewed screenshot."""
     if game not in GAMES:
         raise ValueError(f"Unknown experiment {game}")
-    base = ROOT / game
-    frames = []
     manifest = "confirmation.csv" if confirmation else "frames.csv"
+    return _table(ROOT / game, manifest)
+
+
+def wheel_frames() -> list[Frame]:
+    """Keep the later RDR2 study out of every earlier training and replay command."""
+    return _table(ROOT / WHEEL_GAME, "wheels.csv")
+
+
+def _table(base: Path, manifest: str) -> list[Frame]:
+    """Resolve reviewed frame names only within the dataset's image folder."""
+    frames = []
     with (base / "csv" / manifest).open(newline="", encoding="utf-8") as file:
         for record in csv.DictReader(file):
-            if (record["split"] == "confirmation") != confirmation:
+            if (record["split"] == "confirmation") != (manifest == "confirmation.csv"):
                 raise ValueError(f"Incorrect split in {manifest}")
             name = record.pop("file")
             if not re.fullmatch(r"[a-z0-9-]+\.jpg", name):
@@ -155,6 +165,8 @@ if __name__ == "__main__":
         parser.error("Use --originals and --output together.")
     for game in GAMES:
         rows = load(game) + load(game, confirmation=True)
+        if game == WHEEL_GAME:
+            rows.extend(wheel_frames())
         print(game, audit(rows))
         if args.originals:
             rebuild(rows, args.originals, args.output / game)

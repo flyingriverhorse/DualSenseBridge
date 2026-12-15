@@ -2,6 +2,12 @@
 
 [Browse the frames](images/), see the [source and label table](csv/frames.csv) or follow the [shared experiment guide](../gameplay/README.md).
 
+## What the two answers mean
+
+Look at the [open wheel in the gallery](../gameplay/gallery/index.html#red_dead_redemption_2/menu/rmenu04-001.jpg). The wheel model says **Open**. The map model says **No map**. In the CSV this is recorded as `open` and `unknown`. Both are correct. Choosing a menu entry does not prove which object the character actually picked up.
+
+## Original set
+
 | Split | Frames | Map in hand | Open wheel |
 | --- | ---: | ---: | ---: |
 | Train | 171 | 16 | 4 |
@@ -34,3 +40,17 @@ The [revised profile](layout_jitter/models/profile.json) keeps the hybrid map mo
 - The [first test repeated](layout_jitter/evaluation/summary.json) found all three open wheels and passed 30 of 30 timing steps. That test had already been used to diagnose the original failure.
 - The [54 new images](csv/confirmation.csv) include two open wheels and one held map. Both the [first run](confirmation/summary.json) and the [second run](layout_jitter/confirmation/summary.json) found these. A [satchel screen](images/rvid08-000.jpg) caused a false pause and a [catalogue](images/rmenu01-001.jpg) was mistaken for a held map.
 - Inspect the [individual predictions](layout_jitter/confirmation/csv/predictions.csv) and [two timing sequences](layout_jitter/confirmation/csv/sequences.csv). The latter matched 20 of 20 expected steps.
+
+## More wheel examples
+
+The [third table](csv/wheels.csv) adds 178 full gameplay views from 75 new pages across 31 source hosts. These bring the RDR2 set to 526 images with 35 open wheels. The first two runs use only the original tables, so their results remain reproducible.
+
+| Additional images | Open wheel | Other screens | Total |
+| --- | ---: | ---: | ---: |
+| Training | 8 | 44 | 52 |
+| Validation | 2 | 13 | 15 |
+| Test | 14 | 97 | 111 |
+
+Gamepressure and GamingPH supply the new training pages. LaRevueD'Geek, RDR2.org and GosuNoob supply validation. All other new hosts are reserved for testing. The split keeps a whole source host together. The original source tables and the new table have no common pages. The [data checks](../gameplay/data.py) compare near-identical frames and check file hashes across all three tables.
+
+Compare [a full wheel in town](images/wheel-b030.jpg), [a dark scene](images/wheel-d096.jpg), [a different UI language](images/wheel-a069.jpg), [a fishing overlay](images/wheel-c074.jpg), [a guide with markings](images/wheel-g010.jpg) and [a rectangular inventory](images/wheel-g034.jpg). The dataset preserves visible markings and watermarks. The `trim` column records the video preview bars removed from each horizontal edge. A frame's `page` and `image_url` columns give the exact source.

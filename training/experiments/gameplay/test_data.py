@@ -6,7 +6,7 @@ from io import BytesIO
 from PIL import Image
 import pytest
 
-from .data import GAMES, audit, load, prepare
+from .data import GAMES, audit, load, prepare, wheel_frames
 
 
 @pytest.mark.parametrize("game", GAMES)
@@ -16,7 +16,8 @@ def test_manifests_have_distinct_images_and_independent_test_publishers(game):
     assert {f.split for f in extra} == {"confirmation"}
     counts = audit(frames + extra)
     assert counts.pop("confirmation") == (85 if game == "metro_exodus" else 54)
-    assert {f.path.name for f in frames + extra} == {
+    wheel = wheel_frames() if game == "red_dead_redemption_2" else []
+    assert {f.path.name for f in frames + extra + wheel} == {
         p.name for p in frames[0].path.parent.glob("*.jpg")
     }
     assert counts == (
@@ -34,6 +35,19 @@ def test_manifests_have_distinct_images_and_independent_test_publishers(game):
         assert any(
             f.menu == "open" and f.hud == "book" and f.equipment == "unknown" for f in frames
         )
+
+
+def test_extra_wheels_are_separate_from_both_earlier_rounds():
+    original = load(GAMES[1]) + load(GAMES[1], confirmation=True)
+    wheels = wheel_frames()
+    audit(original + wheels)
+    assert len(wheels) == 178
+    publishers = {}
+    for frame in wheels:
+        assert publishers.setdefault(frame.publisher, frame.split) == frame.split
+        assert frame.page not in {f.page for f in original}
+    for split, expected in (("train", 8), ("validation", 2), ("test", 14)):
+        assert sum(f.menu == "open" and f.split == split for f in wheels) == expected
 
 
 def test_damaged_and_mixed_manifests_are_rejected():
