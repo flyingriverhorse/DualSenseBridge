@@ -17,14 +17,14 @@ Use a clean Python 3.12 environment from the repository root. No controller driv
 
 ```powershell
 python -m pip install -r .github/requirements-ci.txt -r .github/requirements-lint.txt
-python -m pip install -r training/007_first_light/cnn/requirements.txt
+python -m pip install -r training/games/007_first_light/cnn/requirements.txt
 python -m pytest -q --cov=src --cov-branch --cov-report=xml tests
 python -m pytest -q training
 ruff check --select E4,E7,E9,F src scripts tests training .github/scripts
 ruff format --check training src/detection/hud_model.py src/detection/hud_cnn.py tests/test_hud_model.py tests/test_hud_cnn.py .github/scripts
 python .github/scripts/check_file_size.py
-ty check --extra-search-path training/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
-pyrefly check --search-path . --search-path training/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
+ty check --extra-search-path training/games/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
+pyrefly check --search-path . --search-path training/games/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
 vulture src training .github/scripts --min-confidence 80 --ignore-names it,in_data,time_info,led_number,user_data
 ```
 

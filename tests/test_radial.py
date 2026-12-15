@@ -152,7 +152,7 @@ def test_busy_gameplay_does_not_count_as_a_selection_wheel(filename):
     from pathlib import Path
     from src.detection.radial import RadialDetector
 
-    screenshots = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
+    screenshots = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
     detector = RadialDetector(Feedback().override({"radial": {"enabled": True}}).radial)
     with Image.open(screenshots / filename) as frame:
         side = min(frame.size)

@@ -12,7 +12,7 @@ import pytest
 from .data import ROOT, read_grid, read_records
 
 # The game directory starts with digits. importlib supports its actual filesystem name.
-PACKAGE = "training.007_first_light.experiments"
+PACKAGE = "training.games.007_first_light.experiments"
 
 
 def test_full_inventory_and_review_material():

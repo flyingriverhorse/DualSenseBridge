@@ -12,7 +12,7 @@ from src.detection.radial import RadialDetector
 from src.games.vision import RadialMenu
 from .fixture import wheel
 
-SCREENS = Path(__file__).resolve().parents[2] / "007_first_light/cnn/screenshots"
+SCREENS = Path(__file__).resolve().parents[2] / "games/007_first_light/cnn/screenshots"
 SEED = 4511
 
 

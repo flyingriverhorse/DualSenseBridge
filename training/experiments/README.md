@@ -7,4 +7,4 @@ Use this folder to try an idea before adding it to a game profile. All commands 
 | Can the automatic detector find a drawn wheel over a busy background? | [Menu replay](radial_menu/README.md) |
 | How did the first small grayscale classifier work? | [Kernel ridge archive](kernel_ridge/README.md) |
 
-Keep shared experiments here. The [RDR2 wheel model and replay](../red_dead_redemption_2/README.md) live in that game's training folder. A comparison that only changes how the 007 model is trained belongs in [that game's experiments](../007_first_light/experiments/README.md). The [training guide](../README.md) covers setup and reusable model tools.
+Keep shared experiments here. The [RDR2 wheel model and replay](../games/red_dead_redemption_2/README.md) live in that game's training folder. A comparison that only changes how the 007 model is trained belongs in [that game's experiments](../games/007_first_light/experiments/README.md). The [training guide](../README.md) covers setup and reusable model tools.

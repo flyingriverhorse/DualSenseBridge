@@ -82,7 +82,7 @@ Use the [Python 3.12 environment](01-setup.md#set-up-python-once). Stay in the *
 
 ```powershell
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-& $python -m pip install -r training/007_first_light/cnn/requirements.txt
+& $python -m pip install -r training/games/007_first_light/cnn/requirements.txt
 $projects = Join-Path $HOME "DualSenseBridge-training"
 $project = Join-Path $projects "my_game"
 & $python guide/starter/new_project.py $project --first-person
@@ -90,7 +90,7 @@ $project = Join-Path $projects "my_game"
 
 For a game with a centered selection wheel, append `--radial-menu` to the project creation command. Both the HUD and first-person starters support this option. It enables the [automatic menu check](radial-menu.md#for-game-profile-authors) when packaging.
 
-Pick a fresh folder name for each project. Save a separate run for each training attempt. For an NVIDIA training environment use the [CUDA setup](../training/007_first_light/cnn/README.md#train-on-an-nvidia-gpu), set `$python` to that environment's Python, and use `--device cuda` below.
+Pick a fresh folder name for each project. Save a separate run for each training attempt. For an NVIDIA training environment use the [CUDA setup](../training/games/007_first_light/cnn/README.md#train-on-an-nvidia-gpu), set `$python` to that environment's Python, and use `--device cuda` below.
 
 ### 2. Choose the visible area and feedback
 
@@ -152,7 +152,7 @@ The trainer checks duplicate files and identical resized crops, even when the re
 
 ```powershell
 $run = Join-Path $projects "runs/my_game_01"
-& $python -m training.first_person $project $run --device cpu --epochs 40
+& $python -m training.experiments.first_person $project $run --device cpu --epochs 40
 Get-Content (Join-Path $run "metrics.json")
 ```
 
@@ -166,4 +166,4 @@ Check `$run/my_game/`. It should contain `profile.json` and `equipment.onnx`. Ke
 
 For a new game, copy the folder to `profiles/my_game/` next to the executable or to the repository's `profiles/` when running from source. Use a unique game ID and executable mapping. Restart the app. Check that the profile loads **Held item view** automatically. With the game in front, try the [playback checks](radial-menu.md#during-play) if the game has a wheel. Also try unseen items and empty views to check for false activations.
 
-[Training files and outputs](../training/first_person/README.md) · [Automatic feedback](../profiles/README.md) · [Training guide](README.md)
+[Training files and outputs](../training/experiments/first_person/README.md) · [Automatic feedback](../profiles/README.md) · [Training guide](README.md)

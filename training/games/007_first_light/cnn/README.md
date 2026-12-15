@@ -6,7 +6,7 @@ This folder contains the model used by DualSenseBridge 0.4.0, the 435 images it 
 
 ## Choose a starting point
 
-To repeat this run, follow the [007 worked example](../../../guide/examples/007_first_light/README.md). It rebuilds all 435 inputs and trains a separate copy under `build/`. The [file reference](../../../guide/examples/007_first_light/files.md) connects each module to its inputs and outputs. To use your own screenshots and presets, follow the [general training guide](../../../guide/README.md).
+To repeat this run, follow the [007 worked example](../../../../guide/examples/007_first_light/README.md). It rebuilds all 435 inputs and trains a separate copy under `build/`. The [file reference](../../../../guide/examples/007_first_light/files.md) connects each module to its inputs and outputs. To use your own screenshots and presets, follow the [general training guide](../../../../guide/README.md).
 
 | Your goal | What you need | Where to go |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ To repeat this run, follow the [007 worked example](../../../guide/examples/007_
 
 ## Use the built-in model
 
-**A regular player can skip every installation and training command on this page.** The app includes the [game settings](../../../profiles/007_first_light/profile.json) and the [tested ONNX model](../../../profiles/007_first_light/model.onnx).
+**A regular player can skip every installation and training command on this page.** The app includes the [game settings](../../../../profiles/007_first_light/profile.json) and the [tested ONNX model](../../../../profiles/007_first_light/model.onnx).
 
 1. Connect the controller. In DualSenseBridge, turn on **Xbox mode**.
 2. Open **Dynamic triggers** and choose `007firstlight.exe` for **007 First Light**.
@@ -30,7 +30,7 @@ To repeat this run, follow the [007 worked example](../../../guide/examples/007_
 
 **HUD icons → Capture in 5 s** is optional. Use it when you want to teach the app a personal match. A saved template takes priority over a prediction. A custom region uses personal matching only. Saving a template changes local settings and leaves the trained weights alone.
 
-The [live detector](../../../src/detection/dynamic.py) requires a known preset score of at least **0.80** on two consecutive matches. If it loses the match for about a second, it releases the temporary effect. The manual list has 24 suggestions. The model has only three feedback groups and one rejection class. [Driving and melee](../../../profiles/007_first_light/README.md) follow separate rules.
+The [live detector](../../../../src/detection/dynamic.py) requires a known preset score of at least **0.80** on two consecutive matches. If it loses the match for about a second, it releases the temporary effect. The manual list has 24 suggestions. The model has only three feedback groups and one rejection class. [Driving and melee](../../../../profiles/007_first_light/README.md) follow separate rules.
 
 ## Explore the gallery
 
@@ -60,7 +60,7 @@ $python = "build/cnn/Scripts/python.exe"
 & $python -m pip install -r training/requirements.txt pytest
 ```
 
-On Linux, use `python3.12 -m venv build/cnn` and `build/cnn/bin/python` in place of the Windows executable. The [shared requirements](../../requirements.txt) install NumPy for arrays, Pillow for image loading, OpenCV for image processing and prediction, and ONNX for model files. Pytest runs the checks. PyTorch is optional until you train.
+On Linux, use `python3.12 -m venv build/cnn` and `build/cnn/bin/python` in place of the Windows executable. The [shared requirements](../../../requirements.txt) install NumPy for arrays, Pillow for image loading, OpenCV for image processing and prediction, and ONNX for model files. Pytest runs the checks. PyTorch is optional until you train.
 
 **Already have an environment created with `uv`?** It may have no `pip` command. Use `uv pip check --python build/cnn/Scripts/python.exe` to check installed dependencies. For the CUDA environment, use `uv pip check --python build/cnn-cuda/Scripts/python.exe`. A working environment can go straight to the checks or training commands. Keep the CPU and CUDA versions of PyTorch in separate environments.
 
@@ -68,9 +68,9 @@ On Linux, use `python3.12 -m venv build/cnn` and `build/cnn/bin/python` in place
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.cnn.prepare --audit
-& $python -m training.007_first_light.cnn.evaluate
-& $python -m pytest -q training/007_first_light/cnn
+& $python -m training.games.007_first_light.cnn.prepare --audit
+& $python -m training.games.007_first_light.cnn.evaluate
+& $python -m pytest -q training/games/007_first_light/cnn
 ```
 
 - The audit should print `Verified 435 sources and inputs.` It checks the SHA-256 checksum of every original, the selected shape, its coordinates, the threshold and every PGM pixel.
@@ -82,9 +82,9 @@ $python = "build/cnn/Scripts/python.exe"
 The Portable Graymap (PGM) format stores a grayscale image as plain numbers. Try the same frame the gallery uses. Pick a fresh output filename if you have run this before.
 
 ```powershell
-& $python -m training.007_first_light.cnn.prepare training/007_first_light/cnn/screenshots/qd03-106.jpg --output build/qd03-106.pgm
+& $python -m training.games.007_first_light.cnn.prepare training/games/007_first_light/cnn/screenshots/qd03-106.jpg --output build/qd03-106.pgm
 Get-Content build/qd03-106.pgm -TotalCount 3
-Get-FileHash build/qd03-106.pgm, training/007_first_light/cnn/images/qd03-106.pgm
+Get-FileHash build/qd03-106.pgm, training/games/007_first_light/cnn/images/qd03-106.pgm
 ```
 
 The hashes should match. The script prints `x=858, y=502, width=113, height=37, threshold=190`. The file starts with the following three lines.
@@ -103,7 +103,7 @@ P2
 
 ### 1. Find a single shape
 
-[config.json](config.json) defines the search region as fractions of the game window. Start at 70% of the width and 76% of the height. Search a rectangle 28% wide and 23% high. The same [image processing functions](../../../src/detection/hud_cnn.py) are used when preparing the data and when playing.
+[config.json](config.json) defines the search region as fractions of the game window. Start at 70% of the width and 76% of the height. Search a rectangle 28% wide and 23% high. The same [image processing functions](../../../../src/detection/hud_cnn.py) are used when preparing the data and when playing.
 
 The extractor takes the lowest of the three color channels at each pixel. This favors light neutral shapes over bright colored effects. It tries a threshold of 190 first, then 130 and 100 if necessary. At each level it groups touching pixels into shapes and checks their size, position, proportions and how much of the bounding box they fill.
 
@@ -147,8 +147,8 @@ For the reference run, install the CPU package in the shared environment created
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m pip install -r training/007_first_light/cnn/requirements.txt
-& $python -m training.007_first_light.cnn.train --device cpu
+& $python -m pip install -r training/games/007_first_light/cnn/requirements.txt
+& $python -m training.games.007_first_light.cnn.train --device cpu
 ```
 
 Leaving out `--device cpu` selects the same CPU run. It replaces [model.onnx](model.onnx) and [history.json](history.json) in this folder. Run it in a clean working copy if you want to compare changes. The model under `profiles/` stays unchanged. Evaluation, refreshing the gallery and copying a selected model are separate steps.
@@ -166,7 +166,7 @@ nvidia-smi
 py -3.12 -m venv build/cnn-cuda
 $gpu = "build/cnn-cuda/Scripts/python.exe"
 & $gpu -m pip install -r training/requirements.txt pytest
-& $gpu -m pip install -r training/007_first_light/cnn/requirements-cuda.txt
+& $gpu -m pip install -r training/games/007_first_light/cnn/requirements-cuda.txt
 ```
 
 ### Verify the device and train
@@ -176,8 +176,8 @@ If the GPU environment is already installed, start here.
 ```powershell
 $gpu = "build/cnn-cuda/Scripts/python.exe"
 & $gpu -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"
-& $gpu -m training.007_first_light.cnn.train --device cuda
-& $gpu -m training.007_first_light.cnn.evaluate --model training/007_first_light/experiments/cuda/model.onnx
+& $gpu -m training.games.007_first_light.cnn.train --device cuda
+& $gpu -m training.games.007_first_light.cnn.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx
 ```
 
 Look for `True` and the name of the GPU. If CUDA is unavailable, the training command stops with an explanation. The selected device is explicit. Omitting `--device cuda` selects the CPU path, even inside a CUDA environment.
@@ -227,8 +227,8 @@ To evaluate a model from a different folder, pass `--model`. The dataset, class 
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.cnn.evaluate --model profiles/007_first_light/model.onnx
-& $python -m training.007_first_light.cnn.evaluate --model training/007_first_light/experiments/cuda/model.onnx --write
+& $python -m training.games.007_first_light.cnn.evaluate --model profiles/007_first_light/model.onnx
+& $python -m training.games.007_first_light.cnn.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx --write
 ```
 
 With `--write`, an export named `model.onnx` gets a sibling `metrics.json`. A custom filename such as `trial.onnx` gets `trial.metrics.json`. Avoid writing a report into the app profile. Use the validation split to make design choices and reserve the test split for reporting a selected candidate.
@@ -239,15 +239,15 @@ The **training folder** stores the reproducible run. The **game profile** suppli
 
 | Location | Purpose |
 | --- | --- |
-| `training/007_first_light/cnn/model.onnx` | Selected training export used by evaluation and the gallery |
-| `training/007_first_light/experiments/cuda/model.onnx` | Separate GPU-trained candidate |
+| `training/games/007_first_light/cnn/model.onnx` | Selected training export used by evaluation and the gallery |
+| `training/games/007_first_light/experiments/cuda/model.onnx` | Separate GPU-trained candidate |
 | `profiles/007_first_light/profile.json` and `model.onnx` | Files loaded from source and included in a new app build |
 | `profiles/007_first_light/` beside `DualSenseBridge.exe` | External game folder that takes priority over the bundled 007 folder |
 | `%APPDATA%\DualSenseBridge\profiles\007firstlight.exe\` | Personal settings and templates, accessible through **Open folder** in the app |
 
 ### Try a candidate with a portable copy
 
-Use a separate copy of the portable app in a writable folder. Quit the app from the tray first. Keep a backup of any existing external 007 folder. Match the filename, image size, class order and region in [profile.json](../../../profiles/007_first_light/profile.json). Its `hud.classifier` must be `cnn`. A standalone `config.json` cannot replace the game profile.
+Use a separate copy of the portable app in a writable folder. Quit the app from the tray first. Keep a backup of any existing external 007 folder. Match the filename, image size, class order and region in [profile.json](../../../../profiles/007_first_light/profile.json). Its `hud.classifier` must be `cnn`. A standalone `config.json` cannot replace the game profile.
 
 ```text
 DualSenseBridge.exe
@@ -266,7 +266,7 @@ if (-not (Test-Path "$app/DualSenseBridge.exe")) { throw "Choose your portable a
 if (Test-Path $target) { throw "Back up the existing 007 folder and choose a fresh target." }
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -LiteralPath profiles/007_first_light/profile.json -Destination $target
-Copy-Item -LiteralPath training/007_first_light/experiments/cuda/model.onnx -Destination $target
+Copy-Item -LiteralPath training/games/007_first_light/experiments/cuda/model.onnx -Destination $target
 Get-FileHash "$target/model.onnx"
 ```
 
@@ -278,22 +278,22 @@ This is a maintainer step. Use it after reviewing a new [training history](histo
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.cnn.prepare --audit
-& $python -m training.007_first_light.cnn.evaluate
-& $python -m training.007_first_light.experiments.compare
+& $python -m training.games.007_first_light.cnn.prepare --audit
+& $python -m training.games.007_first_light.cnn.evaluate
+& $python -m training.games.007_first_light.experiments.compare
 ```
 
 Review those results before changing the profile. The following commands refresh tracked reports, the local gallery and the model in the source profile.
 
 ```powershell
-& $python -m training.007_first_light.cnn.evaluate --write
-& $python -m training.007_first_light.experiments.compare --write
-& $python -m training.007_first_light.cnn.make_gallery
-Copy-Item -LiteralPath training/007_first_light/cnn/model.onnx -Destination profiles/007_first_light/model.onnx
+& $python -m training.games.007_first_light.cnn.evaluate --write
+& $python -m training.games.007_first_light.experiments.compare --write
+& $python -m training.games.007_first_light.cnn.make_gallery
+Copy-Item -LiteralPath training/games/007_first_light/cnn/model.onnx -Destination profiles/007_first_light/model.onnx
 & $python -m pytest -q training tests
 ```
 
-The tests compare the game model with the training export byte for byte. They also check the region and ordered classes. Update the documented results and preview if they changed. Follow the [desktop build instructions](../../../README.md) to create a new executable with [scripts/build.bat](../../../scripts/build.bat). The desktop build uses the app environment. The training environments, screenshots and review sheets stay outside the package.
+The tests compare the game model with the training export byte for byte. They also check the region and ordered classes. Update the documented results and preview if they changed. Follow the [desktop build instructions](../../../../README.md) to create a new executable with [scripts/build.bat](../../../../scripts/build.bat). The desktop build uses the app environment. The training environments, screenshots and review sheets stay outside the package.
 
 ## Prepare the gallery for GitHub Pages
 
@@ -301,7 +301,7 @@ For a standalone copy, run this from the repository root using the shared Python
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.cnn.make_gallery --pages dist/007-gallery
+& $python -m training.games.007_first_light.cnn.make_gallery --pages dist/007-gallery
 ```
 
 This command checks the saved report, verifies the source images and rebuilds the predictions. It places `index.html` and `.nojekyll` at the site root. The output also contains `gallery/` with the scripts and styles, 435 screenshots, 435 PGM files, `csv/samples.csv` and `metrics.json`. It leaves out the raw cache, excluded frames, Python code, profiles and model weights.
@@ -335,7 +335,7 @@ Use the links below when you want to inspect or change a specific step.
 | [prepare.py](prepare.py) | Finds one shape, writes a new PGM or checks every original against its saved input. |
 | [train.py](train.py) | Defines the CNN, prepares batches, trains on the chosen device and keeps the best validation epoch. |
 | [export.py](export.py) | Converts supported layers to ONNX and compares scores and decisions with OpenCV before saving. Called by the trainer. |
-| [Shared graph builder](../../onnx_graph.py) | Defines the ONNX layers used by the icon trainer and preserves the input name and shape expected by the app. |
+| [Shared graph builder](../../../onnx_graph.py) | Defines the ONNX layers used by the icon trainer and preserves the input name and shape expected by the app. |
 | [requirements.txt](requirements.txt) | CPU build of PyTorch for the reference run. |
 | [requirements-cuda.txt](requirements-cuda.txt) | Alternative PyTorch build for NVIDIA CUDA training in a separate environment. |
 
@@ -361,9 +361,9 @@ Use the links below when you want to inspect or change a specific step.
 | [test_data.py](test_data.py) | Checks source integrity, split separation, paths, input reproduction and difficult crops. |
 | [test_training.py](test_training.py) | Tests training, device selection, export agreement, evaluation and the model in the game profile. |
 | [test_artifacts.py](test_artifacts.py) | Checks the experimental records, offline source parsing, gallery inputs, predictions and static site contents. |
-| [src/detection/hud_cnn.py](../../../src/detection/hud_cnn.py) | Shared crop selection, scaling, OpenCV inference and the 0.80 decision rule. |
-| [src/detection/dynamic.py](../../../src/detection/dynamic.py) | Applies saved templates, chooses the detector and tracks matches across frames. |
-| [src/games/bridge_profiles.py](../../../src/games/bridge_profiles.py) | Finds installed game profiles and overrides next to the executable. |
+| [src/detection/hud_cnn.py](../../../../src/detection/hud_cnn.py) | Shared crop selection, scaling, OpenCV inference and the 0.80 decision rule. |
+| [src/detection/dynamic.py](../../../../src/detection/dynamic.py) | Applies saved templates, chooses the detector and tracks matches across frames. |
+| [src/games/bridge_profiles.py](../../../../src/games/bridge_profiles.py) | Finds installed game profiles and overrides next to the executable. |
 | [experiments/](../experiments/README.md) | Keeps the data collection tools, review sheets and alternative models outside this folder. |
 
 ## Troubleshooting

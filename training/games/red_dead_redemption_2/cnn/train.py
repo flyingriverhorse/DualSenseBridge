@@ -17,7 +17,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from src.detection.scene_cnn import SceneModel, decode, prepare_rgb
-from training.first_person.data import read_crop
+from training.experiments.first_person.data import read_crop
 from training.onnx_graph import classifier_graph
 
 from .data import Frame, LABELS, ROOT, load

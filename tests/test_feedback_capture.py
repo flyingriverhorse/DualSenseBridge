@@ -61,7 +61,7 @@ def test_personal_hud_opt_out_never_loads_its_model_or_templates(monkeypatch, tm
 @pytest.mark.parametrize("pedal_required", [True, False])
 def test_real_chase_frames_trigger_driving_without_an_icon_region(monkeypatch, tmp_path, pedal_required):
     """Replay the same center squares as Windows capture, using the shipped NanoDet weights."""
-    root = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
+    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
     frames = iter(["qd10-068.jpg", "qd10-069.jpg", None, None])
 
     def replay(screen, exe, region=None, *, center=False):

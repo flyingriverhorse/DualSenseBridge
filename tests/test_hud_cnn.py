@@ -62,7 +62,7 @@ def test_recorded_screenshots_reproduce_app_decisions(tmp_path):
     from src.detection.dynamic import Detector, Pack, bounds
 
     root = Path(__file__).resolve().parents[1]
-    training = root / "training/007_first_light/cnn"
+    training = root / "training/games/007_first_light/cnn"
     game = root / "profiles/007_first_light/profile.json"
     pack = Pack(tmp_path, "007firstlight.exe", game)
     detector = Detector(pack)

@@ -75,7 +75,7 @@ For menus with uneven or missing outlines, a profile author can include a truste
 
 Use this block under `detection.radial`. Leave out `reference` when using a model. The default region is a centered square. The model accepts one RGB image divided by 255, in channel-first order. It must output two logits in the order **open, closed**. Use the same input width, height, region and threshold used in evaluation. The model's default threshold is 0.85. It can only pause item recognition. The separate HUD or first-person model still determines the item after the menu closes.
 
-The [RDR2 wheel replay](../training/red_dead_redemption_2/cnn/README.md) includes screenshots, the original training settings and a test for cropped windows. Test the overlay against inventory pages and full-screen maps as well as gameplay.
+The [RDR2 wheel replay](../training/games/red_dead_redemption_2/cnn/README.md) includes screenshots, the original training settings and a test for cropped windows. Test the overlay against inventory pages and full-screen maps as well as gameplay.
 
 ### Track a highlighted direction
 

@@ -42,7 +42,7 @@ def project(tmp_path: Path) -> Path:
 
 
 def test_new_workspace_and_input_checks(project: Path) -> None:
-    from training.first_person.data import load
+    from training.experiments.first_person.data import load
 
     assert not list(project.rglob("*.pgm"))
     assert not list(project.rglob("*.py"))
@@ -65,7 +65,7 @@ def test_new_workspace_and_input_checks(project: Path) -> None:
 
 
 def test_one_color_crop_cannot_leak_across_different_full_screenshots(project: Path) -> None:
-    from training.first_person.data import load
+    from training.experiments.first_person.data import load
 
     with Image.open(project / "screenshots/view_0_1_0.png") as original:
         original.putpixel((0, 0), (1, 2, 3))
@@ -80,7 +80,7 @@ def test_export_and_replay_through_the_app(tmp_path: Path, project: Path) -> Non
     from src.detection.equipment import EquipmentDetector
     from src.detection.manager import DetectionManager
     from scripts.demo_visuals import open_wheel
-    from training.first_person.train import train
+    from training.experiments.first_person.train import train
 
     destination = tmp_path / "practice_run"
     train(project, destination, epochs=25, device="cpu")

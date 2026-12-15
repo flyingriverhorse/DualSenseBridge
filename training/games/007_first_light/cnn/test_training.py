@@ -51,7 +51,7 @@ def test_torch_can_train_and_export_to_opencv(tmp_path):
 def test_delivered_onnx_matches_frozen_report_and_profile():
     """Use only the checked-in model and PGMs, independent of PyTorch and network access."""
     hud, _ = configuration(ROOT)
-    profile = ROOT.parents[2] / "profiles" / ROOT.parent.name
+    profile = ROOT.parents[3] / "profiles" / ROOT.parent.name
     settings = json.loads((profile / "profile.json").read_text(encoding="utf-8"))["hud"]
     assert settings["classifier"] == "cnn"
     assert hud["region"] == settings["region"] and hud["classes"] == settings["classes"]

@@ -387,7 +387,7 @@ def test_bad_hud_does_not_break_refresh(tmp_path):
 def game_crop(filename, region):
     """Use a real screenshot cropped at the same bounds as the Windows capture."""
     from src.detection.dynamic import bounds
-    root = Path(__file__).resolve().parents[1] / "training/007_first_light/cnn/screenshots"
+    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
     with Image.open(root / filename) as frame:
         x, y, w, h = bounds((0, 0, *frame.size), region)
         return frame.crop((x, y, x + w, y + h)).convert("RGB")

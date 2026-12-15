@@ -6,12 +6,12 @@ DualSenseBridge loads packaged ONNX models from [game profile folders](../profil
 
 | Game | What the model reads | Training data and code |
 | --- | --- | --- |
-| [007 First Light](007_first_light/README.md) | Active HUD icon | [CNN guide](007_first_light/cnn/README.md) · [Screenshots](007_first_light/cnn/screenshots/) |
-| [Red Dead Redemption 2](red_dead_redemption_2/README.md) | Wheel visibility, followed by a separate marker check | [CNN guide](red_dead_redemption_2/cnn/README.md) · [Screenshots](red_dead_redemption_2/cnn/screenshots/) |
+| [007 First Light](games/007_first_light/README.md) | Active HUD icon | [CNN guide](games/007_first_light/cnn/README.md) · [Screenshots](games/007_first_light/cnn/screenshots/) |
+| [Red Dead Redemption 2](games/red_dead_redemption_2/README.md) | Wheel visibility, followed by a separate marker check | [CNN guide](games/red_dead_redemption_2/cnn/README.md) · [Screenshots](games/red_dead_redemption_2/cnn/screenshots/) |
 
 ## Train a model for your own game
 
-For games without a stable HUD icon, follow the [first-person RGB guide](../guide/first-person.md). Its [trainer and file reference](first_person/README.md) use the same session labels as the HUD project and keep color and texture. Both trainers use the [shared ONNX graph builder](onnx_graph.py).
+For games without a stable HUD icon, follow the [first-person RGB guide](../guide/first-person.md). Its [trainer and file reference](experiments/first_person/README.md) use the same session labels as the HUD project and keep color and texture. Both trainers use the [shared ONNX graph builder](onnx_graph.py).
 
 Follow the [step-by-step guide](../guide/README.md) to create a separate project, label local screenshots, split by session, prepare grayscale inputs and export a profile for your game. [Preview the extracted shapes](../guide/03-prepare-images.md) before collecting a large dataset.
 
@@ -26,11 +26,11 @@ See the [experiment index](experiments/README.md) for screen detection checks th
 | Task | Guide |
 | --- | --- |
 | Rebuild the recorded dataset and train a practice copy | [Worked example](../guide/examples/007_first_light/README.md) |
-| Use the built-in model, follow one image or view the diagram | [007 First Light overview](007_first_light/README.md) |
-| Inspect the reviewed examples and errors | [Offline gallery](007_first_light/cnn/gallery/index.html) · [Preview](007_first_light/cnn/gallery/preview.png) |
-| Look up labels, crop coordinates, checksums and sources | [CSV guide](007_first_light/cnn/csv/README.md) |
-| Train with PyTorch, evaluate in OpenCV or install the export | [CNN user guide](007_first_light/cnn/README.md) |
-| Compare extraction passes, augmentation and GPU training | [007 experiments](007_first_light/experiments/README.md) |
+| Use the built-in model, follow one image or view the diagram | [007 First Light overview](games/007_first_light/README.md) |
+| Inspect the reviewed examples and errors | [Offline gallery](games/007_first_light/cnn/gallery/index.html) · [Preview](games/007_first_light/cnn/gallery/preview.png) |
+| Look up labels, crop coordinates, checksums and sources | [CSV guide](games/007_first_light/cnn/csv/README.md) |
+| Train with PyTorch, evaluate in OpenCV or install the export | [CNN user guide](games/007_first_light/cnn/README.md) |
+| Compare extraction passes, augmentation and GPU training | [007 experiments](games/007_first_light/experiments/README.md) |
 | Revisit the original 6 × 4 input experiment | [Kernel ridge archive](experiments/kernel_ridge/README.md) |
 
 The selected CNN uses 435 reviewed screenshots and the matching 40 × 20 grayscale inputs. The [vehicle detector](../profiles/_models/README.md) uses separate weights. Melee feedback follows controller input.
@@ -43,9 +43,9 @@ Run these PowerShell commands from the repository root in a fresh checkout. For 
 py -3.12 -m venv build/cnn
 $python = "build/cnn/Scripts/python.exe"
 & $python -m pip install -r training/requirements.txt pytest
-& $python -m training.007_first_light.cnn.prepare --audit
-& $python -m training.007_first_light.cnn.evaluate
-& $python -m training.red_dead_redemption_2.cnn.replay
+& $python -m training.games.007_first_light.cnn.prepare --audit
+& $python -m training.games.007_first_light.cnn.evaluate
+& $python -m training.games.red_dead_redemption_2.cnn.replay
 & $python -m training.experiments.kernel_ridge.train 007_first_light --check
 & $python -m pytest -q training
 ```
@@ -54,10 +54,10 @@ On Linux use `python3.12 -m venv build/cnn` and `build/cnn/bin/python`. The save
 
 ## Choose a training device
 
-- [CPU setup](007_first_light/cnn/README.md#train-on-cpu) reproduces the selected model and enables the training tests. The automated checks use this environment.
-- [NVIDIA CUDA setup](007_first_light/cnn/README.md#train-on-an-nvidia-gpu) uses a separate environment and saves its own model in `007_first_light/experiments/cuda/`.
+- [CPU setup](games/007_first_light/cnn/README.md#train-on-cpu) reproduces the selected model and enables the training tests. The automated checks use this environment.
+- [NVIDIA CUDA setup](games/007_first_light/cnn/README.md#train-on-an-nvidia-gpu) uses a separate environment and saves its own model in `games/007_first_light/experiments/cuda/`.
 
-Training leaves the game profile alone. Follow the [installation guide](007_first_light/cnn/README.md#install-a-model) to try a candidate or prepare a release. To share the annotated images separately, [build a static gallery](007_first_light/cnn/README.md#prepare-the-gallery-for-github-pages).
+Training leaves the game profile alone. Follow the [installation guide](games/007_first_light/cnn/README.md#install-a-model) to try a candidate or prepare a release. To share the annotated images separately, [build a static gallery](games/007_first_light/cnn/README.md#prepare-the-gallery-for-github-pages).
 
 ## Data handling
 

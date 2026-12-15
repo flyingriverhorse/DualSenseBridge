@@ -2,7 +2,7 @@
 
 [007 overview](../README.md) · [Selected CNN and installation](../cnn/README.md) · [Dataset records](../cnn/csv/README.md) · [Sample gallery](../cnn/gallery/index.html)
 
-Use this folder to see **why the current model was chosen** and to repeat the checks. The desktop app gets its model from the [game profile](../../../profiles/007_first_light/README.md). Nothing in this folder is loaded while you play.
+Use this folder to see **why the current model was chosen** and to repeat the checks. The desktop app gets its model from the [game profile](../../../../profiles/007_first_light/README.md). Nothing in this folder is loaded while you play.
 
 ## What was tried?
 
@@ -39,9 +39,9 @@ The commands below read the saved data and reports. They work with a clean check
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.experiments.collection.cnn_collect
-& $python -m training.007_first_light.experiments.extraction.curate
-& $python -m training.007_first_light.experiments.compare
+& $python -m training.games.007_first_light.experiments.collection.cnn_collect
+& $python -m training.games.007_first_light.experiments.extraction.curate
+& $python -m training.games.007_first_light.experiments.compare
 ```
 
 Expect **465 verified originals**, **435 distinct grids**, **27 near duplicates** and the two comparison rows below. The three ambiguous candidates were set aside before duplicate checking.
@@ -66,7 +66,7 @@ The first number is the count of correct predictions on 90 original validation i
 | [cuda/](cuda/) | [GPU-trained model](cuda/model.onnx), [device and training log](cuda/history.json) and [OpenCV evaluation](cuda/metrics.json). |
 | `cuda_no_augmentation/` | Optional output of `train --device cuda --control`. Created only when that combination is run. |
 | [../cnn/](../cnn/README.md) | The shared dataset, selected model and ordinary training commands. |
-| [Earlier kernel ridge archive](../../experiments/kernel_ridge/README.md) | The older experiment with 6 × 4 inputs. It has its own code, data and export. |
+| [Earlier kernel ridge archive](../../../experiments/kernel_ridge/README.md) | The older experiment with 6 × 4 inputs. It has its own code, data and export. |
 
 ## Collect and check the sources
 
@@ -91,7 +91,7 @@ The `cnn_` prefix comes from the original collection work. Most of these files a
 To inspect a guide you saved yourself, replace the example path with the path to your HTML file. The command prints possible links. It leaves the dataset and labels unchanged.
 
 ```powershell
-& $python -m training.007_first_light.experiments.collection.cnn_plus "path/to/saved-guide.html"
+& $python -m training.games.007_first_light.experiments.collection.cnn_plus "path/to/saved-guide.html"
 ```
 
 ### What is available offline?
@@ -106,13 +106,13 @@ To inspect a guide you saved yourself, replace the example path with the path to
 By default `cnn_collect` checks the first two folders. If the optional cache is present, include it with the following command.
 
 ```powershell
-& $python -m training.007_first_light.experiments.collection.cnn_collect --all
+& $python -m training.games.007_first_light.experiments.collection.cnn_collect --all
 ```
 
 **Optional network step.** Only use this command if you need the full screening replay and are allowed to retrieve the source images. It can download up to 1,550 missing raw images. Normal training, evaluation and gallery export work without this cache.
 
 ```powershell
-& $python -m training.007_first_light.experiments.collection.cnn_collect --restore-raw
+& $python -m training.games.007_first_light.experiments.collection.cnn_collect --restore-raw
 ```
 
 The restore command uses the recorded HTTPS URLs, rejects redirects and checks each file against the original hash. An unavailable or changed source can stop the replay. Keep the original inventory intact so that a different image cannot silently take the place of the old one.
@@ -163,10 +163,10 @@ Choose a fresh output directory under `build/` so the archived sheets remain unc
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.experiments.extraction.cnn_check_labels --output build/review/labels.png
-& $python -m training.007_first_light.experiments.extraction.cnn_check_labels qd03-106 pp-085 --output build/review/pair.png
-& $python -m training.007_first_light.experiments.extraction.cnn_scanv2 --output build/review/subset
-& $python -m training.007_first_light.experiments.extraction.curate
+& $python -m training.games.007_first_light.experiments.extraction.cnn_check_labels --output build/review/labels.png
+& $python -m training.games.007_first_light.experiments.extraction.cnn_check_labels qd03-106 pp-085 --output build/review/pair.png
+& $python -m training.games.007_first_light.experiments.extraction.cnn_scanv2 --output build/review/subset
+& $python -m training.games.007_first_light.experiments.extraction.curate
 ```
 
 Open `build/review/pair.png` to see two examples side by side. The default v2 command examines the 465 saved candidates only. On that subset, v1 finds 151 candidates and v2 finds 465. The subset is already filtered by v2, so use the full inventory for a fair comparison.
@@ -174,9 +174,9 @@ Open `build/review/pair.png` to see two examples side by side. The default v2 co
 To repeat the full runs, first verify the optional `raw/` cache with `cnn_collect --all`. Then run the following commands.
 
 ```powershell
-& $python -m training.007_first_light.experiments.extraction.cnn_scanv2 --all --output build/review/v2
-& $python -m training.007_first_light.experiments.extraction.cnn_scan --output build/review/v1
-& $python -m training.007_first_light.experiments.extraction.cnn_hud_review --output build/review/missed
+& $python -m training.games.007_first_light.experiments.extraction.cnn_scanv2 --all --output build/review/v2
+& $python -m training.games.007_first_light.experiments.extraction.cnn_scan --output build/review/v1
+& $python -m training.games.007_first_light.experiments.extraction.cnn_hud_review --output build/review/missed
 ```
 
 Compare `build/review/v2/counts.json` with [the full recorded result](extraction/counts.json). The original v1 command should report 142 candidates. The HUD review should report 142 hits and 1,338 misses.
@@ -186,7 +186,7 @@ Compare `build/review/v2/counts.json` with [the full recorded result](extraction
 This optional helper is for an existing directory of original images using the filenames in the inventory. It reads from one folder and copies verified files to another. Replace the first path with your local cache.
 
 ```powershell
-& $python -m training.007_first_light.experiments.extraction.export_frames "path/to/flat-cache" build/review/restored
+& $python -m training.games.007_first_light.experiments.extraction.export_frames "path/to/flat-cache" build/review/restored
 ```
 
 The default writes 435 files to `restored/screenshots/` and 30 to `restored/review/`. Add `--all` if your cache contains all 2,015 files and you also want `restored/raw/`. The other scripts still read from the standard `../cnn/` folders.
@@ -220,15 +220,15 @@ To read the two existing exports, just run `experiments.compare`. To rebuild the
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m pip install -r training/007_first_light/cnn/requirements.txt
-& $python -m training.007_first_light.cnn.train --device cpu --control
-& $python -m training.007_first_light.experiments.compare
+& $python -m pip install -r training/games/007_first_light/cnn/requirements.txt
+& $python -m training.games.007_first_light.cnn.train --device cpu --control
+& $python -m training.games.007_first_light.experiments.compare
 ```
 
 The training command replaces `no_augmentation/model.onnx` and `no_augmentation/history.json`. The comparison prints results without changing the saved report. After reviewing them, you can refresh the tracked report explicitly.
 
 ```powershell
-& $python -m training.007_first_light.experiments.compare --write
+& $python -m training.games.007_first_light.experiments.compare --write
 ```
 
 The comparison checks the model hashes in both histories and reads only validation grids. It does not choose between runs by looking at test scores. If a history is stale, restore the matching pair of files or repeat that run before comparing again.
@@ -257,7 +257,7 @@ The original CPU run remains the selected release model. The GPU experiment used
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.007_first_light.cnn.evaluate --model training/007_first_light/experiments/cuda/model.onnx
+& $python -m training.games.007_first_light.cnn.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx
 ```
 
 ### Repeat the training on an NVIDIA GPU
@@ -266,8 +266,8 @@ First follow [the separate CUDA setup](../cnn/README.md#train-on-an-nvidia-gpu).
 
 ```powershell
 $gpu = "build/cnn-cuda/Scripts/python.exe"
-& $gpu -m training.007_first_light.cnn.train --device cuda
-& $gpu -m training.007_first_light.cnn.evaluate --model training/007_first_light/experiments/cuda/model.onnx --write
+& $gpu -m training.games.007_first_light.cnn.train --device cuda
+& $gpu -m training.games.007_first_light.cnn.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx --write
 ```
 
 The training command replaces the weights and history under `cuda/`. The evaluation command refreshes `cuda/metrics.json`. The GPU model stays separate from the selected reference and the profile. For an optional GPU control run, combine `--device cuda` with `--control`. That writes to `cuda_no_augmentation/`. The saved `compare.py` comparison always reads the selected model and the CPU control.
@@ -292,7 +292,7 @@ If you want to test new weights in the desktop app, follow [Install a model](../
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m pytest -q training/007_first_light/cnn/test_data.py training/007_first_light/cnn/test_artifacts.py training/007_first_light/cnn/test_training.py
+& $python -m pytest -q training/games/007_first_light/cnn/test_data.py training/games/007_first_light/cnn/test_artifacts.py training/games/007_first_light/cnn/test_training.py
 ```
 
 If a check fails, start with the first filename in the message. A source checksum points to changed original bytes. A PGM mismatch points to the extraction step or a changed grid. A stale training history points to weights and a log from different runs. Keep the saved evidence until you know which step changed.

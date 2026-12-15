@@ -13,7 +13,7 @@ DualSenseBridge 0.4.0 watches a small part of the game window. When the active i
 
 ## Use the model in the game
 
-The Windows app already contains the [007 profile](../../profiles/007_first_light/README.md) and its model. You can skip Python, training and manual capture.
+The Windows app already contains the [007 profile](../../../profiles/007_first_light/README.md) and its model. You can skip Python, training and manual capture.
 
 1. Connect a DualSense, start DualSenseBridge and enable **Xbox mode**.
 2. Open **Dynamic triggers**. Choose `007firstlight.exe` for **007 First Light** if it is not already selected.
@@ -24,7 +24,7 @@ Two consecutive matches with a score of at least **0.80** select a preset. After
 
 **If nothing changes**, first check that the game is in front, Xbox mode is on and the icon is visible. Personal templates take priority. A custom capture area uses your saved templates and bypasses the built-in CNN. **Capture in 5 s** and **Save item** are for personal corrections. They do not train the network. The [CNN guide](cnn/README.md#troubleshooting) covers common problems.
 
-Driving uses a separate [NanoDet model](../../profiles/_models/README.md) and can work without pedal input. The optional Square / Xbox X button rule uses press duration for melee feedback. The CNN does not learn either action. During a tutorial with no active item icon, there may be no CNN match at all.
+Driving uses a separate [NanoDet model](../../../profiles/_models/README.md) and can work without pedal input. The optional Square / Xbox X button rule uses press duration for melee feedback. The CNN does not learn either action. During a tutorial with no active item icon, there may be no CNN match at all.
 
 ## Follow one screenshot
 
@@ -79,19 +79,19 @@ Only one test example belongs to the Heavy group. This test begins with selected
 | [cnn/gallery/](cnn/gallery/index.html) | The local viewer and saved predictions. [Build a static copy](cnn/README.md#prepare-the-gallery-for-github-pages) for hosting. |
 | [experiments/](experiments/README.md) | Collection tools, comparison sheets, the control run and the CUDA run |
 | [diagrams/](diagrams/) | The SVG above and its editable source |
-| [profiles/007_first_light/](../../profiles/007_first_light/) | The profile and model that the desktop app loads |
+| [profiles/007_first_light/](../../../profiles/007_first_light/) | The profile and model that the desktop app loads |
 
 ## Where the older 6 × 4 images came from
 
-The [earlier kernel ridge experiment](../experiments/kernel_ridge/README.md) converted six sets of numeric measurements from the first profile to PGM files. The original filenames were missing. The CNN data now records a source and crop for every accepted image.
+The [earlier kernel ridge experiment](../../experiments/kernel_ridge/README.md) converted six sets of numeric measurements from the first profile to PGM files. The original filenames were missing. The CNN data now records a source and crop for every accepted image.
 
 Running the old extractor over 2,015 sources produced 153 candidates. We compared the 24 cell values and aspect ratio rounded to two decimal places. Three measurements could be reproduced exactly.
 
 | Earlier input | Frame that reproduced its values and ratio |
 | --- | --- |
-| [semi_02.pgm](../experiments/kernel_ridge/007_first_light/images/semi_02.pgm) | [qd10-078.jpg](cnn/screenshots/qd10-078.jpg) |
-| [auto_01.pgm](../experiments/kernel_ridge/007_first_light/images/auto_01.pgm) | [qd10-008.jpg](cnn/screenshots/qd10-008.jpg) |
-| [heavy_01.pgm](../experiments/kernel_ridge/007_first_light/images/heavy_01.pgm) | [iface-002.png](cnn/screenshots/iface-002.png) |
+| [semi_02.pgm](../../experiments/kernel_ridge/007_first_light/images/semi_02.pgm) | [qd10-078.jpg](cnn/screenshots/qd10-078.jpg) |
+| [auto_01.pgm](../../experiments/kernel_ridge/007_first_light/images/auto_01.pgm) | [qd10-008.jpg](cnn/screenshots/qd10-008.jpg) |
+| [heavy_01.pgm](../../experiments/kernel_ridge/007_first_light/images/heavy_01.pgm) | [iface-002.png](cnn/screenshots/iface-002.png) |
 
 Different frames can show the same shape, so the exact original screenshots remain uncertain. Two more grids had matching cell values with different ratios. [pp-089.jpg](cnn/screenshots/pp-089.jpg) measured 2.42 against 2.48 for `semi_03.pgm`. [qd10-040.jpg](cnn/screenshots/qd10-040.jpg) measured 1.21 against 1.25 for `semi_01.pgm`. No complete match was found for `auto_02.pgm`.
 
