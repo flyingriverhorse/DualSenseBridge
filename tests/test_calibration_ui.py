@@ -104,3 +104,19 @@ def test_no_input_is_required_by_the_default_visual_modes(tab):
     tab.options.driving_check.invoke()
     assert not tab.options.pedal.get()
     assert not tab.load("personal.exe").feedback.drive_requires_pedal
+
+
+def test_closed_radial_dialog_releases_color_and_angle_listeners(tab):
+    """No Tcl trace may keep the full game tab and captured reference alive."""
+    import gc
+    import weakref
+
+    editor = tab.configure_visual("radial")
+    editor.use_crop(wheel(3), (.1, .1, .8, .8))
+    ref = weakref.ref(editor)
+    assert editor.angle.trace_info() and editor.color.trace_info()
+    editor.destroy()
+    assert not editor.angle.trace_info() and not editor.color.trace_info()
+    del editor
+    gc.collect()
+    assert ref() is None

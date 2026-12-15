@@ -37,7 +37,7 @@ class RadialDialog(VisualDialog):
         count.bind("<<ComboboxSelected>>", self.resize)
         ttk.Label(row, text="Slot 1 angle (°)").pack(side="left")
         ttk.Entry(row, textvariable=self.angle, width=6).pack(side="left", padx=(6, 14))
-        self.angle.trace_add("write", self.draw)
+        self.angle_listener = self.angle.trace_add("write", self.draw)
         ttk.Label(row, text="0° at the top, clockwise").pack(side="left")
         row = ttk.Frame(self.body)
         row.pack(fill="x", pady=8)
@@ -66,7 +66,7 @@ class RadialDialog(VisualDialog):
         ttk.Entry(row, textvariable=self.color, width=9).pack(side="left", padx=6)
         self.swatch = tk.Label(row, width=3)
         self.swatch.pack(side="left")
-        self.color.trace_add("write", self.update_swatch)
+        self.color_listener = self.color.trace_add("write", self.update_swatch)
         self.update_swatch()
         ttk.Label(row, text="Color tolerance").pack(side="left", padx=(14, 6))
         ttk.Entry(row, textvariable=self.tolerance, width=5).pack(side="left")
@@ -83,6 +83,12 @@ class RadialDialog(VisualDialog):
             except (OSError, ValueError):
                 self.status.set("Open a new screenshot to replace the missing reference.")
         self.resize()
+
+    def destroy(self):
+        """Tcl variable traces outlive their widgets and would retain every reference image."""
+        self.angle.trace_remove("write", self.angle_listener)
+        self.color.trace_remove("write", self.color_listener)
+        super().destroy()
 
     def update_swatch(self, *_):
         try:

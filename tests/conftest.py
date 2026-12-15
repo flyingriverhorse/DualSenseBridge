@@ -5,6 +5,7 @@ output code can be tested on any machine (and in CI).
 """
 
 import enum
+import gc
 import os
 import sys
 import types
@@ -16,14 +17,22 @@ sys.path.insert(0, ROOT)
 
 
 @pytest.fixture(scope="session")
-def tk_window():
+def tk_root():
     """Share one hidden Tk interpreter across the Windows UI tests."""
     import tkinter as tk
 
     root = tk.Tk()
     root.withdraw()
     yield root
+    gc.collect()
     root.destroy()
+
+
+@pytest.fixture(scope="module")
+def tk_window(tk_root):
+    """Finalize Tk cycles on the UI thread before subsequent tests start worker threads."""
+    yield tk_root
+    gc.collect()
 
 
 # ---------------------------------------------------------------- fake hid
