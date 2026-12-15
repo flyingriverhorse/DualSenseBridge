@@ -1,0 +1,47 @@
+{
+  "_exe": [
+    "offline.exe"
+  ],
+  "preset": "light_all",
+  "detection": {
+    "hud": {
+      "enabled": false
+    },
+    "equipment": {
+      "enabled": true,
+      "region": [
+        0.005,
+        0.11,
+        0.99,
+        0.745
+      ],
+      "input_size": [
+        144,
+        96
+      ],
+      "model": "equipment.onnx",
+      "classes": [
+        {
+          "name": "Held map",
+          "preset": "investigate"
+        }
+      ],
+      "confidence": 0.7
+    },
+    "radial": {
+      "enabled": true,
+      "region": [
+        0.29,
+        0.155,
+        0.42,
+        0.75
+      ],
+      "input_size": [
+        64,
+        64
+      ],
+      "model": "menu.onnx",
+      "open_threshold": 0.85
+    }
+  }
+}

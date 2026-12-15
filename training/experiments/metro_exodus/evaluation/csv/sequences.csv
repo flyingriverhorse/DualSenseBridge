@@ -1,0 +1,11 @@
+case,seconds,frame,paused,expected_pause,held,expected_item,passed
+psu-196.jpg,0.0,psu-001.jpg,False,False,unknown,unknown,True
+psu-196.jpg,0.1,psu-001.jpg,False,False,unknown,unknown,True
+psu-196.jpg,0.2,psu-196.jpg,True,True,unknown,unknown,True
+psu-196.jpg,0.3,psu-036.jpg,True,True,unknown,unknown,True
+psu-196.jpg,0.4,psu-036.jpg,False,False,unknown,unknown,True
+psu-196.jpg,0.5,psu-036.jpg,False,False,map,map,True
+psu-196.jpg,0.6,psu-196.jpg,True,True,map,map,True
+psu-196.jpg,0.7,psu-001.jpg,True,True,map,map,True
+psu-196.jpg,0.8,psu-001.jpg,False,False,map,map,True
+psu-196.jpg,1.9,psu-001.jpg,False,False,unknown,unknown,True

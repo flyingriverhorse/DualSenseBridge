@@ -91,3 +91,21 @@ Each game's `models/` directory contains the selected `equipment.onnx` and `menu
 - [test_train.py](test_train.py) trains a small CPU example and checks that a reserved file can stay unreadable throughout fitting and selection.
 
 For a new game, start with the [first-person training guide](../../../guide/first-person.md). The experiment here focuses on two narrow visual states and is kept out of the bundled game list.
+
+## Replay without opening the game
+
+```powershell
+$python = "build/cnn/Scripts/python.exe"
+& $python -m training.experiments.gameplay.replay --check
+
+# To evaluate your own run and keep a fresh report
+& $python -m training.experiments.gameplay.replay --models build/lab-cuda --output build/lab-results
+```
+
+[replay.py](replay.py) loads each experimental `models/profile.json` through the [desktop manager](../../../src/detection/manager.py). It uses the placeholder name `offline.exe` and an empty temporary directory for preferences. The files are never installed. The prompt classifier is measured independently and cannot trigger an effect.
+
+- **Single frames.** Score each task separately and compare the menu classifier with the default centered geometry check and a fixed outline from one training frame. The reference rectangles and thresholds were chosen on development images. Each row of `evaluation/csv/predictions.csv` has the label, prediction and score. CNN scores refer to the most likely non-fallback class. A score below the threshold still returns the fallback.
+- **Combined decision.** Reset the manager, then supply the same saved frame twice for confirmation. The `runtime` measure counts one decision per independent screenshot. The detector holds back the map while it thinks a menu is open.
+- **Timing.** For every real open test menu, run ten observations using an ordinary scene, the menu and a held map. The trace checks entering the menu, waiting for two closed frames, confirming the new item, keeping it during the next menu and returning to the base profile after the grace period. See `evaluation/csv/sequences.csv`. The order and timestamps are constructed. They do not measure capture latency, live frame rate or hardware behavior.
+
+[Replay tests](test_replay.py) check the actual loaders and timing fixtures. The `--check` option verifies the recorded counts, including known failures. A matching report does not mean every prediction was correct.

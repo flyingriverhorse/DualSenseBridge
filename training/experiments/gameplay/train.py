@@ -21,7 +21,8 @@ from src.detection.scene_cnn import decode, prepare_rgb
 from training.onnx_graph import classifier_graph
 
 from .data import GAMES, Frame, load
-from .tasks import Task, tasks
+from .replay import create_profile
+from .tasks import Task, selected, tasks
 from .selection import rank, variants
 
 SEED = 704
@@ -247,6 +248,10 @@ def train(game: str, output: Path, device: str, epochs: int) -> None:
             "results": results,
         }
         (run / "training.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        profile = create_profile(game, selected(game, run))
+        (run / "profile.json").write_text(
+            json.dumps(profile, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
         run.rename(output)
 
 

@@ -13,3 +13,17 @@ A single frame can contribute to several columns. The [map in hand](images/ppmv-
 The lower-left [four-way selector](images/ppmv-063.jpg) is the decision to pause recognition. A [book prompt and selector together](images/ppmv-017.jpg) demonstrate why both labels matter. A prompt means something nearby can be interacted with. It does not confirm the item in the player's hands.
 
 Training uses PowerPyx walkthroughs. Validation uses a different PowerPyx chapter, Hold To Reset and GamesRadar+. The test uses only PlayStation Universe and Interface In Game. One test frame shows an open selector. This is a limited check of one layout.
+
+## First offline run
+
+[Model settings](models/training.json) · [Replay profile](models/profile.json) · [Confusion matrices](evaluation/summary.json) · [Per-frame predictions](evaluation/csv/predictions.csv) · [Timing trace](evaluation/csv/sequences.csv)
+
+| Test | What happened on the 212 reserved screenshots |
+| --- | --- |
+| First-person map | 21 of 21 held maps found. Two false activations on the [options screen](images/iig-m-021.jpg) and [full-screen map](images/iig-m-033.jpg). |
+| Four-way selector | The CNN found the one open menu and incorrectly paused on eight other screens. Both centered geometry and the fixed reference missed that menu. |
+| HUD prompt | 35 of 69 books and all 21 bags found. Three false activations and 34 missed books. |
+| Combined desktop decision | 211 correct. One incorrect menu pause hid a map false positive. |
+| Timing | 10 of 10 steps matched the fixture with [the one open selector](images/psu-196.jpg). |
+
+Several source images have a different aspect ratio. Compare the book in [this training frame](images/ppmv-006.jpg) and [this missed test frame](images/psu-000.jpg). It shifts vertically within the fixed input box. These tests cover individual screenshots and cannot establish reliability in a live game.

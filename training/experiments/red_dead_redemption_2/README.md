@@ -13,3 +13,16 @@ The first-person class means the character is [holding a paper map](images/pprt-
 The [fishing overlay](images/iig-r-031.jpg) and [item wheel](images/pprf-005.jpg) both mean that the player is choosing. The selected wedge has no item label. A new item has to be visible after the wheel closes.
 
 PowerPyx supplies the training articles. Validation uses Interface In Game, GosuNoob, Vandal and RDR2.org. The test uses separate pages from GamesRadar+, Shacknews, How To Video Game, GameNavi, Angela Clemons and an in-game YouTube preview. The two preview frames have 45-pixel letterbox bars removed from the top and bottom. Only three independent test images show an open wheel.
+
+## First offline run
+
+[Model settings](models/training.json) · [Replay profile](models/profile.json) · [Confusion matrices](evaluation/summary.json) · [Per-frame predictions](evaluation/csv/predictions.csv) · [Timing trace](evaluation/csv/sequences.csv)
+
+| Test | What happened on the 72 reserved screenshots |
+| --- | --- |
+| First-person map | All 12 maps found. The [open catalogue](images/howto4-003.jpg) also activated the map class. |
+| Wheel | The CNN found two of the three open wheels and had no false opens. Both centered geometry and the reference missed all three. |
+| Combined desktop decision | 71 correct. The catalogue still caused a false activation. |
+| Timing | 25 of 30 steps matched. All five differences came from the sequence using the [small video preview](images/ytr05-002.jpg). |
+
+The small preview is a real case where item checks resumed too soon. Menu accuracy alone would hide this problem because most frames have no wheel. Confirm more layouts on new recordings before considering a release.
