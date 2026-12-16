@@ -9,7 +9,7 @@ DualSenseBridge 0.4.0 watches a small part of the game window. When the active i
 | Follow one image through the process | [Walk through a real example](#follow-one-screenshot) |
 | Check the data or find a source | [Read the CSV guide](cnn/csv/README.md) |
 | Run a test, train on CPU or NVIDIA GPU, or install a model | [Follow the CNN guide](cnn/README.md) |
-| Find the driving frames, contact clips and preview model | [007 gameplay video files](experiments/video/README.md) |
+| Find the driving frames, contact clips and driving model | [007 gameplay video files](experiments/video/README.md) |
 | See why this version was chosen | [Explore the experiments](experiments/README.md) |
 
 ## Use the model in the game
@@ -25,7 +25,7 @@ Two consecutive matches with a score of at least **0.80** select a preset. After
 
 **If nothing changes**, first check that the game is in front, Xbox mode is on and the icon is visible. Personal templates take priority. A custom capture area uses your saved templates and bypasses the built-in CNN. **Capture in 5 s** and **Save item** are for personal corrections. They do not train the network. The [CNN guide](cnn/README.md#troubleshooting) covers common problems.
 
-Driving uses a separate [NanoDet model](../../../profiles/_models/README.md) and can work without pedal input. The optional Square / Xbox X button rule uses press duration for melee feedback. The CNN does not learn either action. During a tutorial with no active item icon, there may be no CNN match at all.
+Driving uses the [007 chase classifier](../../../profiles/007_first_light/README.md#driving-model) and can work without pedal input. The optional Square / Xbox X button rule uses press duration for melee feedback. During a tutorial with no active item icon, there may be no HUD match at all.
 
 ## Follow one screenshot
 

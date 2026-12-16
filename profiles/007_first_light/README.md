@@ -5,12 +5,18 @@ Connect a DualSense and open the app and game. The bundled [profile](profile.jso
 | Source | Default | What happens |
 | --- | --- | --- |
 | HUD icons | On | Check the lower-right icon, try personal matches and then run `model.onnx`. Two consecutive matches change feedback. |
-| Driving detection | On | Check the chase camera using [NanoDet](../_models/README.md). Two qualifying views select `racing`. No pedal input is needed by default. |
+| Driving detection | On | Check the chase camera using [chase.onnx](chase.onnx). Two qualifying views select `racing`. No pedal input is needed by default. |
 | Button rules | Off | The optional Square / Xbox X rule uses press duration for melee feedback. Other actions using that button can also trigger it. |
 
 **During a tutorial**, an empty HUD can be normal. The icon model has no visual evidence of the selected item until the icon appears. Unmatched frames relax the triggers. The two bundled models do not classify melee animations.
 
 Use **Areas** if the icon can appear in another location. Use **Restore game defaults** to return to the settings above if you previously changed the sources. Personal crops remain available. Your master switch and learned items live in the [per-game settings folder](../README.md#local-settings-and-compatibility).
+
+## Driving model
+
+The 007 classifier checks the largest centered square of the game window. Two consecutive scores of at least 0.995 start driving feedback. A score of 0.65 or higher keeps it active through camera movement. After roughly a second without a qualifying view, the app returns to normal feedback. If the classifier is missing or fails, the app shows a warning and uses [NanoDet](../_models/README.md).
+
+The [gameplay replay](../../training/games/007_first_light/experiments/video-replay.md) found occasional false starts on foot. To restrict when checks begin, enable **Start checking only when L2 or R2 is pressed**.
 
 ## HUD model
 

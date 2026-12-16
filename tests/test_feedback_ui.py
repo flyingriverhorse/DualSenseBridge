@@ -341,10 +341,11 @@ def test_007_chase_keeps_racing_through_weaker_car_views(tab, monkeypatch):
         return frame.crop((x, y, x + width, y + height))
 
     monkeypatch.setattr("src.detection.hud_capture.grab_game", replay)
+    # The 007 classifier scores qd10-069 between its hold and entry thresholds.
     for now, name, driving in [
-        (0, "rk10-020", False), (.4, "rk10-020", False),
-        (.8, "qd10-068", False), (1.2, "qd10-069", True),
-        (1.8, "rk10-020", True), (2.4, "rk10-020", True),
+        (0, "qd10-069", False), (.4, "qd10-069", False),
+        (.8, "rk10-020", False), (1.2, "qd10-068", True),
+        (1.8, "qd10-069", True), (2.4, "qd10-069", True),
         (3.0, "qd10-080", True), (3.6, "qd10-080", False),
     ]:
         with Image.open(root / f"{name}.jpg") as source:

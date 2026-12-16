@@ -35,7 +35,14 @@
       "bindings": {"X": "melee_hits", "X_hold": "melee_swing"},
       "block_lt": true
     },
-    "driving": {"enabled": true, "preset": "racing", "require_pedal": false},
+    "driving": {
+      "enabled": true,
+      "preset": "racing",
+      "require_pedal": false,
+      "model": "chase.onnx",
+      "enter_threshold": 0.995,
+      "keep_threshold": 0.65
+    },
     "hud": {"enabled": true}
   },
   "hud": {

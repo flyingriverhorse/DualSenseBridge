@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.games.bridge_profiles import game_folders, read_profiles
+from src.games.feedback import Feedback
 from src.detection.dynamic import Pack
 from src.controller.engine import Engine
 from src.controller.mapping import XBOX
@@ -50,8 +51,9 @@ def test_legacy_and_current_profiles_offer_the_same_independent_sources(tmp_path
     expected = Pack(tmp_path, "007firstlight.exe", source)
     assert not expected.feedback.controller
     assert not expected.feedback.drive_requires_pedal
-    assert Pack(tmp_path, "old.exe", legacy).feedback == replace(expected.feedback, controller=True,
-                                                               drive_requires_pedal=True)
+    assert Pack(tmp_path, "old.exe", legacy).feedback == replace(
+        expected.feedback, controller=True, drive_requires_pedal=True, drive_model="",
+        drive_enter=Feedback.drive_enter, drive_keep=Feedback.drive_keep)
     no_icons = game(tmp_path, current["detection"])
     assert no_icons.feedback.bindings and no_icons.feedback.driving
     assert not no_icons.uses_icons and no_icons.can_switch and not no_icons.enabled

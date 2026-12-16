@@ -33,7 +33,7 @@ See the [experiment index](experiments/README.md) for screen detection checks th
 | Compare extraction passes, augmentation and GPU training | [007 experiments](games/007_first_light/experiments/README.md) |
 | Revisit the original 6 × 4 input experiment | [Kernel ridge archive](experiments/kernel_ridge/README.md) |
 
-The selected CNN uses 435 reviewed screenshots and the matching 40 × 20 grayscale inputs. The [vehicle detector](../profiles/_models/README.md) uses separate weights. Melee feedback follows controller input.
+The HUD CNN uses 435 reviewed screenshots and the matching 40 × 20 grayscale inputs. The [007 driving classifier](../profiles/007_first_light/README.md#driving-model) uses separate weights trained on [gameplay views](games/007_first_light/experiments/video/README.md). Melee feedback follows controller input.
 
 ## Check the saved models
 

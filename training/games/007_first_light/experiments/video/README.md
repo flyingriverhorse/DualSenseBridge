@@ -1,6 +1,6 @@
 # 007 gameplay video files
 
-The [driving results and contact replay](../video-replay.md) explain what was tested. The desktop preview embeds [chase.onnx](chase.onnx). The standard profile uses NanoDet. The experimental contact models only generate simulated pulses during offline replay.
+The [driving results and contact replay](../video-replay.md) explain what was tested. The [007 profile](../../../../../profiles/007_first_light/README.md#driving-model) bundles a copy of [chase.onnx](chase.onnx) and falls back to NanoDet if needed. The experimental contact models only generate simulated pulses during offline replay.
 
 ## Find a recording
 
@@ -14,14 +14,14 @@ Match the `video_id` in [driving.csv](driving.csv) or [contacts.csv](contacts.cs
 | [VlEdQKxQY5o.mp4](https://www.youtube.com/watch?v=VlEdQKxQY5o) | Contact test and driving background |
 | [dFFOPQzmjR0.mp4](https://www.youtube.com/watch?v=dFFOPQzmjR0) | Takedown test |
 
-Git excludes `raw/`. A fresh clone contains the annotations, preparation code and candidate driving model. To rebuild the inputs, supply local copies of the recordings with these filenames. Keep new, unedited footage in `raw/recordings/` until it is annotated.
+Git excludes `raw/`. A fresh clone contains the annotations, preparation code and selected driving model. To rebuild the inputs, supply local copies of the recordings with these filenames. Keep new, unedited footage in `raw/recordings/` until it is annotated.
 
 | Local path | Contents |
 | --- | --- |
 | `raw/driving/chase/` | 3,210 positive images |
 | `raw/driving/background/` | 5,183 negative images, including 431 screenshots |
 | `raw/contacts/` | 19 short clips and `labels.csv` with clip-relative contact times |
-| `raw/runs/driving/` | Three trial models and the validation summary. The preview uses `trial3.onnx` under the name `chase.onnx`. |
+| `raw/runs/driving/` | Three trial models and the validation summary. The 007 profile uses `trial3.onnx` under the name `chase.onnx`. |
 | `raw/runs/grayscale20/` | Original contact model, class order and replay report |
 | `raw/runs/motion20/` and `raw/runs/motion60/` | Exploratory motion and color trials with separate preprocessing |
 
