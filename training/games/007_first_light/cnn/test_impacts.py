@@ -25,22 +25,41 @@ def video(path: Path, offset: int) -> None:
 def test_windows_end_at_current_frame_and_restart_per_clip(tmp_path: Path) -> None:
     path = tmp_path / "input.avi"
     video(path, 10)
-    clip = impacts.read_clip(path, [250])
+    clip = impacts.read_clip(path, {250: "landed"})
     assert clip.times == list(range(100, 551, 50))
     np.testing.assert_allclose(clip.windows[3, :, 0, 0], [40, 50, 60], atol=2)
-    for stamps in ([20], [600], [250, 250]):
+    for stamp in (20, 600):
         with pytest.raises(ValueError):
-            impacts.read_clip(path, stamps)
+            impacts.read_clip(path, {stamp: "landed"})
+    with pytest.raises(ValueError, match="Duplicate"):
+        impacts.annotations({"file": "input.avi", "contacts_ms": "250", "blocked_ms": "250"})
 
 
 def test_score_edges_count_single_pulses_misses_and_latency() -> None:
-    clip = impacts.Clip("test", [150, 400, 575], list(range(100, 601, 50)), np.empty(0))
+    clip = impacts.Clip(
+        "test", dict.fromkeys([150, 400, 575], "landed"), list(range(100, 601, 50)), np.empty(0)
+    )
     scores = [0.1, 0.1, 0.9, 0.95, 0.6, 0.9, 0.1, 0.1, 0.95, 0.1, 0.9]
-    assert impacts.events(clip, scores) == {
-        "file": "test",
-        "delay_ms": [50, 25],
-        "missed_ms": [400],
-        "false_pulses_ms": [500],
+    report = impacts.events(clip, [np.array([1 - p, p]) for p in scores])
+    assert report["delay_ms"] == [50, 25]
+    assert report["missed_ms"] == [400]
+    assert report["false_pulses_ms"] == [500]
+
+
+def test_contact_intensity_and_rearming_after_class_changes() -> None:
+    clip = impacts.Clip(
+        "test",
+        {100: "blocked", 250: "landed", 350: "received", 450: "blocked"},
+        list(range(100, 451, 50)),
+        np.empty(0),
+    )
+    report = impacts.events(clip, np.eye(4)[[2, 1, 0, 1, 0, 3, 0, 3]])
+    assert [p["strength"] for p in report["pulses"]] == ["light", "normal", "strong", "strong"]
+    assert report["pulses"][-1] == {
+        "ms": 450,
+        "expected": "blocked",
+        "predicted": "received",
+        "strength": "strong",
     }
 
 
@@ -64,14 +83,22 @@ def test_no_session_or_file_overlap(manifest: Path) -> None:
         impacts.load(manifest)
 
 
-def test_offline_export_and_replay(manifest: Path, tmp_path: Path) -> None:
+@pytest.mark.parametrize("extended", [False, True])
+def test_offline_export_and_replay(manifest: Path, tmp_path: Path, extended: bool) -> None:
     torch = pytest.importorskip("torch")
     pytest.importorskip("onnx")
     run = tmp_path / "experiment"
+    if extended:
+        manifest.write_text(
+            "file,session,split,contacts_ms,blocked_ms,received_ms\n"
+            "one.avi,a,train,250,100,450\ntwo.avi,b,test,350,150,500\n"
+        )
     with torch.random.fork_rng(devices=[]):
         report = impacts.train(manifest, run, 1)
     assert len(report) == 1 and report[0]["file"] == "two.avi"
-    assert len(report[0]["delay_ms"]) + len(report[0]["missed_ms"]) == 1
+    assert len(report[0]["delay_ms"]) + len(report[0]["missed_ms"]) == (3 if extended else 1)
+    classes = ["none", "landed", "blocked", "received"] if extended else ["none", "landed"]
+    assert json.loads((run / "classes.json").read_text()) == classes
     assert (run / "impacts.onnx").is_file()
     assert json.loads((run / "replay.json").read_text()) == report
     with pytest.raises(FileExistsError):

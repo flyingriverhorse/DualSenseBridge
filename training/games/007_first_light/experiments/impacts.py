@@ -17,17 +17,50 @@ from training.cli_paths import workspace_path
 STEP_MS = 50
 CONTACT_MS = 100
 WIDTH, HEIGHT = 160, 90
+STRENGTH = {"none": "off", "landed": "normal", "blocked": "light", "received": "strong"}
+CLASSES = tuple(STRENGTH)
+
+
+def recent_contact(contacts: dict[int, str], now: int) -> int | None:
+    """Use the newest contact when two label windows overlap."""
+    for t in reversed(contacts):
+        if t <= now:
+            return t if now - t < CONTACT_MS else None
+    return None
 
 
 @dataclass
 class Clip:
     name: str
-    contacts: list[int]
+    contacts: dict[int, str]
     times: list[int]
     windows: np.ndarray
 
+    def label(self, now: int) -> int:
+        timestamp = recent_contact(self.contacts, now)
+        return 0 if timestamp is None else CLASSES.index(self.contacts[timestamp])
 
-def read_clip(path: Path, contacts: list[int]) -> Clip:
+
+def annotations(row: dict[str, str]) -> dict[int, str]:
+    """Keep the original contact column for punches landed by the player."""
+    contacts: dict[int, str] = {}
+    for column, kind in (
+        ("contacts_ms", "landed"),
+        ("blocked_ms", "blocked"),
+        ("received_ms", "received"),
+    ):
+        values = row.get(column, "")
+        if values is None:
+            raise ValueError(f"Missing field {column} in {row['file']}")
+        for value in values.split():
+            timestamp = int(value)
+            if timestamp in contacts:
+                raise ValueError(f"Duplicate contact at {timestamp} ms in {row['file']}")
+            contacts[timestamp] = kind
+    return dict(sorted(contacts.items()))
+
+
+def read_clip(path: Path, contacts: dict[int, str]) -> Clip:
     """Keep the current view and two earlier views, resetting history for every file."""
     video = cv2.VideoCapture(str(path))
     times, windows = [], []
@@ -55,8 +88,6 @@ def read_clip(path: Path, contacts: list[int]) -> Clip:
         video.release()
     if not times or any(t < times[0] or t > times[-1] for t in contacts):
         raise ValueError(f"{path}: need a complete window at each contact")
-    if contacts != sorted(set(contacts)):
-        raise ValueError(f"{path}: list each contact once in chronological order")
     return Clip(path.name, contacts, times, np.stack(windows))
 
 
@@ -66,7 +97,10 @@ def load(manifest: Path) -> dict[str, list[Clip]]:
     sessions: dict[str, str] = {}
     seen = set()
     with manifest.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
+        reader = csv.DictReader(stream)
+        if not {"file", "session", "split", "contacts_ms"}.issubset(reader.fieldnames or []):
+            raise ValueError("Expected file, session, split and contacts_ms columns")
+        for row in reader:
             path = (manifest.parent / row["file"]).resolve()
             if path.parent != manifest.parent.resolve() or not path.is_file():
                 raise ValueError(f"{path}: place each video beside the manifest")
@@ -80,35 +114,40 @@ def load(manifest: Path) -> dict[str, list[Clip]]:
             if digest.digest() in seen:
                 raise ValueError(f"{path}: duplicate video")
             seen.add(digest.digest())
-            contacts = [int(value) for value in row["contacts_ms"].split()]
-            splits[split].append(read_clip(path, contacts))
+            splits[split].append(read_clip(path, annotations(row)))
     if not all(any(clip.contacts for clip in clips) for clips in splits.values()):
         raise ValueError("Include annotated contacts in both train and test sessions")
     return splits
 
 
-def events(clip: Clip, scores: list[float]) -> dict:
+def events(clip: Clip, scores: list[np.ndarray]) -> dict:
     """Count one pulse per rising edge and match each contact at most once."""
     armed = True
     missed = clip.contacts.copy()
-    false_alarms, delays = [], []
-    for now, score in zip(clip.times, scores, strict=True):
-        if score < 0.4:
+    false_alarms, delays, pulses = [], [], []
+    for now, probabilities in zip(clip.times, scores, strict=True):
+        if probabilities[0] > 0.6:
             armed = True
-        if not armed or score < 0.8:
+        index = int(np.argmax(probabilities))
+        if not armed or index == 0 or probabilities[index] < 0.8:
             continue
         armed = False
-        match = next((t for t in missed if 0 <= now - t < CONTACT_MS), None)
+        kind = CLASSES[index]
+        match = recent_contact(missed, now)
+        expected = "none" if match is None else missed.pop(match)
+        pulses.append(
+            {"ms": now, "expected": expected, "predicted": kind, "strength": STRENGTH[kind]}
+        )
         if match is None:
             false_alarms.append(now)
         else:
-            missed.remove(match)
             delays.append(now - match)
     return {
         "file": clip.name,
         "delay_ms": delays,
-        "missed_ms": missed,
+        "missed_ms": list(missed),
         "false_pulses_ms": false_alarms,
+        "pulses": pulses,
     }
 
 
@@ -125,19 +164,18 @@ def train(manifest: Path, destination: Path, epochs: int) -> list[dict]:
         raise FileExistsError(f"Choose a fresh run directory: {destination}")
     splits = load(manifest)
     clips = splits["train"]
+    # Older manifests only distinguish landed punches from the background.
+    kinds = {kind for clip in clips for kind in clip.contacts.values()}
+    classes = CLASSES if kinds != {"landed"} else CLASSES[:2]
+    if any(kind not in classes for clip in splits["test"] for kind in clip.contacts.values()):
+        raise ValueError("Include each test contact type in training")
     pixels = torch.from_numpy(np.concatenate([clip.windows for clip in clips]))
-    labels = torch.tensor(
-        [
-            int(any(0 <= now - t < CONTACT_MS for t in clip.contacts))
-            for clip in clips
-            for now in clip.times
-        ]
-    )
-    counts = torch.bincount(labels, minlength=2)
+    labels = torch.tensor([clip.label(now) for clip in clips for now in clip.times])
+    counts = torch.bincount(labels, minlength=len(classes))
     if counts.min().item() == 0:
-        raise ValueError("Training needs both contact and non-contact windows")
+        raise ValueError(f"Training needs windows for each class: {classes}")
     torch.manual_seed(704)
-    model = network(2)
+    model = network(len(classes))
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.003)
     weights = 1.0 / counts.float()[labels]
     for _ in range(epochs):
@@ -152,9 +190,10 @@ def train(manifest: Path, destination: Path, epochs: int) -> list[dict]:
     destination.mkdir(parents=True)
     path = destination / "impacts.onnx"
     graph = classifier_graph(
-        model.eval(), 2, (3, HEIGHT, WIDTH), title="Contact", input_name="views"
+        model.eval(), len(classes), (3, HEIGHT, WIDTH), title="Contact", input_name="views"
     )
     onnx.save(graph, path)
+    (destination / "classes.json").write_text(json.dumps(classes), encoding="utf-8")
     detector = cv2.dnn.readNetFromONNX(str(path))
     report = []
     for clip in splits["test"]:
@@ -166,7 +205,7 @@ def train(manifest: Path, destination: Path, epochs: int) -> list[dict]:
             with torch.no_grad():
                 expected = model(torch.from_numpy(x)).numpy()
             np.testing.assert_allclose(logits, expected, rtol=0.0, atol=1e-4)
-            scores.append(float(torch.from_numpy(logits).softmax(1)[0, 1]))
+            scores.append(torch.from_numpy(logits).softmax(1)[0].numpy())
         report.append(events(clip, scores))
     (destination / "replay.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
