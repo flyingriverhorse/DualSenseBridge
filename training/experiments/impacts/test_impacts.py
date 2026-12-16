@@ -1,6 +1,5 @@
 """Use generated video frames only. No game, screen or controller access."""
 
-from importlib import import_module
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -9,7 +8,7 @@ import cv2
 import numpy as np
 import pytest
 
-impacts = import_module("training.games.007_first_light.experiments.impacts")
+from training.experiments.impacts import train as impacts
 
 
 def video(path: Path, offset: int) -> None:
@@ -53,7 +52,7 @@ def test_contact_intensity_and_rearming_after_class_changes() -> None:
         list(range(100, 451, 50)),
         np.empty(0),
     )
-    report = impacts.events(clip, np.eye(4)[[2, 1, 0, 1, 0, 3, 0, 3]])
+    report = impacts.events(clip, list(np.eye(4)[[2, 1, 0, 1, 0, 3, 0, 3]]))
     assert [p["strength"] for p in report["pulses"]] == ["light", "normal", "strong", "strong"]
     assert report["pulses"][-1] == {
         "ms": 450,
@@ -61,6 +60,16 @@ def test_contact_intensity_and_rearming_after_class_changes() -> None:
         "predicted": "received",
         "strength": "strong",
     }
+
+
+def test_pilot_without_blocks_preserves_received_strength() -> None:
+    classes = ("none", "landed", "received")
+    clip = impacts.Clip("incoming", {150: "received"}, [100, 150], np.empty(0))
+    assert clip.label(150, classes) == 2
+    replay = impacts.events(clip, [np.eye(3)[0], np.eye(3)[2]], classes)
+    assert replay["pulses"] == [
+        {"ms": 150, "expected": "received", "predicted": "received", "strength": "strong"}
+    ]
 
 
 @pytest.fixture

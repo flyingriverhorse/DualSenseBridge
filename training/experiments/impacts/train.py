@@ -36,9 +36,9 @@ class Clip:
     times: list[int]
     windows: np.ndarray
 
-    def label(self, now: int) -> int:
+    def label(self, now: int, classes: tuple[str, ...] = CLASSES) -> int:
         timestamp = recent_contact(self.contacts, now)
-        return 0 if timestamp is None else CLASSES.index(self.contacts[timestamp])
+        return 0 if timestamp is None else classes.index(self.contacts[timestamp])
 
 
 def annotations(row: dict[str, str]) -> dict[int, str]:
@@ -120,7 +120,7 @@ def load(manifest: Path) -> dict[str, list[Clip]]:
     return splits
 
 
-def events(clip: Clip, scores: list[np.ndarray]) -> dict:
+def events(clip: Clip, scores: list[np.ndarray], classes: tuple[str, ...] = CLASSES) -> dict:
     """Count one pulse per rising edge and match each contact at most once."""
     armed = True
     missed = clip.contacts.copy()
@@ -132,7 +132,7 @@ def events(clip: Clip, scores: list[np.ndarray]) -> dict:
         if not armed or index == 0 or probabilities[index] < 0.8:
             continue
         armed = False
-        kind = CLASSES[index]
+        kind = classes[index]
         match = recent_contact(missed, now)
         expected = "none" if match is None else missed.pop(match)
         pulses.append(
@@ -164,13 +164,13 @@ def train(manifest: Path, destination: Path, epochs: int) -> list[dict]:
         raise FileExistsError(f"Choose a fresh run directory: {destination}")
     splits = load(manifest)
     clips = splits["train"]
-    # Older manifests only distinguish landed punches from the background.
+    # A pilot can lack an entire class, for example clearly visible opponent blocks.
     kinds = {kind for clip in clips for kind in clip.contacts.values()}
-    classes = CLASSES if kinds != {"landed"} else CLASSES[:2]
+    classes = tuple(kind for kind in CLASSES if kind == "none" or kind in kinds)
     if any(kind not in classes for clip in splits["test"] for kind in clip.contacts.values()):
         raise ValueError("Include each test contact type in training")
     pixels = torch.from_numpy(np.concatenate([clip.windows for clip in clips]))
-    labels = torch.tensor([clip.label(now) for clip in clips for now in clip.times])
+    labels = torch.tensor([clip.label(now, classes) for clip in clips for now in clip.times])
     counts = torch.bincount(labels, minlength=len(classes))
     if counts.min().item() == 0:
         raise ValueError(f"Training needs windows for each class: {classes}")
@@ -206,7 +206,7 @@ def train(manifest: Path, destination: Path, epochs: int) -> list[dict]:
                 expected = model(torch.from_numpy(x)).numpy()
             np.testing.assert_allclose(logits, expected, rtol=0.0, atol=1e-4)
             scores.append(torch.from_numpy(logits).softmax(1)[0].numpy())
-        report.append(events(clip, scores))
+        report.append(events(clip, scores, classes))
     (destination / "replay.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 

@@ -1,6 +1,6 @@
 # Punch contact replay
 
-The [experiment](impacts.py) tests whether the last three gameplay views contain enough motion and contact information to time a vibration. It uses no controller input. The desktop app still uses the optional Square / Xbox X rule. There are no verified gameplay weights for this experiment.
+The [trainer](train.py) tests whether the last three gameplay views contain enough motion and contact information to time a vibration. You can use clips from any game. Train and evaluate each game separately. The desktop app still uses button rules for melee feedback. See the [007 pilot results](../../games/007_first_light/experiments/video-replay.md) for known limitations.
 
 ## Prepare a recording
 
@@ -29,15 +29,15 @@ Keep all clips from one recording session in the same split. Reserve independent
 
 ## Run and interpret the replay
 
-Use the [CPU training environment](../cnn/README.md#train-on-cpu) from the repository root. Choose a new output directory for each run.
+Use the [training environment](../../README.md#choose-a-training-device) from the repository root. Choose a new output directory for each run.
 
 ```powershell
-build/cnn/Scripts/python.exe -m training.games.007_first_light.experiments.impacts build/contacts/labels.csv build/contact-run-01
+build/cnn/Scripts/python.exe -m training.experiments.impacts.train build/contacts/labels.csv build/contact-run-01
 ```
 
-The trainer samples at 20 Hz and stacks three 160 × 90 grayscale frames in chronological order. The newest frame is the decision time. Training labels cover the first 100 ms from contact. The [small CNN](../../../experiments/first_person/train.py) starts from random weights and sees a balanced sample of contact and other windows. The run writes `impacts.onnx`, compares PyTorch and OpenCV outputs, then evaluates the test clips with OpenCV.
+The trainer samples at 20 Hz and stacks three 160 × 90 grayscale frames in chronological order. The newest frame is the decision time. Training labels cover the first 100 ms from contact. The [small CNN](../first_person/train.py) starts from random weights and sees a balanced sample of contact and other windows. The run writes `impacts.onnx`, compares PyTorch and OpenCV outputs, then evaluates the test clips with OpenCV.
 
-Include all three kinds of contact and background in training. Legacy recordings with only landed punches still train a binary model. Check `classes.json` for the output order. A contact class scoring at least 0.8 produces one simulated pulse. The background score must rise above 0.6 to rearm the detector. Review each test clip in `replay.json`.
+The trainer uses background and the contact types you label. Every contact type in the test clips must appear in training. Leave ambiguous examples out of a pilot. Check `classes.json` for the output order. A contact class scoring at least 0.8 produces one simulated pulse. The background score must rise above 0.6 to rearm the detector. Review each test clip in `replay.json`.
 
 | Field | How to read it |
 | --- | --- |

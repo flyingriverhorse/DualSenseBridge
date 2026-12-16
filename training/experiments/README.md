@@ -4,6 +4,8 @@ Use this folder to try an idea before adding it to a game profile. All commands 
 
 | Question | Where to start |
 | --- | --- |
+| Can a game-specific model recognize a chase camera? | [Driving classifier](driving/README.md) |
+| Can a short sequence of frames time a contact vibration? | [Contact replay](impacts/README.md) |
 | Can the automatic detector find a drawn wheel over a busy background? | [Menu replay](radial_menu/README.md) |
 | How did the first small grayscale classifier work? | [Kernel ridge archive](kernel_ridge/README.md) |
 
