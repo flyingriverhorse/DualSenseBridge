@@ -7,24 +7,24 @@ from pathlib import Path
 import cv2
 
 from training.cli_paths import workspace_path
-from training.games.red_dead_redemption_2.cnn import make_gallery as rdr2
+from training.games.red_dead_redemption_2 import make_gallery as rdr2
 
 ROOT = Path(__file__).resolve().parents[1]
-bond = import_module("training.games.007_first_light.hud.make_gallery")
+bond = import_module("training.games.007_first_light.make_gallery")
 
 
 def export_site(destination: Path) -> None:
     """Keep local links in the checkout and short paths in the published project."""
     destination.mkdir(parents=True)
     home = (ROOT / "index.html").read_text(encoding="utf-8")
-    for folder, slug, gallery in (
-        ("007_first_light/hud", "007", bond),
-        ("red_dead_redemption_2/cnn", "rdr2", rdr2),
+    for folder, slug, screenshots, gallery in (
+        ("007_first_light", "007", "hud/screenshots/", bond),
+        ("red_dead_redemption_2", "rdr2", "screenshots/", rdr2),
     ):
         gallery.export_site(destination / slug, portal=True)
         source = f"training/games/{folder}/"
         home = home.replace(source + "gallery/index.html", f"{slug}/index.html")
-        home = home.replace(source + "screenshots/", f"{slug}/screenshots/")
+        home = home.replace(source + screenshots, f"{slug}/screenshots/")
     (destination / "index.html").write_text(home, encoding="utf-8", newline="\n")
     (destination / ".nojekyll").touch()
 

@@ -2,7 +2,7 @@
 
 [Guide](../../README.md) · [HUD walkthrough](README.md) · [Chase training files](../../../training/games/007_first_light/chase/README.md)
 
-Open the [local chase gallery](../../../training/games/007_first_light/hud/gallery/index.html#chase). Use the arrow keys to step through six observations. The gallery combines stills from different scenes using simulated times. The scores come from the shipped model and the feedback decisions come from the desktop app's [driving code](../../../src/detection/driving.py).
+Open the [local chase gallery](../../../training/games/007_first_light/gallery/index.html#chase). Use the arrow keys to step through six observations. The gallery combines stills from different scenes using simulated times. The scores come from the shipped model and the feedback decisions come from the desktop app's [driving code](../../../src/detection/driving.py).
 
 ## What the camera sees
 
@@ -16,11 +16,11 @@ The [007 profile](../../../profiles/007_first_light/profile.json) uses `chase.on
 
 | Step | Time | Chase score | Trigger feedback |
 | --- | ---: | ---: | --- |
-| [1 · Warehouse](../../../training/games/007_first_light/hud/gallery/index.html#chase) | 0.0 s | 98.22% | Off. Starting requires two consecutive scores of at least 99.5% within 1.2 s. |
+| [1 · Warehouse](../../../training/games/007_first_light/gallery/index.html#chase) | 0.0 s | 98.22% | Off. Starting requires two consecutive scores of at least 99.5% within 1.2 s. |
 | 2 | 0.4 s | 99.99% | First strong view. The app waits for confirmation. |
 | 3 | 0.8 s | 100.00% | Second strong view. The `racing` preset starts. |
-| [4 · Same warehouse](../../../training/games/007_first_light/hud/gallery/index.html#chase-4) | 1.4 s | 98.22% | Active. This clears the 65% hold threshold and refreshes the timer. |
-| [5 · Airborne car](../../../training/games/007_first_light/hud/gallery/index.html#chase-5) | 2.0 s | 6.94% | The model misses the car. Only 0.6 s have elapsed since step 4, leaving 0.5 s of grace. |
+| [4 · Same warehouse](../../../training/games/007_first_light/gallery/index.html#chase-4) | 1.4 s | 98.22% | Active. This clears the 65% hold threshold and refreshes the timer. |
+| [5 · Airborne car](../../../training/games/007_first_light/gallery/index.html#chase-5) | 2.0 s | 6.94% | The model misses the car. Only 0.6 s have elapsed since step 4, leaving 0.5 s of grace. |
 | 6 | 2.6 s | 0.00% | The next check is 1.2 s after the last match. The 1.1 s grace period has expired. |
 
 ## Check an interruption in play

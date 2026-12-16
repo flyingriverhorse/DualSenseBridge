@@ -81,7 +81,7 @@ The three preset IDs come from [config.json](../../../training/games/007_first_l
 
 **Unknown is a deliberate label.** A clear shape caused by irrelevant text or a background pattern can teach the network to reject it. A missing shape cannot be fed to the network. A reviewer who is unsure should flag the sample as ambiguous for review.
 
-Try the distinction in the local gallery. Compare [qd03-106](../../../training/games/007_first_light/hud/gallery/index.html#qd03-106), an accepted preset example, with [qd00-021](../../../training/games/007_first_light/hud/gallery/index.html#qd00-021), an accepted rejection example. The gallery requires the local HTML file and its neighboring folders.
+Try the distinction in the local gallery. Compare [qd03-106](../../../training/games/007_first_light/gallery/index.html#qd03-106), an accepted preset example, with [qd00-021](../../../training/games/007_first_light/gallery/index.html#qd00-021), an accepted rejection example. The gallery requires the local HTML file and its neighboring folders.
 
 ## Save a two-column worksheet
 

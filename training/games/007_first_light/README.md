@@ -5,11 +5,11 @@ The [HUD classifier](hud/README.md) reads a small icon and scores three feedback
 | I want to… | Start here |
 | --- | --- |
 | Play with the built-in profile | [Set up the controller](#use-the-model-in-the-game) |
-| See what the model saw | [Open the offline gallery](hud/gallery/index.html) or [view a screenshot of the gallery](hud/gallery/preview.png) |
+| See what the model saw | [Open the offline gallery](gallery/index.html) or [view a screenshot of the gallery](gallery/preview.png) |
 | Follow one image through the process | [Walk through a real example](#follow-one-screenshot) |
 | Check the data or find a source | [Read the CSV guide](hud/csv/README.md) |
 | Run a test, train on CPU or NVIDIA GPU, or install a model | [Follow the CNN guide](hud/README.md) |
-| Understand a chase score or a brief interruption | [Driving walkthrough](../../../guide/examples/007_first_light/chase.md) · [Chase gallery](hud/gallery/index.html#chase) |
+| Understand a chase score or a brief interruption | [Driving walkthrough](../../../guide/examples/007_first_light/chase.md) · [Chase gallery](gallery/index.html#chase) |
 | Find the driving frames, annotations and selected model | [Chase training](chase/README.md) |
 | Inspect the archived contact clips | [Contact experiment](experiments/video/README.md) |
 | See why this version was chosen | [Explore the experiments](experiments/README.md) |
@@ -31,11 +31,11 @@ Driving uses the [007 chase classifier](../../../profiles/007_first_light/README
 
 ## Follow one screenshot
 
-Open `hud/gallery/index.html` from your local copy in a browser. The page works offline. On GitHub, the HTML file opens as source code. The preview below shows what to expect in a browser.
+Open `gallery/index.html` from your local copy in a browser. The page works offline. On GitHub, the HTML file opens as source code. The preview below shows what to expect in a browser.
 
-[![Gallery showing the original frame, highlighted region, grayscale input and prediction](hud/gallery/preview.png)](hud/gallery/index.html#qd03-106)
+[![Gallery showing the original frame, highlighted region, grayscale input and prediction](gallery/preview.png)](gallery/index.html#qd03-106)
 
-The gallery opens on [qd03-106](hud/gallery/index.html#qd03-106). This [1024 × 576 screenshot](hud/screenshots/qd03-106.jpg) came from [QuestDuo’s chapter 3 walkthrough](https://questduo.com/007-first-light/chapter-3-all-the-time-in-the-world-walkthrough/).
+The gallery opens on [qd03-106](gallery/index.html#qd03-106). This [1024 × 576 screenshot](hud/screenshots/qd03-106.jpg) came from [QuestDuo’s chapter 3 walkthrough](https://questduo.com/007-first-light/chapter-3-all-the-time-in-the-world-walkthrough/).
 
 1. **Find the icon.** The app searches a rectangle starting 70% across and 76% down the window. It covers 28% of the width and 23% of the height.
 2. **Separate the shape.** In this frame, pixels with red, green and blue values of at least 190 form a suitable shape. Its top left is at (858, 502). It is 113 pixels wide and 37 high. The yellow box marks it. Dimmer frames can use lower thresholds of 130 and 100.
@@ -80,7 +80,7 @@ Only one test example belongs to the Heavy group. This test begins with selected
 | [hud/csv/](hud/csv/README.md) | All 2,015 source records, page totals, exclusions and accepted examples |
 | [hud/review/](hud/review/) | 30 excluded screenshots kept for review |
 | `hud/raw/` | Optional local cache of 1,550 frames without a candidate. Git ignores it. Training works without it. |
-| [hud/gallery/](hud/gallery/index.html) | The local viewer and saved predictions. [Build a static copy](hud/README.md#prepare-the-gallery-for-github-pages) for hosting. |
+| [gallery/](gallery/index.html) | The local viewer and saved predictions. [Build a static copy](hud/README.md#prepare-the-gallery-for-github-pages) for hosting. |
 | [experiments/](experiments/README.md) | Collection tools, comparison sheets, the control run and the CUDA run |
 | [diagrams/](diagrams/) | The SVG above and its editable source |
 | [profiles/007_first_light/](../../../profiles/007_first_light/) | The profile and both models that the desktop app loads |

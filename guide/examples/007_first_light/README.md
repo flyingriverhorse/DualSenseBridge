@@ -23,11 +23,11 @@ This is a hands-on guide to the 0.4.0 model. You will rebuild all **435** inputs
 
 **First time training a model?** Start with step 1 and keep the same PowerShell window open. The examples share a few path variables. You can finish steps 1–4 with the shared image tools alone. Only step 5 needs PyTorch.
 
-**Only looking for the result?** Open the [gallery](../../../training/games/007_first_light/hud/gallery/index.html) in a browser from your local checkout. On GitHub, use the [gallery preview](../../../training/games/007_first_light/hud/gallery/preview.png). For the Windows app, go straight to [step 7](07-use-the-model.md).
+**Only looking for the result?** Open the [gallery](../../../training/games/007_first_light/gallery/index.html) in a browser from your local checkout. On GitHub, use the [gallery preview](../../../training/games/007_first_light/gallery/preview.png). For the Windows app, go straight to [step 7](07-use-the-model.md).
 
 ## One example connects all seven steps
 
-[![One full screenshot, the selected shape, its 800 input pixels and the model decision](../../../training/games/007_first_light/hud/gallery/preview.png)](../../../training/games/007_first_light/hud/gallery/index.html#qd03-106)
+[![One full screenshot, the selected shape, its 800 input pixels and the model decision](../../../training/games/007_first_light/gallery/preview.png)](../../../training/games/007_first_light/gallery/index.html#qd03-106)
 
 | Question | Answer for `qd03-106` |
 | --- | --- |

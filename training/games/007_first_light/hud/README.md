@@ -1,6 +1,6 @@
 # 007 First Light · HUD CNN user guide
 
-[007 overview and diagram](../README.md) · [Browse example images](gallery/index.html) · [Data and sources](csv/README.md) · [Experiments](../experiments/README.md)
+[007 overview and diagram](../README.md) · [Browse example images](../gallery/index.html) · [Data and sources](csv/README.md) · [Experiments](../experiments/README.md)
 
 This folder contains the model used by DualSenseBridge 0.4.0, the 435 images it was built and checked with, and the code to repeat the work. The CNN reads the shape of the active icon in the game's heads-up display (HUD). It chooses a controller preset or returns **unknown**.
 
@@ -11,7 +11,7 @@ To repeat this run, follow the [007 worked example](../../../../guide/examples/0
 | Your goal | What you need | Where to go |
 | --- | --- | --- |
 | Play the game | DualSenseBridge and a DualSense | [Use the built-in model](#use-the-built-in-model) |
-| Look at the images and mistakes | A browser and a local copy of this folder | [Explore the gallery](#explore-the-gallery) |
+| Look at the images and mistakes | A browser and a local copy of the [007 game folder](../README.md) | [Explore the gallery](#explore-the-gallery) |
 | Check the saved model | Python 3.12 and the shared packages | [Check the data and model](#check-the-data-and-model) |
 | Learn how it works | One example and the model diagram | [From pixels to a decision](#from-pixels-to-a-decision) |
 | Repeat training | PyTorch for [CPU](#train-on-cpu) or [NVIDIA CUDA](#train-on-an-nvidia-gpu) | [Training settings](#what-happens-during-training) |
@@ -34,13 +34,13 @@ The [live detector](../../../../src/detection/dynamic.py) requires a known prese
 
 ## Explore the gallery
 
-Open [gallery/index.html](gallery/index.html) from a local checkout. The gallery runs offline with JavaScript enabled. The GitHub file viewer shows the HTML source. Download the folder structure or use the [static export](#prepare-the-gallery-for-github-pages) to browse it.
+Open [gallery/index.html](../gallery/index.html) from a local checkout. The gallery runs offline with JavaScript enabled. The GitHub file viewer shows the HTML source. Download the folder structure or use the [static export](#prepare-the-gallery-for-github-pages) to browse it.
 
-Choose [Chase camera](gallery/index.html#chase) for the driving model. The six steps use the shipped classifier on a sequence of reviewed stills. Steps 1 and 4 show how the same score can leave the effect off or keep it active. Below the replay, select one of nine driving sections to compare the 007 CNN with NanoDet on a separate validation video.
+Choose [Chase camera](../gallery/index.html#chase) for the driving model. The six steps use the shipped classifier on a sequence of reviewed stills. Steps 1 and 4 show how the same score can leave the effect off or keep it active. Below the replay, select one of nine driving sections to compare the 007 CNN with NanoDet on a separate validation video.
 
-[![Screenshot of the interactive gallery with a highlighted icon, its grayscale mask and the prediction](gallery/preview.png)](gallery/index.html#qd03-106)
+[![Screenshot of the interactive gallery with a highlighted icon, its grayscale mask and the prediction](../gallery/preview.png)](../gallery/index.html#qd03-106)
 
-1. Start with [qd03-106](gallery/index.html#qd03-106). The yellow outline marks the selected shape in the full screenshot. Click the frame to open it at its original size.
+1. Start with [qd03-106](../gallery/index.html#qd03-106). The yellow outline marks the selected shape in the full screenshot. Click the frame to open it at its original size.
 2. Compare the color crop with the 40 × 20 grayscale input. The **PGM** link downloads the actual input file.
 3. Compare **Human label** with **CNN prediction**. The meter shows the highest score among the three known presets. **Unknown** can mean that none of them reached the threshold.
 4. Select **Test** and check **Errors only**. The four remaining frames show each kind of mistake. Use the left and right arrow keys to browse. The URL ends with the selected frame ID so you can reopen that example.
@@ -220,10 +220,10 @@ The Automatic row shows why the overall percentage needs context. Only four of s
 
 | Inspect the error | Human label | Model decision | Meaning |
 | --- | --- | --- | --- |
-| [extraigx04-055](gallery/index.html#extraigx04-055) | Unknown | Heavy | A background shape activated a preset |
-| [extraigx09-009](gallery/index.html#extraigx09-009) | Unknown | Pistol | A second false activation |
-| [pp-085](gallery/index.html#pp-085) | Automatic | Pistol | The wrong preset won |
-| [pp-102](gallery/index.html#pp-102) | Automatic | Unknown | A known input was rejected |
+| [extraigx04-055](../gallery/index.html#extraigx04-055) | Unknown | Heavy | A background shape activated a preset |
+| [extraigx09-009](../gallery/index.html#extraigx09-009) | Unknown | Pistol | A second false activation |
+| [pp-085](../gallery/index.html#pp-085) | Automatic | Pistol | The wrong preset won |
+| [pp-102](../gallery/index.html#pp-102) | Automatic | Unknown | A known input was rejected |
 
 To evaluate a model from a different folder, pass `--model`. The dataset, class order and threshold stay the same. Without `--write`, the command only prints the report.
 
@@ -290,7 +290,7 @@ Review those results before changing the profile. The following commands refresh
 ```powershell
 & $python -m training.games.007_first_light.hud.evaluate --write
 & $python -m training.games.007_first_light.experiments.compare --write
-& $python -m training.games.007_first_light.hud.make_gallery
+& $python -m training.games.007_first_light.make_gallery
 Copy-Item -LiteralPath training/games/007_first_light/hud/model.onnx -Destination profiles/007_first_light/model.onnx
 & $python -m pytest -q training tests
 ```
@@ -303,7 +303,7 @@ For a standalone copy, run this from the repository root using the shared Python
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.games.007_first_light.hud.make_gallery --pages dist/007-gallery
+& $python -m training.games.007_first_light.make_gallery --pages dist/007-gallery
 ```
 
 This command checks the saved report, verifies the source images and rebuilds the predictions. It places `index.html` and `.nojekyll` at the site root. The output also contains `gallery/` with the scripts and styles, 435 screenshots, 435 PGM files, `csv/samples.csv`, `csv/driving.csv` and `metrics.json`. It leaves out the raw cache, excluded frames, Python code, profiles and model weights. For both games and a shared home page, use the [combined export](../../../README.md#browse-the-model-galleries).
@@ -349,12 +349,12 @@ Use the links below when you want to inspect or change a specific step.
 | [history.json](history.json) | Records training settings, epoch losses, validation scores, selected epoch, export error and model hash. |
 | [evaluate.py](evaluate.py) | Classifies the saved grids through OpenCV and summarizes each split. Use `--model` for another file. |
 | [metrics.json](metrics.json) | Stores the results and hashes of the model, sample CSV and configuration. |
-| [make_gallery.py](make_gallery.py) | Refreshes stored predictions or builds the separate static site. |
-| [gallery/index.html](gallery/index.html) | The page to open in a browser. |
-| [gallery/style.css](gallery/style.css) | Layout, colors and responsive styles for desktop and mobile screens. |
-| [gallery/gallery.js](gallery/gallery.js) | Filters frames, draws the PGM pixels, shows the crop and handles navigation. |
-| [gallery/records.js](gallery/records.js) | Generated sample data, exact grayscale pixels and saved model decisions. Regenerate it with `make_gallery`. |
-| [gallery/preview.png](gallery/preview.png) | A browser screenshot for these guides. Refresh it separately when the layout or featured example changes. |
+| [make_gallery.py](../make_gallery.py) | Refreshes stored predictions or builds the separate static site. |
+| [gallery/index.html](../gallery/index.html) | The page to open in a browser. |
+| [gallery/style.css](../gallery/style.css) | Layout, colors and responsive styles for desktop and mobile screens. |
+| [gallery/gallery.js](../gallery/gallery.js) | Filters frames, draws the PGM pixels, shows the crop and handles navigation. |
+| [gallery/records.js](../gallery/records.js) | Generated sample data, exact grayscale pixels and saved model decisions. Regenerate it with `make_gallery`. |
+| [gallery/preview.png](../gallery/preview.png) | A browser screenshot for these guides. Refresh it separately when the layout or featured example changes. |
 
 ### Checks and related code
 
@@ -362,7 +362,8 @@ Use the links below when you want to inspect or change a specific step.
 | --- | --- |
 | [test_data.py](test_data.py) | Checks source integrity, split separation, paths, input reproduction and difficult crops. |
 | [test_training.py](test_training.py) | Tests training, device selection, export agreement, evaluation and the model in the game profile. |
-| [test_artifacts.py](test_artifacts.py) | Checks the experimental records, offline source parsing, gallery inputs, predictions and static site contents. |
+| [test_artifacts.py](test_artifacts.py) | Checks the experimental records and offline source parsing. |
+| [test_gallery.py](../test_gallery.py) | Checks the HUD inputs, chase decisions and static site contents. |
 | [src/detection/hud_cnn.py](../../../../src/detection/hud_cnn.py) | Shared crop selection, scaling, OpenCV inference and the 0.80 decision rule. |
 | [src/detection/dynamic.py](../../../../src/detection/dynamic.py) | Applies saved templates, chooses the detector and tracks matches across frames. |
 | [src/games/bridge_profiles.py](../../../../src/games/bridge_profiles.py) | Finds installed game profiles and overrides next to the executable. |

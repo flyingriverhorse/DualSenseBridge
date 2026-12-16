@@ -83,7 +83,7 @@ def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
     from pathlib import Path
     from PIL import Image
 
-    images = Path(__file__).resolve().parents[1] / "training/games/red_dead_redemption_2/cnn/screenshots"
+    images = Path(__file__).resolve().parents[1] / "training/games/red_dead_redemption_2/screenshots"
     tab.open_game("rdr2.exe")
     assert tab.switch.cget("text") == tab.SWITCH_LABEL
     assert tab.options.wheel_icons.get()

@@ -10,11 +10,11 @@
   <script defer src="gallery.js"></script>
   <script defer src="chase.js"></script>
 </head>
-<body>
+<body data-hud="../hud/">
   <div class="shell">
     <header>
       <div class="brand"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M1 29V1H16a14 14 0 0 1 0 28H1Zm7-7h8a7 7 0 0 0 0-14H8ZM33 1h8v28h-8Z"/></svg>DualSenseBridge</div>
-      <a class="micro" href="../../../../../index.html">← All galleries</a>
+      <a class="micro" href="../../../../index.html">← All galleries</a>
     </header>
     <nav class="modes" aria-label="007 First Light model">
       <span class="micro">007 First Light</span>
@@ -90,7 +90,7 @@
         the publisher link below it to see the source. Screenshots belong to their respective owners.</p>
     </details>
     <footer><span>Predictions come from the saved ONNX model. The gallery runs offline.</span>
-      <div><a href="../csv/samples.csv" download>Samples CSV ↓</a> <a href="../metrics.json">Results JSON ↗</a></div>
+      <div><a href="../hud/csv/samples.csv" download>Samples CSV ↓</a> <a href="../hud/metrics.json">Results JSON ↗</a></div>
     </footer>
     </section>
     <section id="chasePanel" hidden>
@@ -151,7 +151,7 @@
           Both models can miss turns or activate on foot.</p>
       </section>
       <footer><span>Saved OpenCV decisions · No live controller access</span>
-        <a href="../../chase/driving.csv" download>Driving intervals CSV ↓</a>
+        <a href="../chase/driving.csv" download>Driving intervals CSV ↓</a>
       </footer>
     </section>
     </main>

@@ -149,7 +149,7 @@ def export_site(destination: Path, *, portal: bool = False) -> None:
     html = (ROOT / "gallery/index.html").read_text(encoding="utf-8")
     html = html.replace("<head>", '<head>\n  <base href="./gallery/">', 1)
     html = html.replace(
-        'href="../../../../../index.html"', 'href="../../index.html"' if portal else "hidden"
+        'href="../../../../index.html"', 'href="../../index.html"' if portal else "hidden"
     )
     (destination / "index.html").write_text(html, encoding="utf-8", newline="\n")
     (destination / ".nojekyll").touch()

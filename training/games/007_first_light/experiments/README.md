@@ -1,6 +1,6 @@
 # 007 First Light · Experiment guide
 
-[007 overview](../README.md) · [Selected CNN and installation](../hud/README.md) · [Dataset records](../hud/csv/README.md) · [Sample gallery](../hud/gallery/index.html)
+[007 overview](../README.md) · [Selected CNN and installation](../hud/README.md) · [Dataset records](../hud/csv/README.md) · [Sample gallery](../gallery/index.html)
 
 Use this folder to see **why the current model was chosen** and to repeat the checks. The desktop app gets its model from the [game profile](../../../../profiles/007_first_light/README.md). Nothing in this folder is loaded while you play.
 
@@ -24,7 +24,7 @@ No training or downloads are needed to open the existing files.
 1. Open the [first contact sheet](extraction/v1/cnn-candidates.png). Each tile shows a shape and its frame ID. Compare it with a [second-pass sheet](extraction/v2/v2-pp-0.png).
 2. Open the [color review sheet](extraction/v2/cnn-review-rois.png). The surrounding game interface helps a reviewer decide whether a shape is useful.
 3. Find an ID in [samples.csv](../hud/csv/samples.csv) or [excluded.csv](../hud/csv/excluded.csv). An accepted example has a full [screenshot](../hud/screenshots/) and a matching [PGM input](../hud/images/).
-4. Open [the gallery](../hud/gallery/index.html) locally to compare human labels with the saved predictions. Use **Test** and **Errors only** for the four mistakes.
+4. Open [the gallery](../gallery/index.html) locally to compare human labels with the saved predictions. Use **Test** and **Errors only** for the four mistakes.
 5. Read [comparison.json](comparison.json) to see the validation scores for the two training approaches.
 
 ## Set up the commands
@@ -294,7 +294,7 @@ If you want to test new weights in the desktop app, follow [Install a model](../
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m pytest -q training/games/007_first_light/hud/test_data.py training/games/007_first_light/hud/test_artifacts.py training/games/007_first_light/hud/test_training.py
+& $python -m pytest -q training/games/007_first_light/hud training/games/007_first_light/test_gallery.py
 ```
 
 If a check fails, start with the first filename in the message. A source checksum points to changed original bytes. A PGM mismatch points to the extraction step or a changed grid. A stale training history points to weights and a log from different runs. Keep the saved evidence until you know which step changed.

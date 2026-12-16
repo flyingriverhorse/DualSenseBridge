@@ -2,7 +2,7 @@
 
 [Guide](README.md) · [Practice setup](01-setup.md) · [Model locations](07-use-the-model.md)
 
-All short paths on this page start at [training/games/007_first_light/hud/](../../../training/games/007_first_light/hud/) unless a table names another directory. Open a filename to inspect the implementation. For a first training run, follow [the numbered chapters](README.md) so you work with a separate copy.
+The [HUD training folder](../../../training/games/007_first_light/hud/) contains the icon model and data. Its sibling [chase folder](../../../training/games/007_first_light/chase/README.md) contains the driving model and preparation code. Both share the [gallery](../../../training/games/007_first_light/gallery/) and [gallery builder](../../../training/games/007_first_light/make_gallery.py) in the game folder. For a first HUD training run, follow [the numbered chapters](README.md) so you work with a separate copy.
 
 ## Which files do I need?
 
@@ -82,7 +82,7 @@ Called by the trainer. `graph` passes the input shape and names to the [shared O
 
 Measures a saved ONNX model without updating weights. `summarize` builds the confusion matrix and calculates precision, recall, F1, accuracy, false activations and rejected known examples. `evaluate` calls OpenCV for each grid, collects errors by filename and records hashes. `main` accepts `--model` to choose another export and `--write` to save a report beside it.
 
-### [`make_gallery.py`](../../../training/games/007_first_light/hud/make_gallery.py)
+### [`make_gallery.py`](../../../training/games/007_first_light/make_gallery.py)
 
 Connects the saved reference predictions to the browser viewer. `original` determines the screenshot extension from its source URL. `snapshot` turns each verified input and prediction into a browser record. `export_site` verifies the saved report and source images, then copies a standalone site to a new directory. Running the module without options refreshes `gallery/records.js`. The exercise keeps the gallery tied to the reference model.
 
@@ -101,7 +101,7 @@ Connects the saved reference predictions to the browser viewer. `original` deter
 | [csv/samples.csv](../../../training/games/007_first_light/hud/csv/samples.csv) | The 435 accepted examples with labels, source links, split assignments, crop coordinates, thresholds and hashes. |
 | `__pycache__/` | Python's temporary bytecode cache, created locally when modules run. It is not a training input. |
 
-**Look up any image.** Search the inventory for the original filename, then search `samples.csv` for the same stem with `.pgm`. An excluded frame has a row in `excluded.csv`. A `no_candidate` frame appears only in the screening records. For accepted examples, open `gallery/index.html#` followed by the stem, for example [#qd03-106](../../../training/games/007_first_light/hud/gallery/index.html#qd03-106).
+**Look up any image.** Search the inventory for the original filename, then search `samples.csv` for the same stem with `.pgm`. An excluded frame has a row in `excluded.csv`. A `no_candidate` frame appears only in the screening records. For accepted examples, open `gallery/index.html#` followed by the stem, for example [#qd03-106](../../../training/games/007_first_light/gallery/index.html#qd03-106).
 
 ## Dependencies and run outputs
 
@@ -116,13 +116,14 @@ Connects the saved reference predictions to the browser viewer. `original` deter
 
 ## Browser viewer
 
-| File in [gallery/](../../../training/games/007_first_light/hud/gallery/) | What it does |
+| File in [gallery/](../../../training/games/007_first_light/gallery/) | What it does |
 | --- | --- |
-| [index.html](../../../training/games/007_first_light/hud/gallery/index.html) | The page to open locally to inspect examples. |
-| [style.css](../../../training/games/007_first_light/hud/gallery/style.css) | Positions and styles the frame, crop, input pixels, scores and controls on different screen sizes. |
-| [gallery.js](../../../training/games/007_first_light/hud/gallery/gallery.js) | Filters the saved records, draws the pixels, shows the crop and keeps the selected frame ID in the URL. |
-| [records.js](../../../training/games/007_first_light/hud/gallery/records.js) | Generated values for every sample, including the 800 pixels, predicted label, score and crop. Regenerate it with `make_gallery.py`. |
-| [preview.png](../../../training/games/007_first_light/hud/gallery/preview.png) | A static browser screenshot used in Markdown. The training code never reads it. |
+| [index.html](../../../training/games/007_first_light/gallery/index.html) | The page to open locally to inspect examples. |
+| [style.css](../../../training/games/007_first_light/gallery/style.css) | Positions and styles the frame, crop, input pixels, scores and controls on different screen sizes. |
+| [gallery.js](../../../training/games/007_first_light/gallery/gallery.js) | Filters the saved records, draws the pixels, shows the crop and keeps the selected frame ID in the URL. |
+| [chase.js](../../../training/games/007_first_light/gallery/chase.js) | Shows the score for each frame, the racing preset state and the time left after a missed view. |
+| [records.js](../../../training/games/007_first_light/gallery/records.js) | Generated values for every sample, including the 800 pixels, predicted label, score and crop. Regenerate it with `make_gallery.py`. |
+| [preview.png](../../../training/games/007_first_light/gallery/preview.png) | A static browser screenshot used in Markdown. The training code never reads it. |
 
 ## Tests
 
@@ -130,7 +131,8 @@ Connects the saved reference predictions to the browser viewer. `original` deter
 | --- | --- |
 | [test_data.py](../../../training/games/007_first_light/hud/test_data.py) | A source, hash, crop or split changed, a path is invalid, or the extractor handles a difficult case differently. |
 | [test_training.py](../../../training/games/007_first_light/hud/test_training.py) | A training boundary, device choice, export, report or model copy no longer agrees with the expected behavior. |
-| [test_artifacts.py](../../../training/games/007_first_light/hud/test_artifacts.py) | Review records, the control comparison, source parsing, gallery entries or exported site files no longer agree. |
+| [test_artifacts.py](../../../training/games/007_first_light/hud/test_artifacts.py) | Review records, the control comparison or source parsing changed. |
+| [test_gallery.py](../../../training/games/007_first_light/test_gallery.py) | The gallery no longer matches the HUD or chase results, or the exported site has missing files. |
 
 Run these against the original package from the repository root. The command uses the CPU environment from [step 1](01-setup.md). Some training tests skip if PyTorch is unavailable.
 

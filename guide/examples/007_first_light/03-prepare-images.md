@@ -14,7 +14,7 @@ Get-Content "$lab/qd03-106.pgm" -TotalCount 3
 (Get-FileHash "$lab/qd03-106.pgm").Hash -eq (Get-FileHash "$cnn/images/qd03-106.pgm").Hash
 ```
 
-The command prints two checksums and the coordinates of the selected shape. The final comparison should print `True`. You can compare the [original screenshot](../../../training/games/007_first_light/hud/screenshots/qd03-106.jpg), [saved PGM](../../../training/games/007_first_light/hud/images/qd03-106.pgm) and [gallery view](../../../training/games/007_first_light/hud/gallery/index.html#qd03-106).
+The command prints two checksums and the coordinates of the selected shape. The final comparison should print `True`. You can compare the [original screenshot](../../../training/games/007_first_light/hud/screenshots/qd03-106.jpg), [saved PGM](../../../training/games/007_first_light/hud/images/qd03-106.pgm) and [gallery view](../../../training/games/007_first_light/gallery/index.html#qd03-106).
 
 ```text
 x=858, y=502, width=113, height=37, threshold=190

@@ -14,7 +14,7 @@ To rebuild the complete site, run `build/cnn/Scripts/python.exe -m training.make
 | --- | --- | --- |
 | [007 First Light](games/007_first_light/README.md) | Active HUD icon | [CNN guide](games/007_first_light/hud/README.md) · [Screenshots](games/007_first_light/hud/screenshots/) |
 | [007 First Light](games/007_first_light/README.md) | Chase camera | [Driving guide](../guide/examples/007_first_light/chase.md) · [Training and recordings](games/007_first_light/chase/README.md) |
-| [Red Dead Redemption 2](games/red_dead_redemption_2/README.md) | Wheel visibility, marker direction and icon feedback | [CNN guide](games/red_dead_redemption_2/cnn/README.md) · [Wheel replay](games/red_dead_redemption_2/cnn/gallery/index.html) · [Screenshots](games/red_dead_redemption_2/cnn/screenshots/) |
+| [Red Dead Redemption 2](games/red_dead_redemption_2/README.md) | Wheel visibility, marker direction and icon feedback | [CNN guide](games/red_dead_redemption_2/README.md) · [Wheel replay](games/red_dead_redemption_2/gallery/index.html) · [Screenshots](games/red_dead_redemption_2/screenshots/) |
 
 ## Train a model for your own game
 
@@ -34,7 +34,7 @@ See the [experiment index](experiments/README.md) for screen detection checks th
 | --- | --- |
 | Rebuild the recorded dataset and train a practice copy | [Worked example](../guide/examples/007_first_light/README.md) |
 | Use the built-in model, follow one image or view the diagram | [007 First Light overview](games/007_first_light/README.md) |
-| Inspect the reviewed examples and errors | [Offline gallery](games/007_first_light/hud/gallery/index.html) · [Preview](games/007_first_light/hud/gallery/preview.png) |
+| Inspect the reviewed examples and errors | [Offline gallery](games/007_first_light/gallery/index.html) · [Preview](games/007_first_light/gallery/preview.png) |
 | Look up labels, crop coordinates, checksums and sources | [CSV guide](games/007_first_light/hud/csv/README.md) |
 | Train with PyTorch, evaluate in OpenCV or install the export | [CNN user guide](games/007_first_light/hud/README.md) |
 | Compare extraction passes, augmentation and GPU training | [007 experiments](games/007_first_light/experiments/README.md) |
@@ -52,7 +52,7 @@ $python = "build/cnn/Scripts/python.exe"
 & $python -m pip install -r training/requirements.txt pytest
 & $python -m training.games.007_first_light.hud.prepare --audit
 & $python -m training.games.007_first_light.hud.evaluate
-& $python -m training.games.red_dead_redemption_2.cnn.replay
+& $python -m training.games.red_dead_redemption_2.replay
 & $python -m training.experiments.kernel_ridge.train 007_first_light --check
 & $python -m pytest -q training
 ```

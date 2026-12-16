@@ -1,6 +1,6 @@
 # 007 First Light · Chase camera training
 
-[Driving walkthrough](../../../../guide/examples/007_first_light/chase.md) · [Interactive gallery](../hud/gallery/index.html#chase) · [Recorded results](../experiments/video-replay.md#driving)
+[Driving walkthrough](../../../../guide/examples/007_first_light/chase.md) · [Interactive gallery](../gallery/index.html#chase) · [Recorded results](../experiments/video-replay.md#driving)
 
 The [selected classifier](chase.onnx) is the training copy of the [profile model](../../../../profiles/007_first_light/chase.onnx). The [007 profile](../../../../profiles/007_first_light/profile.json) controls when a score starts or sustains driving feedback. The [HUD project](../hud/README.md) trains a separate classifier.
 

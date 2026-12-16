@@ -14,7 +14,7 @@ from src.games.bridge_profiles import game_folders
 from src.games.vision import RadialMenu
 
 
-ROOT = Path(__file__).resolve().parents[1] / "training/games/red_dead_redemption_2/cnn"
+ROOT = Path(__file__).resolve().parents[1] / "training/games/red_dead_redemption_2"
 
 
 @pytest.fixture

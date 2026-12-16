@@ -6,7 +6,26 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from training.make_site import export_site
+from training.make_site import ROOT, export_site
+
+
+def check_links(root: Path, folder: Path, base: Path) -> None:
+    html = (folder / "index.html").read_text(encoding="utf-8")
+    for tag, link in re.findall(r'<(\w+)\b[^>]*?\s(?:src|href|data-hud)="([^"]+)"', html):
+        if urlsplit(link).scheme:
+            continue
+        parent = folder if tag == "base" else base
+        resolved = (parent / urlsplit(link).path).resolve()
+        assert resolved.is_relative_to(root) and resolved.exists(), link
+
+
+def test_local_gallery_navigation() -> None:
+    check_links(ROOT, ROOT, ROOT)
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    for game in ("007_first_light", "red_dead_redemption_2"):
+        viewer = Path("training/games") / game / "gallery"
+        assert f"{viewer.as_posix()}/index.html" in home
+        check_links(ROOT, ROOT / viewer, ROOT / viewer)
 
 
 def test_gallery_portal(tmp_path: Path) -> None:
@@ -19,12 +38,7 @@ def test_gallery_portal(tmp_path: Path) -> None:
         base = folder if folder == site else folder / "gallery"
         if folder != site:
             assert 'href="../../index.html"' in html
-        for tag, link in re.findall(r'<(\w+)\b[^>]*?\s(?:src|href)="([^"]+)"', html):
-            if urlsplit(link).scheme:
-                continue
-            parent = folder if tag == "base" else base
-            resolved = (parent / urlsplit(link).path).resolve()
-            assert resolved.is_relative_to(site) and resolved.exists(), link
+        check_links(site, folder, base)
     for path in site.rglob("*"):
         assert "raw" not in path.relative_to(site).parts
         if path.is_file():

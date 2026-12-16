@@ -37,7 +37,7 @@ function showStep(position) {
     box.hidden = false;
     $("driveSize").textContent = "Center crop · " + side + " × " + side + " px";
   };
-  image.src = "../screenshots/" + item.file;
+  image.src = hudRoot + "screenshots/" + item.file;
   image.alt = "007 First Light gameplay frame " + row.id;
   $("driveOpen").href = image.src;
   $("driveId").textContent = row.id;
@@ -70,7 +70,7 @@ steps.forEach((row, i) => {
   const button = document.createElement("button");
   const image = document.createElement("img");
   image.alt = "";
-  image.src = "../screenshots/" + dataset.items.find(item => item.id === row.id).file;
+  image.src = hudRoot + "screenshots/" + dataset.items.find(item => item.id === row.id).file;
   const label = document.createElement("span");
   label.textContent = "0" + (i + 1) + " · " + feedback(row, steps[i - 1])[0];
   button.append(image, label);

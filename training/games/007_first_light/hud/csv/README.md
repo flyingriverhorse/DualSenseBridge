@@ -1,8 +1,8 @@
 # 007 First Light · Finding the source of a model input
 
-[Model guide](../README.md) · [Screenshots](../screenshots/) · [PGM images](../images/) · [Gallery](../gallery/index.html)
+[Model guide](../README.md) · [Screenshots](../screenshots/) · [PGM images](../images/) · [Gallery](../../gallery/index.html)
 
-Use the part of the filename before the extension as the sample ID. For example, `qd03-106` links [a screenshot](../screenshots/qd03-106.jpg), [its grayscale input](../images/qd03-106.pgm) and [the prediction](../gallery/index.html#qd03-106). The number comes from the order of images in a local guide collection. It has no connection to game time.
+Use the part of the filename before the extension as the sample ID. For example, `qd03-106` links [a screenshot](../screenshots/qd03-106.jpg), [its grayscale input](../images/qd03-106.pgm) and [the prediction](../../gallery/index.html#qd03-106). The number comes from the order of images in a local guide collection. It has no connection to game time.
 
 ## Which table should I open?
 

@@ -67,9 +67,9 @@ pp-085.pgm gun_auto gun_semi 0.91072
 pp-102.pgm gun_auto unknown 0.00788
 ```
 
-- [qd03-106](../../../training/games/007_first_light/hud/gallery/index.html#qd03-106) is the original training example. Its expected label and prediction agree.
-- [pp-085](../../../training/games/007_first_light/hud/gallery/index.html#pp-085) shows why a high score can be wrong. The winning preset scored 0.91072, but the human label was different.
-- [pp-102](../../../training/games/007_first_light/hud/gallery/index.html#pp-102) is a rejected known input. The number 0.00788 is the strongest **known** preset score. The rejection output itself scored about 0.99145.
+- [qd03-106](../../../training/games/007_first_light/gallery/index.html#qd03-106) is the original training example. Its expected label and prediction agree.
+- [pp-085](../../../training/games/007_first_light/gallery/index.html#pp-085) shows why a high score can be wrong. The winning preset scored 0.91072, but the human label was different.
+- [pp-102](../../../training/games/007_first_light/gallery/index.html#pp-102) is a rejected known input. The number 0.00788 is the strongest **known** preset score. The rejection output itself scored about 0.99145.
 
 In the recorded CUDA run, the same three decisions had scores of 0.99985, 0.91134 and 0.00815. The small differences did not change which presets crossed the threshold.
 
@@ -87,7 +87,7 @@ A confusion matrix counts every pair of expected and predicted labels. Each row 
 | Unknown | 1 | 0 | 1 | **48** | 50 |
 | **Predictions** | **33** | **4** | **2** | **49** | **88** |
 
-Read across the Automatic row. Of six examples, four were correct, one chose another preset and one produced no match. The Unknown row shows two false activations. Review [extraigx04-055](../../../training/games/007_first_light/hud/gallery/index.html#extraigx04-055) and [extraigx09-009](../../../training/games/007_first_light/hud/gallery/index.html#extraigx09-009) to see the inputs.
+Read across the Automatic row. Of six examples, four were correct, one chose another preset and one produced no match. The Unknown row shows two false activations. Review [extraigx04-055](../../../training/games/007_first_light/gallery/index.html#extraigx04-055) and [extraigx09-009](../../../training/games/007_first_light/gallery/index.html#extraigx09-009) to see the inputs.
 
 ### What the numbers mean
 

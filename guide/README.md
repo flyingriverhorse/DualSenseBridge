@@ -47,6 +47,6 @@ The [project starter](starter/new_project.py) creates a separate workspace for e
 
 Open a local gallery in your browser. The galleries run offline and do not send commands to a controller.
 
-- [007 HUD gallery](../training/games/007_first_light/hud/gallery/index.html) shows how the game frame becomes a grayscale input and a prediction.
-- [007 chase gallery](../training/games/007_first_light/hud/gallery/index.html#chase) shows why the same frame can start with driving feedback off and keep it on later.
-- [RDR2 wheel gallery](../training/games/red_dead_redemption_2/cnn/gallery/index.html) separates menu visibility, highlighted direction and trigger output. Step through the four captures to see when the effect changes.
+- [007 HUD gallery](../training/games/007_first_light/gallery/index.html) shows how the game frame becomes a grayscale input and a prediction.
+- [007 chase gallery](../training/games/007_first_light/gallery/index.html#chase) shows why the same frame can start with driving feedback off and keep it on later.
+- [RDR2 wheel gallery](../training/games/red_dead_redemption_2/gallery/index.html) separates menu visibility, highlighted direction and trigger output. Step through the four captures to see when the effect changes.

@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copyfile
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from PIL import Image
@@ -16,13 +17,21 @@ from src.detection.hud_cnn import CnnModel, MIN_CONFIDENCE
 from src.games.feedback import Feedback
 from training.cli_paths import workspace_path
 
-from .data import ROOT, UNKNOWN, configuration, read_grid, read_records, Record
-from .evaluate import evaluate
+# The numeric game folder is a separate search root for static analysis.
+if TYPE_CHECKING:
+    from hud import data
+    from hud.evaluate import evaluate
+else:
+    from .hud import data
+    from .hud.evaluate import evaluate
 
-DRIVING_CSV = ROOT.parent / "chase/driving.csv"
+HUD = data.ROOT
+GAME = HUD.parent
+GALLERY = GAME / "gallery"
+DRIVING_CSV = GAME / "chase/driving.csv"
 
 
-def original(record: Record) -> Path:
+def original(record: data.Record) -> Path:
     """Map a reviewed PGM name to the matching local source screenshot."""
     suffix = Path(urlparse(record.url).path).suffix.lower()
     if suffix not in (".jpg", ".jpeg", ".png", ".webp"):
@@ -30,9 +39,9 @@ def original(record: Record) -> Path:
     return Path(record.name).with_suffix(suffix)
 
 
-def chase_replay(records: list[Record]) -> dict:
+def chase_replay(records: list[data.Record]) -> dict:
     """Run the shipped model and state machine on an illustrative sequence of stills."""
-    folder = ROOT.parents[3] / "profiles/007_first_light"
+    folder = GAME.parents[2] / "profiles/007_first_light"
     settings = Feedback.from_game(json.loads((folder / "profile.json").read_text(encoding="utf-8")))
     model = ChaseModel(folder / settings.drive_model)
     state = DrivingState(enter_score=settings.drive_enter, keep_score=settings.drive_keep)
@@ -46,7 +55,7 @@ def chase_replay(records: list[Record]) -> dict:
         (2.0, "qd01-006"),
         (2.6, "qd10-080"),
     ]:
-        with Image.open(ROOT / "screenshots" / original(samples[key])) as frame:
+        with Image.open(HUD / "screenshots" / original(samples[key])) as frame:
             side = min(frame.size)
             x, y = (frame.width - side) // 2, (frame.height - side) // 2
             crop = frame.crop((x, y, x + side, y + side)).convert("RGB")
@@ -84,15 +93,15 @@ def chase_replay(records: list[Record]) -> dict:
 
 def snapshot() -> str:
     """Embed exact grayscale bytes and actual model decisions, linking to original local frames."""
-    hud, _ = configuration(ROOT)
-    model = CnnModel(ROOT / "model.onnx", hud["classes"])
+    hud, _ = data.configuration(HUD)
+    model = CnnModel(HUD / "model.onnx", hud["classes"])
     rows = []
-    records = read_records(ROOT)
+    records = data.read_records(HUD)
     for record in records:
-        grid = read_grid(ROOT, record)
+        grid = data.read_grid(HUD, record)
         item, score = model.classify(grid)
         frame = original(record)
-        if not (ROOT / "screenshots" / frame).is_file():
+        if not (HUD / "screenshots" / frame).is_file():
             raise FileNotFoundError(frame)
         rows.append(
             {
@@ -102,7 +111,7 @@ def snapshot() -> str:
                 "group": record.group,
                 "split": record.split,
                 "label": record.label,
-                "decision": item["preset"] if item else UNKNOWN,
+                "decision": item["preset"] if item else data.UNKNOWN,
                 "score": round(score, 4),
                 "level": record.threshold,
                 "box": [record.x, record.y, record.width, record.height],
@@ -126,41 +135,35 @@ def export_site(destination: Path, *, portal: bool = False) -> None:
         raise FileExistsError(
             f"Choose a new directory for the gallery. Already exists: {destination}"
         )
-    if json.loads((ROOT / "metrics.json").read_text(encoding="utf-8")) != evaluate(ROOT):
+    if json.loads((HUD / "metrics.json").read_text(encoding="utf-8")) != evaluate(HUD):
         raise ValueError(
             "The evaluation is out of date. Review the model and refresh metrics.json."
         )
-    source = ROOT / "gallery"
     # A relative base keeps the local gallery layout intact under a GitHub project subpath.
     html = (
-        (source / "index.html")
+        (GALLERY / "index.html")
         .read_text(encoding="utf-8")
         .replace("<head>", '<head>\n  <base href="./gallery/">', 1)
-        .replace(
-            'href="../../../../../index.html"', 'href="../../index.html"' if portal else "hidden"
-        )
+        .replace("../hud/", "../")
+        .replace("../chase/driving.csv", "../csv/driving.csv")
+        .replace('href="../../../../index.html"', 'href="../../index.html"' if portal else "hidden")
     )
     records = snapshot()
     destination.mkdir(parents=True)
     for folder in ("gallery", "images", "screenshots", "csv"):
         (destination / folder).mkdir()
-    for asset in (
-        "gallery/style.css",
-        "gallery/gallery.js",
-        "gallery/chase.js",
-        "csv/samples.csv",
-        "metrics.json",
-    ):
-        copyfile(ROOT / asset, destination / asset)
+    for asset in ("style.css", "gallery.js", "chase.js"):
+        copyfile(GALLERY / asset, destination / "gallery" / asset)
+    for asset in ("csv/samples.csv", "metrics.json"):
+        copyfile(HUD / asset, destination / asset)
     copyfile(DRIVING_CSV, destination / "csv/driving.csv")
-    html = html.replace("../../chase/driving.csv", "../csv/driving.csv")
-    for row in read_records(ROOT):
+    for row in data.read_records(HUD):
         path = Path("screenshots") / original(row)
-        content = (ROOT / path).read_bytes()
+        content = (HUD / path).read_bytes()
         if sha256(content).hexdigest() != row.source_sha256:
             raise ValueError(f"{row.name} has a different source screenshot.")
         (destination / path).write_bytes(content)
-        copyfile(ROOT / "images" / row.name, destination / "images" / row.name)
+        copyfile(HUD / "images" / row.name, destination / "images" / row.name)
     (destination / "gallery" / "records.js").write_text(records, encoding="utf-8", newline="\n")
     (destination / ".nojekyll").touch()
     (destination / "index.html").write_text(html, encoding="utf-8", newline="\n")
@@ -176,7 +179,7 @@ def main() -> None:
         export_site(destination)
         print(destination / "index.html")
         return
-    path = ROOT / "gallery" / "records.js"
+    path = GALLERY / "records.js"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(snapshot(), encoding="utf-8", newline="\n")
     print(path)

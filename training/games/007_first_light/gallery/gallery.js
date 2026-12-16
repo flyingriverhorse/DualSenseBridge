@@ -1,5 +1,6 @@
 "use strict";
 
+const hudRoot = document.body.dataset.hud;
 const $ = id => document.getElementById(id);
 const groups = {
   gun_semi: "Pistol", gun_auto: "Automatic", gun_heavy: "Heavy", unknown: "Unknown"
@@ -34,7 +35,7 @@ function showFrame(row) {
   const full = $("scene");
   const zoom = $("detail");
   const [x,y,w,h] = row.box;
-  const path = "../screenshots/" + row.file;
+  const path = hudRoot + "screenshots/" + row.file;
   $("outline").hidden = true;
   full.onload = () => {
     const width = full.naturalWidth;
@@ -57,7 +58,7 @@ function showFrame(row) {
   $("open").href = path;
   $("source").href = row.source;
   $("source").textContent = row.group + " ↗";
-  $("pgm").href = "../images/" + row.id + ".pgm";
+  $("pgm").href = hudRoot + "images/" + row.id + ".pgm";
   $("cropInfo").textContent = "Crop · " + w + " × " + h + " px";
   $("threshold").textContent = "Brightness threshold " + row.level +
     "/255. White pixels show the selected shape. Gray pixels mark its resized edges.";

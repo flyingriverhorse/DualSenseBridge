@@ -1,6 +1,6 @@
 # Red Dead Redemption 2 · From the wheel to DualSense
 
-[All guides](../../README.md) · [Build a radial profile](../../radial/README.md) · [Training files](../../../training/games/red_dead_redemption_2/cnn/README.md)
+[All guides](../../README.md) · [Build a radial profile](../../radial/README.md) · [Training files](../../../training/games/red_dead_redemption_2/README.md)
 
 ## 1. Try it in the game
 
@@ -10,14 +10,14 @@ Bring the game to the foreground. Open the **Weapons** tab, hold the highlight b
 
 ## 2. Compare two positions
 
-Open [the offline gallery](../../../training/games/red_dead_redemption_2/cnn/gallery/index.html) locally and choose **All labels → Reviewed menu text**. The labels in this filter were transcribed from the screen. The desktop reader compares graphics and does not read the text.
+Open [the offline gallery](../../../training/games/red_dead_redemption_2/gallery/index.html) locally and choose **All labels → Reviewed menu text**. The labels in this filter were transcribed from the screen. The desktop reader compares graphics and does not read the text.
 
-| [Dual Wield](../../../training/games/red_dead_redemption_2/cnn/gallery/index.html#wheel-l022) | [Carbine Repeater](../../../training/games/red_dead_redemption_2/cnn/gallery/index.html#wheel-l036) |
+| [Dual Wield](../../../training/games/red_dead_redemption_2/gallery/index.html#wheel-l022) | [Carbine Repeater](../../../training/games/red_dead_redemption_2/gallery/index.html#wheel-l036) |
 | --- | --- |
-| ![Red highlight on paired arrows at the top](../../../training/games/red_dead_redemption_2/cnn/screenshots/wheel-l022.jpg) | ![Red highlight on the left entry](../../../training/games/red_dead_redemption_2/cnn/screenshots/wheel-l036.jpg) |
+| ![Red highlight on paired arrows at the top](../../../training/games/red_dead_redemption_2/screenshots/wheel-l022.jpg) | ![Red highlight on the left entry](../../../training/games/red_dead_redemption_2/screenshots/wheel-l036.jpg) |
 | The arrows indicate a mode. The reader reports **top** and assigns no item preset. The base effect resumes on closure. | The menu says **Carbine Repeater**. Its [profile entry](../../../profiles/red_dead_redemption_2/profile.json) shares the `gun_old` effect with several other entries. |
 
-Compare the [single icon in the top slot](../../../training/games/red_dead_redemption_2/cnn/gallery/index.html#wheel-l018) with the paired arrows. The same direction can lead to different results.
+Compare the [single icon in the top slot](../../../training/games/red_dead_redemption_2/gallery/index.html#wheel-l018) with the paired arrows. The same direction can lead to different results.
 
 ## 3. Follow a change through four frames
 
@@ -25,7 +25,7 @@ Compare the [single icon in the top slot](../../../training/games/red_dead_redem
 
 [Edit the RDR2 example in draw.io](../../diagrams/rdr2-wheel-example.drawio) · [See the shared timing rules](../../radial/README.md#how-visibility-pauses-item-recognition)
 
-Open [wheel-i001](../../../training/games/red_dead_redemption_2/cnn/gallery/index.html#wheel-i001). Under **DualSense replay**, click steps 1 through 4.
+Open [wheel-i001](../../../training/games/red_dead_redemption_2/gallery/index.html#wheel-i001). Under **DualSense replay**, click steps 1 through 4.
 
 | Capture | Observation | Active effect in this replay |
 | --- | --- | --- |
@@ -62,11 +62,11 @@ Use the [training environment](../../../training/README.md#check-the-saved-model
 
 ```powershell
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-& $python -m training.games.red_dead_redemption_2.cnn.replay
-& $python -m pytest -q tests/test_wheel_marker.py training/games/red_dead_redemption_2/cnn/test_wheels.py
+& $python -m training.games.red_dead_redemption_2.replay
+& $python -m pytest -q tests/test_wheel_marker.py training/games/red_dead_redemption_2/test_wheels.py
 ```
 
-Compare [the results](../../../training/games/red_dead_redemption_2/cnn/metrics.json) with [the reviewed rows](../../../training/games/red_dead_redemption_2/cnn/csv/wheel_tabs.csv).
+Compare [the results](../../../training/games/red_dead_redemption_2/metrics.json) with [the reviewed rows](../../../training/games/red_dead_redemption_2/csv/wheel_tabs.csv).
 
 - **Visibility** was correct on 249 full evaluation frames. The 996 simulated partial views produced 12 missed menus and 5 false openings.
 - **Direction** matched 22 highlighted entries. The reader ignored 28 other tabs and 491 closed frames.
@@ -74,18 +74,18 @@ Compare [the results](../../../training/games/red_dead_redemption_2/cnn/metrics.
 
 ## 6. Rebuild the visibility model or gallery
 
-For a practice run, install the [CPU training dependencies](../../../training/games/red_dead_redemption_2/cnn/README.md#reproduce-the-archived-run). Choose a fresh output folder.
+For a practice run, install the [CPU training dependencies](../../../training/games/red_dead_redemption_2/README.md#reproduce-the-archived-run). Choose a fresh output folder.
 
 ```powershell
-& $python -m training.games.red_dead_redemption_2.cnn.train --device cpu --output build/rdr2-practice
+& $python -m training.games.red_dead_redemption_2.train --device cpu --output build/rdr2-practice
 ```
 
-The trainer learns visibility from [frames.csv](../../../training/games/red_dead_redemption_2/cnn/csv/frames.csv). It writes `models/menu.onnx`, `models/training.json` and `csv/menu.csv` in the practice folder. The installed model stays unchanged. Icon templates have a [separate build process](../../../training/games/red_dead_redemption_2/cnn/README.md#wheel-icon-references).
+The trainer learns visibility from [frames.csv](../../../training/games/red_dead_redemption_2/csv/frames.csv). It writes `models/menu.onnx`, `models/training.json` and `csv/menu.csv` in the practice folder. The installed model stays unchanged. Icon templates have a [separate build process](../../../training/games/red_dead_redemption_2/README.md#wheel-icon-references).
 
 To refresh the local gallery from the saved model and current desktop profile, run the following command. This replaces generated predictions, inputs and metrics. Add `--pages build/rdr2-gallery` to write a separate standalone copy in a new directory instead.
 
 ```powershell
-& $python -m training.games.red_dead_redemption_2.cnn.make_gallery
+& $python -m training.games.red_dead_redemption_2.make_gallery
 ```
 
 For a new game, begin with [the generic wheel check](../../radial/README.md#for-game-profile-authors). The RDR2 reader assumes a particular tab layout, arc and icon arrangement.
