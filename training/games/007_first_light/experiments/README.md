@@ -4,7 +4,7 @@
 
 Use this folder to see **why the current model was chosen** and to repeat the checks. The desktop app gets its model from the [game profile](../../../../profiles/007_first_light/README.md). Nothing in this folder is loaded while you play.
 
-For the separate offline experiment that learns when a punch lands from short video sequences, see [Punch contact replay](impacts.md).
+See the [chase and contact replay](video-replay.md) for the video sources, intervals and 007 results. The [contact trainer](../../../experiments/impacts/README.md) works with recordings from any game.
 
 ## What was tried?
 
