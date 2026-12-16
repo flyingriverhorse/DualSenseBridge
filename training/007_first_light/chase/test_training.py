@@ -7,6 +7,17 @@ import numpy as np
 import pytest
 
 
+def test_normalization_matches_desktop_for_each_frame() -> None:
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("onnx")
+    from .train import normalize
+
+    frames = np.full((2, 1, 96, 96), 90, dtype=np.float32)
+    frames[1, 0, 20:60, 35:65] = 220
+    expected = [np.clip((frame - frame.mean()) / (frame.std() + 10), -3, 3) for frame in frames]
+    np.testing.assert_allclose(normalize(torch.from_numpy(frames)).numpy(), expected, atol=1e-6)
+
+
 def test_center_square_and_two_class_export(tmp_path: Path) -> None:
     torch = pytest.importorskip("torch")
     pytest.importorskip("onnx")

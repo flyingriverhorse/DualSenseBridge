@@ -44,7 +44,9 @@ def samples(folder: Path) -> tuple[np.ndarray, np.ndarray]:
 
 def normalize(x: torch.Tensor) -> torch.Tensor:
     centered = x - x.mean((2, 3), keepdim=True)
-    return (centered / (x.std((2, 3), keepdim=True, unbiased=False) + 10)).clamp(-3, 3)
+    # Match the population standard deviation used by the desktop classifier.
+    scale = torch.std(x, dim=(2, 3), correction=0, keepdim=True)
+    return (centered / (scale + 10)).clamp(-3, 3)
 
 
 def augment(x: torch.Tensor) -> torch.Tensor:
