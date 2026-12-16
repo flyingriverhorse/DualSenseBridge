@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 
 MIN_SCORE = .38
+KEEP_SCORE = .30
 
 
 def in_driving_view(left, top, right, bottom):
@@ -39,10 +40,11 @@ class CarDetector:
         # versions differ in the order they return the output layers.
         grids = {(a.shape[-2], a.shape[-1]): a.reshape(-1, a.shape[-1]) for a in outputs}
         best = 0.
+        proposals = 0
         for size in (52, 26, 13):
             scores = grids[size * size, 80]
             distances = grids[size * size, 32]
-            for i in np.flatnonzero(scores[:, 2] >= MIN_SCORE):
+            for i in np.flatnonzero(scores[:, 2] >= KEEP_SCORE):
                 if scores[i].argmax() != 2:
                     continue
                 bins = distances[i].reshape(4, 8)
@@ -52,11 +54,14 @@ class CarDetector:
                 if in_driving_view((x + .5 - left) / size, (y + .5 - top) / size,
                                    (x + .5 + right) / size, (y + .5 + bottom) / size):
                     best = max(best, float(scores[i, 2]))
-        return best
+                    proposals += 1
+        # A lone weak proposal can come from scenery. Only use weaker scores
+        # when multiple grid cells put a large car in the chase area.
+        return best if best >= MIN_SCORE or proposals >= 2 else 0.
 
 
 class DrivingState:
-    """Require pedal input to enter. Allow coasting and brief camera cuts."""
+    """Require two strong views to enter. Allow coasting and brief camera cuts."""
 
     def __init__(self):
         self.reset()
@@ -73,10 +78,14 @@ class DrivingState:
         return now >= self.next_check
 
     def observe(self, score, now):
-        if score >= MIN_SCORE:
-            if self.last_seen is not None and now - self.last_seen <= 1.2:
-                self.active = True
+        recent = self.last_seen is not None and now - self.last_seen <= 1.2
+        if score >= MIN_SCORE or (self.active and recent and score >= KEEP_SCORE):
+            self.active = self.active or recent
             self.last_seen = now
         elif not self.active or now - self.last_seen >= 1.1:
             self.reset()
-        self.next_check = now + (.48 if self.active else .30)
+        if self.active and score < KEEP_SCORE:
+            # Retry on the next capture cycle while there is still time to recover.
+            self.next_check = now + .15
+        else:
+            self.next_check = now + (.48 if self.active else .30)

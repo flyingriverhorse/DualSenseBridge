@@ -106,6 +106,28 @@ def test_missing_driving_model_never_polls_or_leaves_an_active_override(monkeypa
     monitor.sample(None, 2)
 
 
+def test_brief_capture_error_retries_but_focus_loss_exits_immediately(monkeypatch, tmp_path):
+    monitor = hud_capture.Monitor(drive_only(tmp_path, pedal_required=False))
+    frame = Image.new("RGB", (416, 416))
+    frames = iter([frame, frame, OSError("Temporary failure"), frame, None])
+
+    def replay(*args, **kwargs):
+        image = next(frames)
+        if isinstance(image, OSError):
+            raise image
+        return image
+
+    monkeypatch.setattr(hud_capture, "grab_game", replay)
+    monkeypatch.setattr("src.detection.manager.CarDetector.score", lambda *_: .82)
+    for now in (0, .4, 1.0):
+        monitor.sample(None, now)
+    assert monitor.manager.driving.active and "Temporary failure" in monitor.decision().status
+    monitor.sample(None, 1.2)
+    assert monitor.manager.driving.last_seen == 1.2
+    monitor.sample(None, 1.8)
+    assert not monitor.manager.driving.active and "Paused" in monitor.decision().status
+
+
 def test_disabled_driving_source_never_opens_scene_model(tmp_path, monkeypatch):
     pack = Pack(tmp_path, "007firstlight.exe", game_folders()["007_first_light"])
     pack.feedback = replace(pack.feedback, driving=False)

@@ -153,7 +153,8 @@ class DetectionManager:
             return
         scene = grab(center=True)
         if scene is None:
-            self.driving.reset()
+            # A failed crop is a missed observation. FocusLost resets the whole session.
+            self.driving.observe(0., now)
             return
         try:
             if self.car_model is None:

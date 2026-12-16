@@ -316,6 +316,45 @@ def test_feedback_controls_configure_an_executable_from_scratch(tab, monkeypatch
     assert not tab.enabled.get() and not tab.load("example.exe").enabled
 
 
+def test_007_chase_keeps_racing_through_weaker_car_views(tab, monkeypatch):
+    """Replay the 007 profile with HUD and the optional X rule both enabled."""
+    from pathlib import Path
+    from PIL import Image
+    from src.detection.dynamic import bounds
+
+    exe = "007firstlight.exe"
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
+    tab.open_game(exe)
+    tab.options.controller_check.invoke()
+    tab.switch.invoke()
+    tab.tick(exe, True)
+    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
+
+    def replay(screen, target, region=None, *, center=False):
+        assert target == exe
+        w, h = frame.size
+        if center:
+            assert region is None
+            x = (w - h) // 2
+            return frame.crop((x, 0, x + h, h))
+        x, y, width, height = bounds((0, 0, w, h), region)
+        return frame.crop((x, y, x + width, y + height))
+
+    monkeypatch.setattr("src.detection.hud_capture.grab_game", replay)
+    for now, name, driving in [
+        (0, "rk10-020", False), (.4, "rk10-020", False),
+        (.8, "qd10-068", False), (1.2, "qd10-069", True),
+        (1.8, "rk10-020", True), (2.4, "rk10-020", True),
+        (3.0, "qd10-080", True), (3.6, "qd10-080", False),
+    ]:
+        with Image.open(root / f"{name}.jpg") as source:
+            frame = source.convert("RGB")
+        tab.monitor.sample(None, now)
+        tab.tick(exe, True)
+        assert (tab.engine._item == tab.effects["racing"]) == driving, (now, tab.live.get())
+        assert (tab.engine._melee is None) == driving
+
+
 def test_builtin_hud_can_be_paused_without_deleting_icons_or_bindings(tab, monkeypatch):
     exe = "007firstlight.exe"
     monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
