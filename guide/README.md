@@ -39,7 +39,7 @@ Start with a few screenshots. Look for an area that changes consistently when th
 - **HUD** works when an isolated icon remains readable after the menu closes. [Measure the crop](hud/03-prepare-images.md) and check the grayscale shape before collecting a large dataset. Color-only changes may disappear.
 - **Radial** can pause HUD or held-item recognition while browsing. When only the wheel shows the item, try [a color, sector labels and sample images](examples/colored_wheel/README.md) before writing a custom reader.
 - **First-person** uses RGB crops when color and texture matter. [Train from gameplay captures](first-person/README.md#train-a-first-person-model-for-your-game) or supply example images.
-- **Driving** checks the center of the game window. Start with the [built-in detector](../profiles/README.md#driving-detection). If it loses your vehicle during turns, [train a classifier](../training/experiments/driving/README.md) and add it to your game's folder.
+- **Driving** checks the center of the game window. Start with the [built-in detector](../profiles/README.md#driving-detection). If it loses your vehicle during turns, [train a classifier](driving/README.md) and add it to your game's folder.
 
 The [project starter](starter/new_project.py) creates a separate workspace for each game. Keep screenshots, labels and training runs there. Only package the files required by the desktop profile.
 
@@ -47,6 +47,6 @@ The [project starter](starter/new_project.py) creates a separate workspace for e
 
 Open a local gallery in your browser. The galleries run offline and do not send commands to a controller.
 
-- [007 HUD gallery](../training/games/007_first_light/gallery/index.html) shows how the game frame becomes a grayscale input and a prediction.
-- [007 chase gallery](../training/games/007_first_light/gallery/index.html#chase) shows why the same frame can start with driving feedback off and keep it on later.
-- [RDR2 wheel gallery](../training/games/red_dead_redemption_2/gallery/index.html) separates menu visibility, highlighted direction and trigger output. Step through the four captures to see when the effect changes.
+- [007 HUD gallery](../training/007_first_light/gallery/index.html) shows how the game frame becomes a grayscale input and a prediction.
+- [007 chase gallery](../training/007_first_light/gallery/index.html#chase) shows why the same frame can start with driving feedback off and keep it on later.
+- [RDR2 wheel gallery](../training/red_dead_redemption_2/gallery/index.html) separates menu visibility, highlighted direction and trigger output. Step through the four captures to see when the effect changes.

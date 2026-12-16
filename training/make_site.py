@@ -7,10 +7,10 @@ from pathlib import Path
 import cv2
 
 from training.cli_paths import workspace_path
-from training.games.red_dead_redemption_2 import make_gallery as rdr2
+from training.red_dead_redemption_2 import make_gallery as rdr2
 
 ROOT = Path(__file__).resolve().parents[1]
-bond = import_module("training.games.007_first_light.make_gallery")
+bond = import_module("training.007_first_light.make_gallery")
 
 
 def export_site(destination: Path) -> None:
@@ -22,7 +22,7 @@ def export_site(destination: Path) -> None:
         ("red_dead_redemption_2", "rdr2", "screenshots/", rdr2),
     ):
         gallery.export_site(destination / slug, portal=True)
-        source = f"training/games/{folder}/"
+        source = f"training/{folder}/"
         home = home.replace(source + "gallery/index.html", f"{slug}/index.html")
         home = home.replace(source + screenshots, f"{slug}/screenshots/")
     (destination / "index.html").write_text(home, encoding="utf-8", newline="\n")

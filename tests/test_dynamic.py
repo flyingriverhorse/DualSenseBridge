@@ -211,7 +211,7 @@ def test_car_capture_with_and_without_the_optional_pedal_gate(tmp_path, monkeypa
     if require_pedal:
         pack.feedback = replace(pack.feedback, drive_requires_pedal=True)
     monitor = hud_capture.Monitor(pack)
-    training = Path(__file__).resolve().parents[1] / "training/games/007_first_light"
+    training = Path(__file__).resolve().parents[1] / "training/007_first_light"
     model = monitor.manager.chase_path
     assert model == pack.shared / "chase.onnx"
     assert model.read_bytes() == (training / "chase/chase.onnx").read_bytes()
@@ -406,7 +406,7 @@ def test_bad_hud_does_not_break_refresh(tmp_path):
 def game_crop(filename, region):
     """Use a real screenshot cropped at the same bounds as the Windows capture."""
     from src.detection.dynamic import bounds
-    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/hud/screenshots"
+    root = Path(__file__).resolve().parents[1] / "training/007_first_light/hud/screenshots"
     with Image.open(root / filename) as frame:
         x, y, w, h = bounds((0, 0, *frame.size), region)
         return frame.crop((x, y, x + w, y + h)).convert("RGB")
@@ -450,7 +450,7 @@ def test_pre_cnn_profile_still_uses_its_legacy_classifier(tmp_path):
     from src.detection.dynamic import Pack, Detector
     from src.detection.hud_model import HudModel
 
-    archive = Path(__file__).resolve().parents[1] / "training/experiments/kernel_ridge/007_first_light"
+    archive = Path(__file__).resolve().parents[1] / "tests/fixtures/legacy_hud"
     pack = Pack(tmp_path, "old.exe", archive / "profile.json")
     model = Detector(pack).model
     assert isinstance(model, HudModel)

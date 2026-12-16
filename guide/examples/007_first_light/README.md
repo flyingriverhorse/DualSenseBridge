@@ -6,7 +6,7 @@ Start with a game screenshot and finish with an ONNX file that DualSenseBridge c
 
 This is a hands-on guide to the 0.4.0 model. You will rebuild all **435** inputs from the original screenshots, train a convolutional neural network (CNN), check its mistakes and find the exact file the app loads. The practice run writes to a new folder under `build/`. Your game profile and the recorded training run stay unchanged.
 
-[![Training pipeline from 2,015 source frames to the OpenCV model](../../../training/games/007_first_light/diagrams/pipeline.svg)](../../../training/games/007_first_light/diagrams/pipeline.svg)
+[![Training pipeline from 2,015 source frames to the OpenCV model](../../../training/007_first_light/diagrams/pipeline.svg)](../../../training/007_first_light/diagrams/pipeline.svg)
 
 ## Pick a path
 
@@ -23,16 +23,16 @@ This is a hands-on guide to the 0.4.0 model. You will rebuild all **435** inputs
 
 **First time training a model?** Start with step 1 and keep the same PowerShell window open. The examples share a few path variables. You can finish steps 1–4 with the shared image tools alone. Only step 5 needs PyTorch.
 
-**Only looking for the result?** Open the [gallery](../../../training/games/007_first_light/gallery/index.html) in a browser from your local checkout. On GitHub, use the [gallery preview](../../../training/games/007_first_light/gallery/preview.png). For the Windows app, go straight to [step 7](07-use-the-model.md).
+**Only looking for the result?** Open the [gallery](../../../training/007_first_light/gallery/index.html) in a browser from your local checkout. On GitHub, use the [gallery preview](../../../training/007_first_light/gallery/preview.png). For the Windows app, go straight to [step 7](07-use-the-model.md).
 
 ## One example connects all seven steps
 
-[![One full screenshot, the selected shape, its 800 input pixels and the model decision](../../../training/games/007_first_light/gallery/preview.png)](../../../training/games/007_first_light/gallery/index.html#qd03-106)
+[![One full screenshot, the selected shape, its 800 input pixels and the model decision](../../../training/007_first_light/gallery/preview.png)](../../../training/007_first_light/gallery/index.html#qd03-106)
 
 | Question | Answer for `qd03-106` |
 | --- | --- |
-| Where did it come from? | A [1024 × 576 frame](../../../training/games/007_first_light/hud/screenshots/qd03-106.jpg) from QuestDuo |
-| What does the model see? | A [40 × 20 grayscale image](../../../training/games/007_first_light/hud/images/qd03-106.pgm) made from a 113 × 37 shape |
+| Where did it come from? | A [1024 × 576 frame](../../../training/007_first_light/hud/screenshots/qd03-106.jpg) from QuestDuo |
+| What does the model see? | A [40 × 20 grayscale image](../../../training/007_first_light/hud/images/qd03-106.pgm) made from a 113 × 37 shape |
 | Who decided what it means? | A reviewer assigned `gun_auto`, the Automatic feedback preset. |
 | Which set uses it? | Training. Other screenshots from this publisher stay in the same set. |
 | What does the selected model predict? | `gun_auto`, with a highest known preset score of about 0.99984. |

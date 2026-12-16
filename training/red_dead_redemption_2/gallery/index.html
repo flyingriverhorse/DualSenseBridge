@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Red Dead Redemption 2 · Wheel replay</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="records.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M1 29V1H16a14 14 0 0 1 0 28H1Zm7-7h8a7 7 0 0 0 0-14H8ZM33 1h8v28h-8Z"/></svg>DualSenseBridge</div>
+      <span class="micro">Red Dead Redemption 2 <a href="../../../index.html"><strong>/</strong> ← All galleries</a></span>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to inspect the saved predictions.</noscript>
+      <div class="intro">
+        <div>
+          <p class="flag">Wheel detection <i></i> CNN + OpenCV</p>
+          <h1>From wheel to triggers</h1>
+          <p class="lede">Inspect a game frame, then step through the DualSense response as the wheel closes.</p>
+        </div>
+        <div class="headline-score"><b id="totalScore"></b><span id="scoreLabel"></span></div>
+      </div>
+      <section class="controls" aria-label="Filter examples">
+        <div id="modes" role="group" aria-label="Replay views">
+          <button data-mode="full">Full frames <small></small></button>
+          <button data-mode="partial">Partial views <small></small></button>
+          <button data-mode="errors">Errors only <small></small></button>
+        </div>
+        <div class="filters">
+          <select id="split" aria-label="Dataset split">
+            <option value="">All splits</option>
+            <option value="train">Training</option>
+            <option value="validation">Validation</option>
+            <option value="test">Test</option>
+            <option value="confirmation">Confirmation</option>
+            <option value="additional">Additional</option>
+          </select>
+          <select id="group" aria-label="Reviewed label or tab">
+            <option value="">All labels</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+            <option value="weapons">Weapons tab</option>
+            <option value="items">Items tab</option>
+            <option value="horse">Horse tab</option>
+            <option value="fishing">Fishing tab</option>
+          </select>
+          <button id="reset">Reset</button>
+        </div>
+      </section>
+      <p id="blank" hidden>No matches. Partial views cover Test, Confirmation and Additional only. <button id="clear">Clear filters</button></p>
+      <div id="viewer">
+        <div class="grid">
+          <section>
+            <div class="titlebar"><h2><b>01</b> Original frame</h2><span id="frameId"></span></div>
+            <a id="open" class="scene" target="_blank" rel="noopener" title="Open the full screenshot">
+              <img id="scene" alt="Selected gameplay screenshot">
+              <span id="outline" aria-hidden="true"></span>
+            </a>
+            <div class="caption"><a id="source" target="_blank" rel="noopener noreferrer"></a><span id="size"></span></div>
+            <div id="variants" role="group" aria-label="Compare crops of this frame"></div>
+            <section id="replay" hidden>
+              <div class="titlebar result"><h2>DualSense replay</h2><strong id="active"></strong></div>
+              <div id="steps" role="group" aria-label="Replay step">
+                <button>1 · Open</button><button>2 · Hold</button><button>3 · Closing</button><button>4 · Closed</button>
+              </div>
+              <div class="output" aria-live="polite">
+                <div><b>L2</b> <span id="L2"></span></div>
+                <div><b>R2</b> <span id="R2"></span></div>
+              </div>
+              <p class="note">Two copies of this frame, then two copies of a <a id="closed" target="_blank" rel="noopener">closed frame ↗</a>. Base preset off. No device connected.</p>
+              <details><summary>Trigger effect bytes</summary><code id="bytes"></code></details>
+            </section>
+          </section>
+          <section class="inspector">
+            <div class="titlebar"><h2><b>02</b> Crop and model input</h2><span id="view"></span></div>
+            <div class="views">
+              <div><div class="preview"><img id="detail" alt="CNN crop before resizing"></div><p id="cropInfo"></p></div>
+              <div><div class="preview"><img id="rgb" alt="Exact RGB pixels supplied to the CNN"></div><p><a id="png" download>64 × 64 RGB ↓</a></p></div>
+            </div>
+            <div class="titlebar result"><h2><b>03</b> Wheel visibility</h2><span id="match"></span></div>
+            <dl aria-live="polite">
+              <div><dt>Human label</dt><dd id="label"></dd></div>
+              <div><dt>CNN prediction</dt><dd id="decision"></dd></div>
+            </dl>
+            <div class="meterTitle"><span id="rule"></span><span id="confidence"></span></div>
+            <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+            <div class="titlebar result"><h2><b>04</b> Desktop marker</h2><span id="heading"></span></div>
+            <p class="micro" id="menuText" hidden></p>
+            <dl id="marker">
+              <div><dt>Reviewed direction</dt><dd id="expected"></dd></div>
+              <div><dt>Red arc reader</dt><dd id="highlight"></dd></div>
+              <div><dt>Reviewed preset</dt><dd id="reviewed"></dd></div>
+              <div><dt>Icon match</dt><dd id="detected"></dd></div>
+            </dl>
+            <p class="note" id="note"></p>
+          </section>
+        </div>
+        <div class="nav">
+          <div class="entry"><h2>Model inputs</h2><span class="micro" id="position"></span></div>
+          <div class="buttons">
+            <button id="prev" aria-label="Previous input" title="Previous (←)">←</button>
+            <button id="next" aria-label="Next input" title="Next (→)">→</button>
+          </div>
+        </div>
+        <div id="strip" role="group" aria-label="Select an input"></div>
+      </div>
+    </main>
+    <details class="guide">
+      <summary>How to read the results</summary>
+      <p>The gold box marks the CNN crop in the original screenshot. The network scores how likely it is that the wheel is open. The gold tick marks the threshold. Each decision covers one image.</p>
+      <p>The headline counts correct visibility decisions on Test, Confirmation and Additional together, before filters. The four partial captures per test frame reuse the same screenshots. Choose <strong>Errors only</strong> to review mistakes. Choose a different crop under the frame to compare the same scene outside the error filter.</p>
+      <p>The desktop profile checks a centered square for the active tab, red arc and icon. Only the Weapons tab should produce a direction. Two matching readings and two closed captures confirm a preset. The replay uses the desktop detector with still images. Cancelling can also close the wheel and change the effect.</p>
+      <p>Tab names and reviewed presets come from manual review. Seven of the 22 Weapons frames supplied icon templates. The results check for regressions and cannot predict accuracy in a live game.</p>
+      <p>Use the arrow keys to browse. Open the frame for the full screenshot. Publisher links require internet access. Screenshots belong to their respective owners.</p>
+    </details>
+    <footer><span>Saved ONNX predictions · Works offline</span>
+      <div><a href="../csv/frames.csv" download>Sources ↓</a> <a href="../csv/wheel_tabs.csv" download>Tabs ↓</a> <a href="../csv/predictions.csv" download>Predictions ↓</a> <a href="../metrics.json">Results ↗</a></div>
+    </footer>
+  </div>
+</body>
+</html>

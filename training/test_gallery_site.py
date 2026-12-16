@@ -23,7 +23,7 @@ def test_local_gallery_navigation() -> None:
     check_links(ROOT, ROOT, ROOT)
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     for game in ("007_first_light", "red_dead_redemption_2"):
-        viewer = Path("training/games") / game / "gallery"
+        viewer = Path("training") / game / "gallery"
         assert f"{viewer.as_posix()}/index.html" in home
         check_links(ROOT, ROOT / viewer, ROOT / viewer)
 

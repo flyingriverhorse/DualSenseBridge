@@ -9,7 +9,7 @@ from shutil import copyfile
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 # This is a source of Python modules only. Never copy a game's data, settings or weights.
-REFERENCE = REPO / "training" / "games" / "007_first_light" / "hud"
+REFERENCE = REPO / "training" / "007_first_light" / "hud"
 
 
 def create(folder: Path, *, first_person: bool = False, radial_menu: bool = False) -> None:

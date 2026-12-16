@@ -6,7 +6,7 @@ Use a **PS5 DualSense** or **PS4 DualShock 4** on Windows over USB or Bluetooth.
 
 ## Supported games
 
-**Automatic adaptive triggers are available for two games in v0.4.0.** Connect a DualSense, open the desktop app and start either game below. By default, the app selects the profile and turns on Xbox mode when you switch to the game. No setup screenshots or model training required.
+**DualSense Bridge v0.4.1** includes automatic adaptive triggers for two games. Connect a DualSense, open the desktop app and start either game below. By default, the app selects the profile and turns on Xbox mode when you switch to the game. No setup screenshots or model training required.
 
 | Game | What the app looks for | What you feel |
 | --- | --- | --- |
@@ -109,7 +109,9 @@ Personal profiles appear with a star. The app saves them in `%APPDATA%\DualSense
 
 The [007 profile](profiles/007_first_light/README.md) follows `007firstlight.exe`. Try switching between two items with different icons in the lower-right display (the **HUD**). Two consecutive matches change the effect. Several items share a group, so switching between them can feel the same. If the icon disappears for about a second, the triggers relax.
 
-A separate [driving model](profiles/_models/README.md) looks for the camera following a car from behind. Two matching views switch to the driving effect. You can disable **Driving detection** under **Manage Game Profiles → Automatic feedback**.
+The [007 driving model](profiles/007_first_light/README.md#driving-model) looks for the camera following a car from behind. Two strong views start the racing effect. A lower threshold keeps it active through turns, and a brief grace period covers missed frames. The app falls back to [NanoDet](profiles/_models/README.md) if the 007 model is unavailable. You can disable **Driving detection** under **Manage Game Profiles → Automatic feedback**.
+
+Step through the [chase camera gallery](https://flyingriverhorse.github.io/DualSenseBridge/007/#chase) to see how individual scores affect the triggers. The [driving guide](guide/examples/007_first_light/chase.md) explains the timing and the limits of the recorded comparison.
 
 **Button rules → Controller input** is optional and off by default. The Square / Xbox X rule uses how long you press the button. Any action on that button can trigger the rule.
 
@@ -118,7 +120,7 @@ A separate [driving model](profiles/_models/README.md) looks for the camera foll
 <details>
 <summary>007 training images, sources and model</summary>
 
-The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/games/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the ONNX export. Gameplay screenshots and PyTorch stay outside the app package.
+The 007 profile uses gameplay references from [Interface In Game](https://interfaceingame.com/games/007-first-light/), [PowerPyx](https://www.powerpyx.com/007-first-light-all-intel-locations-mi6-files/) and QuestDuo's [training](https://questduo.com/007-first-light/chapter-1-the-needles-eye-walkthrough/) and [chase](https://questduo.com/007-first-light/chapter-10-for-england-walkthrough/) walkthroughs. Item suggestions draw on [GameWatcher](https://www.gamewatcher.com/007-first-light/guides/weapons-gadgets-list) and the [game wiki](https://007-first-light.fandom.com/wiki/Weapons). The [training guide](training/007_first_light/README.md) links to the source inventory, evaluation and offline gallery. The executable contains the HUD and chase ONNX exports. Gameplay screenshots and PyTorch stay outside the app package.
 
 </details>
 

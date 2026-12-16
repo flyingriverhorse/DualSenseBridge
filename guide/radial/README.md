@@ -92,7 +92,7 @@ For menus with uneven or missing outlines, a profile author can include a truste
 
 Use this block under `detection.radial`. Leave out `reference` when using a model. The default region is a centered square. The model accepts one RGB image divided by 255, in channel-first order. It must output two logits in the order **open, closed**. Use the same input width, height, region and threshold used in evaluation. The model's default threshold is 0.85. It can only pause item recognition. The separate HUD or first-person model still determines the item after the menu closes.
 
-The [RDR2 wheel replay](../../training/games/red_dead_redemption_2/README.md) includes screenshots, the original training settings and a test for cropped windows. Test the overlay against inventory pages and full-screen maps as well as gameplay.
+The [RDR2 wheel replay](../../training/red_dead_redemption_2/README.md) includes screenshots, the original training settings and a test for cropped windows. Test the overlay against inventory pages and full-screen maps as well as gameplay.
 
 ### Track a highlighted direction
 
@@ -117,7 +117,7 @@ This mode can run without a HUD or held item source. It reports a direction afte
 Unequal wedges, moving centers or a tab indicator that changes the meaning of the same icon may require a new reader. First check whether HUD recognition after closure can solve the problem.
 
 1. Save examples from separate play sessions. Include a closed view, every tab, mode symbols, two icons sharing one sector and the same icon at different scales. Record visibility, tab, direction and expected preset separately. Leave the preset blank when the UI only selects a mode.
-2. Evaluate visibility first. If you need a CNN, label open and closed frames and reserve entire sessions for testing. The starter flag enables geometry only. The [RDR2 trainer](../../training/games/red_dead_redemption_2/train.py) illustrates a binary model with its own data and crop.
+2. Evaluate visibility first. If you need a CNN, label open and closed frames and reserve entire sessions for testing. The starter flag enables geometry only. The [RDR2 trainer](../../training/red_dead_redemption_2/train.py) illustrates a binary model with its own data and crop.
 3. In `src/games/<game>.py`, implement a reader with the [existing interface](../../src/games/red_dead_redemption_2.py). Its `read(image)` receives the full menu capture after visibility passes. Validate the tab, locate one unambiguous highlight, then compare the selected graphic. Return `(direction, preset)`, `(direction, None)` for a known position alone, or `(None, None)` when the tab or marker is unclear.
 4. Register the reader under a distinct key in [wheel_reader](../../src/games/vision.py). Set `marker` to that key and enable `icons` only when the game supplies the required data. A new Python reader needs a new application build. A profile alone cannot add executable code.
 5. Keep visibility and timing in [radial.py](../../src/detection/radial.py), normalized template matching in [wheel_marker.py](../../src/detection/wheel_marker.py) and source priority in [manager.py](../../src/detection/manager.py). A reader should never write controller reports directly.
@@ -133,9 +133,8 @@ Unequal wedges, moving centers or a tab indicator that changes the meaning of th
 | Switch windows during selection | The pending selection clears. |
 | Test maps, circular overlays, a second resolution and a cropped window | Record false openings and missed menus separately from incorrect icons. |
 
-Run these checks from the repository root. The [geometry replay](../../training/experiments/radial_menu/README.md) uses generated wheels on existing backgrounds. The tests cover the documented profile settings, transitions and reviewed RDR2 frames. Repeat the table above in your own game before distributing a profile.
+Run these checks from the repository root. The tests cover the documented profile settings, transitions and reviewed RDR2 frames. Repeat the table above in your own game before distributing a profile.
 
 ```powershell
-build/cnn/Scripts/python.exe -m training.experiments.radial_menu.replay
 build/cnn/Scripts/python.exe -m pytest -q tests/test_radial.py tests/test_profile_examples.py tests/test_wheel_marker.py tests/test_profile_wheel.py
 ```

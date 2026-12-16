@@ -26,7 +26,7 @@ def test_model_classifies_or_abstains(aspect, density, preset):
     values = np.array(list(density), dtype=float).reshape(4, 6)
     icon = Image.fromarray((values * (255 / 9)).astype("uint8"))
     icon = icon.resize((round(120 * aspect), 120), Image.Resampling.NEAREST)
-    root = Path(__file__).resolve().parents[1] / "training/experiments/kernel_ridge/007_first_light"
+    root = Path(__file__).resolve().parents[1] / "tests/fixtures/legacy_hud"
     path = root / "model.onnx"
     classes = json.loads((root / "profile.json").read_text(encoding="utf-8"))["hud"]["classes"]
     result, score = HudModel(path, classes).predict(icon)

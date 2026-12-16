@@ -14,7 +14,7 @@ The reader cannot confirm the equipped item. Cancelling after highlighting an ic
 
 An unrecognized or unstable marked choice returns to the base profile. An unrelated tab alone leaves the previous choice in place. Switching windows, a capture failure or leaving Xbox mode clears the temporary effect. Reopen the wheel to select again. To keep only direction tracking, turn off **Switch triggers from highlighted wheel icons**.
 
-The [builder](../../scripts/rdr2_wheel_icons.py) uses 61 UI graphics from the [RDR2 texture index](https://github.com/femga/rdr3_discoveries/tree/master/useful_info_from_rpfs/textures/inventory_items) and seven examples from the [reviewed frames](../../training/games/red_dead_redemption_2/csv/wheel_tabs.csv). The replay covers a subset of the graphics. Changes in UI scale, mods and very short selections can affect matching.
+The [builder](../../scripts/rdr2_wheel_icons.py) uses 61 UI graphics from the [RDR2 texture index](https://github.com/femga/rdr3_discoveries/tree/master/useful_info_from_rpfs/textures/inventory_items) and seven examples from the [reviewed frames](../../training/red_dead_redemption_2/csv/wheel_tabs.csv). The replay covers a subset of the graphics. Changes in UI scale, mods and very short selections can affect matching.
 
 ## Suggested effects
 
@@ -24,4 +24,4 @@ The [game profile](profile.json) contains 71 English Story Mode labels. The name
 
 The base preset is `off`. A remembered game rule or personal profile takes priority over the built-in selection. Profile suggestions and personal settings belong to `rdr2.exe` only.
 
-See the [offline replay](../../training/games/red_dead_redemption_2/README.md) for the recorded screenshots, results and limitations.
+See the [offline replay](../../training/red_dead_redemption_2/README.md) for the recorded screenshots, results and limitations.

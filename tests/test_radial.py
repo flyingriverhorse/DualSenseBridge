@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from src.detection.dynamic import Pack
 from src.games.bridge_profiles import read_profiles
 from src.games.feedback import Feedback
-from training.experiments.radial_menu.fixture import HIGHLIGHT, wheel
+from wheel_fixture import HIGHLIGHT, wheel
 
 
 CONFIG = {
@@ -152,7 +152,7 @@ def test_busy_gameplay_does_not_count_as_a_selection_wheel(filename):
     from pathlib import Path
     from src.detection.radial import RadialDetector
 
-    screenshots = Path(__file__).resolve().parents[1] / "training/games/007_first_light/hud/screenshots"
+    screenshots = Path(__file__).resolve().parents[1] / "training/007_first_light/hud/screenshots"
     detector = RadialDetector(Feedback().override({"radial": {"enabled": True}}).radial)
     with Image.open(screenshots / filename) as frame:
         side = min(frame.size)

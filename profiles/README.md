@@ -77,7 +77,7 @@ With NanoDet, two consecutive views of a large car near the lower center, each s
 
 Enable **Start checking only when L2 or R2 is pressed** to restrict when checks begin. The JSON key is `detection.driving.require_pedal`. A parked vehicle, a cutscene or a similar camera can resemble driving. A cockpit view may hide the vehicle. This feature estimates the camera state from the image and has no access to the game's seat or engine data.
 
-For an unusual chase camera, you can [train a two-class model](../training/experiments/driving/README.md). Place the ONNX file beside the game's `profile.json` and set `detection.driving.model` to its filename. The classifier uses the same center square. Set `enter_threshold` and `keep_threshold` in the same section to tune that game's confidence levels. The defaults are 0.90 to start and 0.60 to stay active. Both must be between 0.5 and 1, with the hold threshold no higher than the entry threshold. If the file is missing or unusable, the app reports a warning and uses NanoDet with its usual thresholds. Omit `model` to use NanoDet directly.
+For an unusual chase camera, you can [train a two-class model](../guide/driving/README.md). Place the ONNX file beside the game's `profile.json` and set `detection.driving.model` to its filename. The classifier uses the same center square. Set `enter_threshold` and `keep_threshold` in the same section to tune that game's confidence levels. The defaults are 0.90 to start and 0.60 to stay active. Both must be between 0.5 and 1, with the hold threshold no higher than the entry threshold. If the file is missing or unusable, the app reports a warning and uses NanoDet with its usual thresholds. Omit `model` to use NanoDet directly.
 
 ## How sources work together
 

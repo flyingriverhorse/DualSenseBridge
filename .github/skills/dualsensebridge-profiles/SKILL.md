@@ -31,7 +31,7 @@ Use a Python environment with the repository's [test dependencies](../../../.git
 
 ```powershell
 python -m guide.starter.check_wheel guide/examples/colored_wheel
-python -m guide.starter.check_wheel profiles/red_dead_redemption_2 training/games/red_dead_redemption_2/screenshots/wheel-l022.jpg training/games/red_dead_redemption_2/screenshots/wheel-l036.jpg
+python -m guide.starter.check_wheel profiles/red_dead_redemption_2 training/red_dead_redemption_2/screenshots/wheel-l022.jpg training/red_dead_redemption_2/screenshots/wheel-l036.jpg
 ```
 
 A single image yields a candidate. For icon switching, replay two matching open frames and two closed frames through the detection manager. Check a changed final icon and a non-item state. A direction alone cannot confirm equipment. A mode symbol can leave the direction valid and clear the wheel override.

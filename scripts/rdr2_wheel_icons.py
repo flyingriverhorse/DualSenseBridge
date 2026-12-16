@@ -111,7 +111,7 @@ def build(folder):
 
     # In some captures button prompts overlap the thin center of the highlighted icon.
     # Retain small in-game examples of those layouts, excluding the rim and item text.
-    screens = ROOT / "training/games/red_dead_redemption_2/screenshots"
+    screens = ROOT / "training/red_dead_redemption_2/screenshots"
     for frame, preset, box in CALIBRATION:
         with Image.open(screens / f"{frame}.jpg") as image:
             left = (image.width - image.height) // 2

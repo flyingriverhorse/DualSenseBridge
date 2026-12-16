@@ -13,7 +13,7 @@ from src.detection.manager import DetectionManager
 from src.detection.radial import RadialDetector
 from src.games import bridge_profiles
 from src.games.vision import RadialMenu
-from training.experiments.radial_menu.fixture import wheel
+from wheel_fixture import wheel
 
 
 ROOT = Path(__file__).resolve().parents[1]
