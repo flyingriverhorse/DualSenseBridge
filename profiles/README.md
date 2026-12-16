@@ -71,9 +71,13 @@ For developers, the [first-person guide](../guide/first-person/README.md) explai
 
 ## Driving detection
 
-Choose a driving preset such as `racing`. By default the [NanoDet model](./_models/README.md) checks the camera without pedal input. Two consecutive matching views of a large car near the lower center activate driving. The app keeps checking while coasting and exits after roughly a second without evidence.
+Choose a driving preset such as `racing`. [007 First Light](007_first_light/README.md#driving-model) uses its own chase camera classifier. Games without a dedicated model use [NanoDet](./_models/README.md). Both check the largest centered square of the game window. On a 1920 × 1080 client this is the middle 1080 × 1080 pixels. Changing **HUD icons → Areas** only moves the icon search.
+
+With NanoDet, two consecutive views of a large car near the lower center, each scoring at least 0.38, activate driving. While driving, two or more car proposals in the same frame scoring at least 0.30 in that area can keep the effect active through camera movement. A missed view or temporary capture error prompts an earlier retry. The effect ends after roughly a second without evidence, or immediately when the game loses focus.
 
 Enable **Start checking only when L2 or R2 is pressed** to restrict when checks begin. The JSON key is `detection.driving.require_pedal`. A parked vehicle, a cutscene or a similar camera can resemble driving. A cockpit view may hide the vehicle. This feature estimates the camera state from the image and has no access to the game's seat or engine data.
+
+For an unusual chase camera, you can [train a two-class model](../guide/driving/README.md). Place the ONNX file beside the game's `profile.json` and set `detection.driving.model` to its filename. The classifier uses the same center square. Set `enter_threshold` and `keep_threshold` in the same section to tune that game's confidence levels. The defaults are 0.90 to start and 0.60 to stay active. Both must be between 0.5 and 1, with the hold threshold no higher than the entry threshold. If the file is missing or unusable, the app reports a warning and uses NanoDet with its usual thresholds. Omit `model` to use NanoDet directly.
 
 ## How sources work together
 

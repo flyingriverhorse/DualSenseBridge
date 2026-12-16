@@ -31,11 +31,11 @@ The evaluator prints the results for each split. `--write` saves `metrics.json` 
 | Validation | 86 / 90 | 95.56% | This set helped choose epoch 24. |
 | Test | 84 / 88 | 95.45% | This is the result on selected shapes from separate publishers. |
 
-These are the [recorded reference results](../../../training/games/007_first_light/cnn/metrics.json). The command prints accuracy rounded to one decimal place. A different environment or changed dataset may give different answers.
+These are the [recorded reference results](../../../training/007_first_light/hud/metrics.json). The command prints accuracy rounded to one decimal place. A different environment or changed dataset may give different answers.
 
 ## Make a single prediction
 
-A prediction starts with one PGM and the matching class order from [config.json](../../../training/games/007_first_light/cnn/config.json). The model returns four raw scores. [decode](../../../src/detection/hud_cnn.py) applies softmax so the values add up to one. It looks at the three known presets. If the best of these scores is below 0.80, the decision is `unknown`.
+A prediction starts with one PGM and the matching class order from [config.json](../../../training/007_first_light/hud/config.json). The model returns four raw scores. [decode](../../../src/detection/hud_cnn.py) applies softmax so the values add up to one. It looks at the three known presets. If the best of these scores is below 0.80, the decision is `unknown`.
 
 This example uses the [same OpenCV class](../../../src/detection/hud_cnn.py) as the app. It prints the filename, human label, model decision and highest known preset score.
 
@@ -46,7 +46,7 @@ from importlib import import_module
 from pathlib import Path
 from src.detection.hud_cnn import CnnModel
 
-data = import_module("training.games.007_first_light.cnn.data")
+data = import_module("training.007_first_light.hud.data")
 folder = Path(sys.argv[1])
 settings, _ = data.configuration(folder)
 model = CnnModel(Path(sys.argv[2]), settings["classes"])
@@ -67,9 +67,9 @@ pp-085.pgm gun_auto gun_semi 0.91072
 pp-102.pgm gun_auto unknown 0.00788
 ```
 
-- [qd03-106](../../../training/games/007_first_light/cnn/gallery/index.html#qd03-106) is the original training example. Its expected label and prediction agree.
-- [pp-085](../../../training/games/007_first_light/cnn/gallery/index.html#pp-085) shows why a high score can be wrong. The winning preset scored 0.91072, but the human label was different.
-- [pp-102](../../../training/games/007_first_light/cnn/gallery/index.html#pp-102) is a rejected known input. The number 0.00788 is the strongest **known** preset score. The rejection output itself scored about 0.99145.
+- [qd03-106](../../../training/007_first_light/gallery/index.html#qd03-106) is the original training example. Its expected label and prediction agree.
+- [pp-085](../../../training/007_first_light/gallery/index.html#pp-085) shows why a high score can be wrong. The winning preset scored 0.91072, but the human label was different.
+- [pp-102](../../../training/007_first_light/gallery/index.html#pp-102) is a rejected known input. The number 0.00788 is the strongest **known** preset score. The rejection output itself scored about 0.99145.
 
 In the recorded CUDA run, the same three decisions had scores of 0.99985, 0.91134 and 0.00815. The small differences did not change which presets crossed the threshold.
 
@@ -87,7 +87,7 @@ A confusion matrix counts every pair of expected and predicted labels. Each row 
 | Unknown | 1 | 0 | 1 | **48** | 50 |
 | **Predictions** | **33** | **4** | **2** | **49** | **88** |
 
-Read across the Automatic row. Of six examples, four were correct, one chose another preset and one produced no match. The Unknown row shows two false activations. Review [extraigx04-055](../../../training/games/007_first_light/cnn/gallery/index.html#extraigx04-055) and [extraigx09-009](../../../training/games/007_first_light/cnn/gallery/index.html#extraigx09-009) to see the inputs.
+Read across the Automatic row. Of six examples, four were correct, one chose another preset and one produced no match. The Unknown row shows two false activations. Review [extraigx04-055](../../../training/007_first_light/gallery/index.html#extraigx04-055) and [extraigx09-009](../../../training/007_first_light/gallery/index.html#extraigx09-009) to see the inputs.
 
 ### What the numbers mean
 

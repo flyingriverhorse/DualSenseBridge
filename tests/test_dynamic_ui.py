@@ -102,16 +102,16 @@ def test_learn_and_switch(tk_window, tmp_path, monkeypatch):
         tab.monitor.manager.result = ({"name": "Sample", "preset": "gun_auto"}, "Sample")
         tab.tick("007firstlight.exe", True)
         assert engine._item == tab.effects["gun_auto"]
-        tab.monitor.manager.driving.observe(.62, 1)
-        tab.monitor.manager.driving.observe(.65, 1.4)
+        tab.monitor.manager.driving.observe(1., 1)
+        tab.monitor.manager.driving.observe(1., 1.4)
         tab.tick("007firstlight.exe", True, pedal=True)
         assert engine._item == tab.effects["racing"] and engine._melee is None
         assert tab.monitor.pedal and "Driving" in tab.live.get()
         tab.monitor.manager.driving.observe(0, 2.6)
         tab.tick("007firstlight.exe", True)
         assert engine._item == tab.effects["gun_auto"] and engine._melee is not None
-        tab.monitor.manager.driving.observe(.62, 3)
-        tab.monitor.manager.driving.observe(.65, 3.4)
+        tab.monitor.manager.driving.observe(1., 3)
+        tab.monitor.manager.driving.observe(1., 3.4)
         monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: "other.exe")
         tab.tick("007firstlight.exe", True)
         assert engine._item is None and engine._melee is None

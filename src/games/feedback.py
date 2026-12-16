@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from src.controller.mapping import XBOX
-from src.games.vision import Equipment, RadialMenu, read_areas
+from src.games.vision import Equipment, RadialMenu, model_name, number, read_areas
 
 # The two extra bits exist only in the match mask. The gamepad report is never changed.
 LT, RT = 1 << 16, 1 << 17
@@ -73,6 +73,9 @@ class Feedback:
     driving: bool = False
     drive_preset: str = "racing"
     drive_requires_pedal: bool = False
+    drive_model: str = ""
+    drive_enter: float = .90
+    drive_keep: float = .60
     hud: bool = True
     hud_regions: tuple = ()
     radial: RadialMenu = RadialMenu()
@@ -115,6 +118,8 @@ class Feedback:
         if (not isinstance(keep, list) or not all(isinstance(b, str) and b in buttons for b in keep)
                 or len(set(keep)) != len(keep)):
             raise ValueError("Keep after release needs a list of distinct assigned buttons.")
+        enter = number(driving.get("enter_threshold", self.drive_enter), .5, 1, "Driving entry threshold")
+        sustain = number(driving.get("keep_threshold", self.drive_keep), .5, enter, "Driving hold threshold")
         return Feedback(
             controller=enabled,
             bindings=rules,
@@ -123,6 +128,9 @@ class Feedback:
             driving=_flag(driving, "enabled", self.driving),
             drive_preset=_preset(driving.get("preset", self.drive_preset)),
             drive_requires_pedal=_flag(driving, "require_pedal", self.drive_requires_pedal),
+            drive_model=model_name(driving.get("model", self.drive_model)),
+            drive_enter=enter,
+            drive_keep=sustain,
             hud=_flag(icons, "enabled", self.hud),
             hud_regions=read_areas(icons["regions"]) if "regions" in icons else self.hud_regions,
             radial=self.radial.override(detection["radial"]) if "radial" in detection else self.radial,
@@ -141,7 +149,8 @@ class Feedback:
             "controller": {"enabled": self.controller, "bindings": values, "block_lt": self.block_lt,
                            "keep_after_release": list(self.keep_after_release)},
             "driving": {"enabled": self.driving, "preset": self.drive_preset,
-                        "require_pedal": self.drive_requires_pedal},
+                        "require_pedal": self.drive_requires_pedal, "model": self.drive_model,
+                        "enter_threshold": self.drive_enter, "keep_threshold": self.drive_keep},
             "hud": {"enabled": self.hud, "regions": [a.as_dict() for a in self.hud_regions]},
             "radial": self.radial.as_dict(),
             "equipment": self.equipment.as_dict(),

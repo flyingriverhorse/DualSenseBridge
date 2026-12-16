@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- Added a chase camera model for 007 First Light. The racing effect can stay active through weaker views and short camera changes. NanoDet remains available as a fallback.
+- Added per-game driving thresholds and support for a local chase model in a game profile.
+- Added a gallery home page and a six-step 007 replay showing how frame scores and recent matches affect the triggers.
+- Moved the 007 and Red Dead Redemption 2 training projects directly under `training/`. The 007 HUD and chase projects have separate training scripts, inputs and model files.
+
 ## 0.4.0
 
 - Simplified Home to show the current game, item, effect and available match score. Manage Game Profiles holds optional teaching and detection controls. Advanced Settings contains manual profiles, the editor and diagnostics.

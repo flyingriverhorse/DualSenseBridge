@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import cv2
 
-from src.detection.driving import CarDetector, DrivingState
+from src.detection.driving import CarDetector, ChaseModel, DrivingState
 from src.detection.dynamic import Detector
 from src.detection.equipment import EquipmentDetector
 from src.detection.radial import RadialDetector
@@ -60,7 +60,14 @@ class DetectionManager:
                     self.errors.append(f"Radial menu unavailable (check the {source})")
             else:
                 self.errors.append("Radial menu needs HUD icons or a held item view")
-        self.driving = DrivingState()
+        self.chase_path = None
+        if self.settings.driving and self.settings.drive_model:
+            try:
+                self.chase_path = pack.visual_model(self.settings.drive_model, pack.defaults.drive_model)
+            except (ValueError, OSError):
+                self.errors.append("Driving model missing · using NanoDet")
+        self.driving = (DrivingState(enter_score=self.settings.drive_enter, keep_score=self.settings.drive_keep)
+                        if self.chase_path else DrivingState())
         self.driving_error = ""
         self.car_model = None
         self.last_match = ""
@@ -146,20 +153,26 @@ class DetectionManager:
         return False
 
     def _drive(self, grab, now, pedal):
-        """Load NanoDet lazily, allowing pedal-gated and fully visual driving profiles."""
+        """Load a game-specific model or NanoDet on the first eligible frame."""
         if not self.settings.driving or self.driving_error:
             return
         if not self.driving.due(now, pedal or not self.settings.drive_requires_pedal):
             return
         scene = grab(center=True)
         if scene is None:
-            self.driving.reset()
+            # A failed crop is a missed observation. FocusLost resets the whole session.
+            self.driving.observe(0., now)
             return
         try:
             if self.car_model is None:
-                self.car_model = CarDetector()
+                self.car_model = ChaseModel(self.chase_path) if self.chase_path else CarDetector()
             self.driving.observe(self.car_model.score(scene), now)
         except Exception:
+            if self.chase_path:
+                self.chase_path = self.car_model = None
+                self.driving = DrivingState()
+                self.errors.append("Driving model unavailable · using NanoDet")
+                return
             self.driving.reset()
             self.driving_error = "Driving unavailable"
         if self.driving.active:

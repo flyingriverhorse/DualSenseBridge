@@ -205,19 +205,30 @@ def test_monitor_loses_focus_and_recovers(tmp_path):
 def test_car_capture_with_and_without_the_optional_pedal_gate(tmp_path, monkeypatch, require_pedal):
     from dataclasses import replace
     from src.detection import hud_capture
+    from src.detection.driving import ChaseModel
     from src.detection.dynamic import Pack
     pack = Pack(tmp_path, "007firstlight.exe", bridge_profiles.game_folders()["007_first_light"])
     if require_pedal:
         pack.feedback = replace(pack.feedback, drive_requires_pedal=True)
     monitor = hud_capture.Monitor(pack)
+    training = Path(__file__).resolve().parents[1] / "training/007_first_light"
+    model = monitor.manager.chase_path
+    assert model == pack.shared / "chase.onnx"
+    assert model.read_bytes() == (training / "chase/chase.onnx").read_bytes()
+    state = monitor.manager.driving
+    assert (state.enter_score, state.keep_score) == (.995, .65)
+    frames = iter(["rk10-020.jpg", "qd10-068.jpg", "qd10-069.jpg"])
     samples = []
 
     def capture(screen, exe, region=None, *, center=False):
         samples.append(center)
+        if center:
+            with Image.open(training / "hud/screenshots" / next(frames)) as frame:
+                x = (frame.width - frame.height) // 2
+                return frame.crop((x, 0, x + frame.height, frame.height)).convert("RGB")
         return Image.new("RGB", (416, 416))
 
     monkeypatch.setattr(hud_capture, "grab_game", capture)
-    monkeypatch.setattr("src.detection.manager.CarDetector.score", lambda self, frame: .65)
     monitor.sample(None, 0)
     if require_pedal:
         assert samples == [False] and monitor.manager.car_model is None
@@ -227,11 +238,14 @@ def test_car_capture_with_and_without_the_optional_pedal_gate(tmp_path, monkeypa
         assert samples == [False, True] and monitor.manager.car_model is not None
     assert not monitor.manager.driving.active
     samples.clear()
-    monitor.sample(None, 1.4 if require_pedal else .4)
+    start = 1.4 if require_pedal else .4
+    monitor.sample(None, start)
     assert monitor.manager.driving.active and samples == [False, True]
+    assert isinstance(monitor.manager.car_model, ChaseModel)
+    assert monitor.decision().item["preset"] == "racing" and not monitor.manager.warnings
     monitor.pedal = False
-    monitor.sample(None, 2)
-    assert monitor.manager.driving.active and samples[-1]
+    monitor.sample(None, start + .6)
+    assert state.active and state.last_seen == start + .6 and samples[-1]
     monkeypatch.setattr(hud_capture, "grab_game", lambda *args, **kwargs: None)
     monitor.sample(None, 3)
     assert not monitor.manager.driving.active
@@ -242,12 +256,15 @@ def test_missing_car_model_preserves_hud_detection(tmp_path, monkeypatch):
     from src.detection.dynamic import Pack
     monitor = hud_capture.Monitor(Pack(tmp_path, "007firstlight.exe",
                                       bridge_profiles.game_folders()["007_first_light"]))
-    def missing():
+    def missing(*args):
         raise OSError("no model")
+    monkeypatch.setattr("src.detection.manager.ChaseModel", missing)
     monkeypatch.setattr("src.detection.manager.CarDetector", missing)
     monkeypatch.setattr(hud_capture, "grab_game", lambda *args, **kwargs: icon())
     monitor.pedal = True
     monitor.sample(None, 1)
+    assert "using NanoDet" in monitor.decision().status
+    monitor.sample(None, 1.4)
     assert "Driving unavailable" in monitor.manager.result[1]
     assert "match" in monitor.manager.result[1]
     assert not monitor.manager.driving.active
@@ -389,7 +406,7 @@ def test_bad_hud_does_not_break_refresh(tmp_path):
 def game_crop(filename, region):
     """Use a real screenshot cropped at the same bounds as the Windows capture."""
     from src.detection.dynamic import bounds
-    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
+    root = Path(__file__).resolve().parents[1] / "training/007_first_light/hud/screenshots"
     with Image.open(root / filename) as frame:
         x, y, w, h = bounds((0, 0, *frame.size), region)
         return frame.crop((x, y, x + w, y + h)).convert("RGB")
@@ -433,7 +450,7 @@ def test_pre_cnn_profile_still_uses_its_legacy_classifier(tmp_path):
     from src.detection.dynamic import Pack, Detector
     from src.detection.hud_model import HudModel
 
-    archive = Path(__file__).resolve().parents[1] / "training/experiments/kernel_ridge/007_first_light"
+    archive = Path(__file__).resolve().parents[1] / "tests/fixtures/legacy_hud"
     pack = Pack(tmp_path, "old.exe", archive / "profile.json")
     model = Detector(pack).model
     assert isinstance(model, HudModel)

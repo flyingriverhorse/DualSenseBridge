@@ -20,7 +20,7 @@ When changing the training, CI or lint dependencies, regenerate both locks from 
 ```powershell
 $options = @("--python-version", "3.12", "--universal", "--only-binary", ":all:", "--generate-hashes", "--no-header", "--no-annotate")
 uv pip compile @options requirements/ci.txt -o requirements/ci.lock
-Get-Content training/games/007_first_light/cnn/requirements.txt | Where-Object { $_ -like "torch==*" } | uv pip compile @options --torch-backend cpu requirements/lint.txt - -o requirements/model.lock
+Get-Content training/007_first_light/hud/requirements.txt | Where-Object { $_ -like "torch==*" } | uv pip compile @options --torch-backend cpu requirements/lint.txt - -o requirements/model.lock
 ```
 
 ## Local checks
@@ -34,11 +34,9 @@ python -m pytest -q training
 ruff check --select E4,E7,E9,F src scripts tests training .github/scripts
 ruff format --check training src/detection/hud_model.py src/detection/hud_cnn.py tests/test_hud_model.py tests/test_hud_cnn.py .github/scripts
 python .github/scripts/check_file_size.py
-ty check --extra-search-path training/games/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
-pyrefly check --search-path . --search-path training/games/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
+ty check --extra-search-path training/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
+pyrefly check --search-path . --search-path training/007_first_light training src/detection/hud_model.py src/detection/hud_cnn.py .github/scripts
 vulture src training .github/scripts --min-confidence 80 --ignore-names it,in_data,time_info,led_number,user_data
 ```
 
 Ruff lint and the 1,500-line limit cover Python sources across the repository. Formatting and type checks focus on the training pipeline, classifier and CI scripts. Vulture excludes required callback arguments. The model job checks all 435 original 007 crops and hashes, runs two PyTorch epochs, checks OpenCV parity and verifies the stored evaluation. The 60-epoch runs remain offline. The extra search path lets type checkers handle the numeric game folder. The desktop suite runs without PyTorch.
-
-Adding a game dataset under `training/experiments/kernel_ridge/<game>/samples.csv` automatically adds its export to the training checks.

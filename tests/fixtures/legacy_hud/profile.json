@@ -1,0 +1,25 @@
+{
+  "preset": "gun_semi",
+  "hud": {
+    "region": [
+      0.7,
+      0.76,
+      0.28,
+      0.23
+    ],
+    "classes": [
+      {
+        "name": "Pistol",
+        "preset": "gun_semi"
+      },
+      {
+        "name": "Automatic",
+        "preset": "gun_auto"
+      },
+      {
+        "name": "Heavy",
+        "preset": "gun_heavy"
+      }
+    ]
+  }
+}

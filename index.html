@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore how DualSenseBridge recognizes HUD icons, chase cameras and selection wheels in 007 First Light and Red Dead Redemption 2.">
+  <title>Model galleries · DualSenseBridge</title>
+  <style>
+    * { box-sizing:border-box }
+    :root { --ink:#101716; --paper:#f5f2e7; --muted:#b1beb9; --gold:#efc888; --line:#36443f; --mono:"Cascadia Mono",Consolas,monospace }
+    body { margin:0; color:var(--paper); background:var(--ink); font:16px/1.5 "Segoe UI Variable","Segoe UI",sans-serif }
+    .shell { width:min(1220px,91%); margin:auto }
+    header,footer,.brand,.github,.links,.links a,.caption { display:flex; align-items:center }
+    header,footer,.caption { justify-content:space-between; gap:16px }
+    header { padding:22px 0; border-bottom:1px solid var(--line) }
+    .brand { gap:12px; font-size:17px; font-weight:650; letter-spacing:-.4px }
+    .brand svg { width:32px; fill:var(--gold) }
+    a { color:inherit; text-decoration:none }
+    a:hover { color:var(--gold) }
+    a:focus-visible { outline:2px solid var(--gold); outline-offset:5px }
+    .github { gap:9px; font-size:14px; color:var(--muted) }
+    .intro { padding:clamp(28px,4.4vw,70px) 0 clamp(26px,3vw,44px) }
+    h1,h2 { margin:0; font:normal clamp(48px,6.8vw,95px)/1.07 Georgia,serif; letter-spacing:-.05em }
+    h1 em { color:var(--gold); font-weight:400 }
+    .intro p { color:var(--muted); font-size:clamp(16px,1.4vw,20px); margin:14px 0 0; text-wrap:balance }
+    .games { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,3vw,44px) }
+    .cover { display:block; position:relative; overflow:hidden; background:#202b27; aspect-ratio:1.98 }
+    .cover img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .5s ease }
+    .cover:hover img,.cover:focus-visible img { transform:scale(1.035) }
+    .cover::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#07120e65,transparent 27%,transparent 75%,#07120e40); box-shadow:inset 0 0 0 1px #ffffff20 }
+    .frame { position:absolute; z-index:1; inset:16px; --tick:linear-gradient(#fffbe2db,#fffbe2db);
+      background:var(--tick) left top,var(--tick) right top,var(--tick) left bottom,var(--tick) right bottom,
+        var(--tick) left top,var(--tick) right top,var(--tick) left bottom,var(--tick) right bottom;
+      background-repeat:no-repeat; background-size:14px 2px,14px 2px,14px 2px,14px 2px,2px 14px,2px 14px,2px 14px,2px 14px }
+    .caption { margin-top:17px; color:var(--gold); font:12px/1.4 var(--mono); letter-spacing:.1em; text-transform:uppercase }
+    .caption::after { content:""; flex:1; height:1px; background:var(--line) }
+    h2 { font-size:clamp(28px,3.15vw,45px); letter-spacing:-.036em; margin:9px 0 20px; text-wrap:balance }
+    .links { flex-wrap:wrap; gap:10px }
+    .links a { padding:10px 15px; gap:18px; border:1px solid #53655d; color:#e7efe8; font-weight:550; font-size:15px; border-radius:3px }
+    .links a::after { content:"→"; color:var(--gold); font:20px/1 var(--mono) }
+    .links a:hover { border-color:var(--gold); background:#26332e }
+    footer { border-top:1px solid var(--line); margin-top:clamp(40px,6vw,82px); padding:22px 0 32px; color:var(--muted); font:12px/1.6 var(--mono); flex-wrap:wrap }
+    footer a { text-decoration:underline; text-underline-offset:4px }
+    @media(max-width:740px) {
+      .games { grid-template-columns:1fr; gap:44px }
+      .brand { font-size:15px; gap:8px }
+      .brand svg { width:26px }
+      .links a { font-size:14px; padding:9px 12px; gap:10px }
+      h2 { font-size:clamp(26px,7vw,34px); margin-bottom:16px }
+      footer { gap:8px }
+    }
+    @media(prefers-reduced-motion:reduce) { .cover img { transition:none } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M1 29V1H16a14 14 0 0 1 0 28H1Zm7-7h8a7 7 0 0 0 0-14H8ZM33 1h8v28h-8Z"/></svg>DualSenseBridge</div>
+      <a class="github" href="https://github.com/flyingriverhorse/DualSenseBridge">GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Model <em>galleries</em></h1>
+        <p>See how a gameplay frame changes the feel of your DualSense triggers.</p>
+      </div>
+      <div class="games">
+        <article>
+          <a class="cover" href="training/007_first_light/gallery/index.html#chase" aria-label="Explore the 007 chase camera">
+            <img src="training/007_first_light/hud/screenshots/qd01-006.jpg" alt="A car approaches a coastal turn in 007 First Light">
+            <span class="frame"></span>
+          </a>
+          <div class="caption">01 &nbsp; / &nbsp; 435 frames</div>
+          <h2>007 First Light</h2>
+          <div class="links">
+            <a href="training/007_first_light/gallery/index.html">HUD icons</a>
+            <a href="training/007_first_light/gallery/index.html#chase">Chase camera</a>
+          </div>
+        </article>
+        <article>
+          <a class="cover" href="training/red_dead_redemption_2/gallery/index.html" aria-label="Explore the Red Dead Redemption 2 wheel replay">
+            <img src="training/red_dead_redemption_2/screenshots/rvid05-001.jpg" alt="A rider on horseback in a forest in Red Dead Redemption 2">
+            <span class="frame"></span>
+          </a>
+          <div class="caption">02 &nbsp; / &nbsp; 541 frames</div>
+          <h2>Red Dead Redemption 2</h2>
+          <div class="links"><a href="training/red_dead_redemption_2/gallery/index.html">Wheel replay</a></div>
+        </article>
+      </div>
+    </main>
+    <footer><span>Saved model predictions · No controller required</span>
+      <a href="https://github.com/flyingriverhorse/DualSenseBridge/tree/main/guide">Game profile guide ↗</a>
+    </footer>
+  </div>
+</body>
+</html>

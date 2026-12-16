@@ -9,12 +9,12 @@ The game frame contains scenery, text and many interface elements. Our model rea
 Use the PowerShell window from [step 1](01-setup.md). This command writes a single practice image outside the training set.
 
 ```powershell
-& $python -m training.games.007_first_light.cnn.prepare "$cnn/screenshots/qd03-106.jpg" --output "$lab/qd03-106.pgm"
+& $python -m training.007_first_light.hud.prepare "$cnn/screenshots/qd03-106.jpg" --output "$lab/qd03-106.pgm"
 Get-Content "$lab/qd03-106.pgm" -TotalCount 3
 (Get-FileHash "$lab/qd03-106.pgm").Hash -eq (Get-FileHash "$cnn/images/qd03-106.pgm").Hash
 ```
 
-The command prints two checksums and the coordinates of the selected shape. The final comparison should print `True`. You can compare the [original screenshot](../../../training/games/007_first_light/cnn/screenshots/qd03-106.jpg), [saved PGM](../../../training/games/007_first_light/cnn/images/qd03-106.pgm) and [gallery view](../../../training/games/007_first_light/cnn/gallery/index.html#qd03-106).
+The command prints two checksums and the coordinates of the selected shape. The final comparison should print `True`. You can compare the [original screenshot](../../../training/007_first_light/hud/screenshots/qd03-106.jpg), [saved PGM](../../../training/007_first_light/hud/images/qd03-106.pgm) and [gallery view](../../../training/007_first_light/gallery/index.html#qd03-106).
 
 ```text
 x=858, y=502, width=113, height=37, threshold=190
@@ -26,7 +26,7 @@ x=858, y=502, width=113, height=37, threshold=190
 
 ### A. Locate the search area
 
-The four numbers in [config.json](../../../training/games/007_first_light/cnn/config.json) are fractions of the game window. The origin is at the top left. X increases to the right and Y increases downward.
+The four numbers in [config.json](../../../training/007_first_light/hud/config.json) are fractions of the game window. The origin is at the top left. X increases to the right and Y increases downward.
 
 | Region value | Calculation for a 1024 × 576 frame | Rounded pixels |
 | --- | --- | ---: |
@@ -35,7 +35,7 @@ The four numbers in [config.json](../../../training/games/007_first_light/cnn/co
 | Width | 0.28 × 1024 | 287 |
 | Height | 0.23 × 576 | 132 |
 
-[prepare.extract](../../../training/games/007_first_light/cnn/prepare.py) crops that rectangle, then asks the shared [candidate function](../../../src/detection/hud_cnn.py) for a single connected shape. In this example the shape starts 141 pixels across and 64 pixels down inside the search area. Adding the crop origin gives (858, 502) in the full frame. The CSV stores the full-frame coordinates.
+[prepare.extract](../../../training/007_first_light/hud/prepare.py) crops that rectangle, then asks the shared [candidate function](../../../src/detection/hud_cnn.py) for a single connected shape. In this example the shape starts 141 pixels across and 64 pixels down inside the search area. Adding the crop origin gives (858, 502) in the full frame. The CSV stores the full-frame coordinates.
 
 ### B. Find a connected shape
 
@@ -71,7 +71,7 @@ The result occupies columns 1–38 and rows 4–15, counting from zero. Resizing
 
 ### D. Read the file as numbers
 
-PGM stands for **Portable Graymap**. [prepare.encode](../../../training/games/007_first_light/cnn/prepare.py) writes the text variant. Its first three lines are always the same for this model.
+PGM stands for **Portable Graymap**. [prepare.encode](../../../training/007_first_light/hud/prepare.py) writes the text variant. Its first three lines are always the same for this model.
 
 ```text
 P2
@@ -114,7 +114,7 @@ The file checksum covers the header, spaces, pixel values and line endings. Open
 For a separate trial, replace the source below with a full-size local image. Keep the same HUD layout and choose a new output name.
 
 ```powershell
-& $python -m training.games.007_first_light.cnn.prepare "C:/captures/session03-014.png" --output "$lab/session03-014.pgm"
+& $python -m training.007_first_light.hud.prepare "C:/captures/session03-014.png" --output "$lab/session03-014.pgm"
 ```
 
 If the script reports `No single HUD component in this frame.`, check whether you supplied the full game area and whether one clear icon appears in the lower right. A tightly cropped input changes the coordinate system. Renaming a JPG to `.pgm` also skips all the processing above.

@@ -20,7 +20,7 @@ The trainer takes each row's saved `split` value. Changing the training seed wil
 
 ## Make the split yourself
 
-This exercise recreates the recorded split. Read only the page address and publisher from [sources.csv](../../../training/games/007_first_light/cnn/csv/sources.csv). Assign a role once per publisher, then apply it to every page in that group. The resulting `page-plan.csv` has one row for each of the 49 pages.
+This exercise recreates the recorded split. Read only the page address and publisher from [sources.csv](../../../training/007_first_light/hud/csv/sources.csv). Assign a role once per publisher, then apply it to every page in that group. The resulting `page-plan.csv` has one row for each of the 49 pages.
 
 ```powershell
 $assignments = @{
@@ -62,10 +62,10 @@ The 007 data has just **one Heavy example in validation and one in test**. This 
 | Input | What it supplies |
 | --- | --- |
 | `$lab/labels.csv` from [step 2](02-gather-and-label.md) | Human label and intended PGM filename |
-| [inventory.csv](../../../training/games/007_first_light/cnn/csv/inventory.csv) | Original filename, source links, checksum and review decision |
+| [inventory.csv](../../../training/007_first_light/hud/csv/inventory.csv) | Original filename, source links, checksum and review decision |
 | `$lab/page-plan.csv` | Publisher and the split you assigned to each guide page |
 
-For `qd03-106.pgm`, remove the extension to get `qd03-106`. Look up the matching [original frame](../../../training/games/007_first_light/cnn/screenshots/qd03-106.jpg). Then look up its article in the source table. The image processing code calculates the crop and PGM values again.
+For `qd03-106.pgm`, remove the extension to get `qd03-106`. Look up the matching [original frame](../../../training/007_first_light/hud/screenshots/qd03-106.jpg). Then look up its article in the source table. The image processing code calculates the crop and PGM values again.
 
 ```mermaid
 flowchart TD
@@ -95,8 +95,8 @@ from pathlib import Path
 import sys
 from PIL import Image
 
-data = import_module("training.games.007_first_light.cnn.data")
-prepare = import_module("training.games.007_first_light.cnn.prepare")
+data = import_module("training.007_first_light.hud.data")
+prepare = import_module("training.007_first_light.hud.prepare")
 source = data.ROOT
 lab = Path(sys.argv[1])
 out = lab / "cnn"
@@ -160,11 +160,11 @@ Expected output is `435 records match the reference`. The loop gives you one PGM
 | `x`, `y`, `width`, `height` | Top-left position and size of the selected shape in the original screenshot |
 | `threshold` | The minimum brightness level that produced one suitable shape |
 
-The [CSV reference](../../../training/games/007_first_light/cnn/csv/README.md) describes the inventory and exclusion fields too. In the network, only the prepared image pixels become the input. The label is the expected answer. The source URL, split, publisher and coordinates help us prepare and check the data.
+The [CSV reference](../../../training/007_first_light/hud/csv/README.md) describes the inventory and exclusion fields too. In the network, only the prepared image pixels become the input. The label is the expected answer. The source URL, split, publisher and coordinates help us prepare and check the data.
 
 ## Audit before training
 
-[read_records](../../../training/games/007_first_light/cnn/data.py) checks valid labels, local filenames, checksums, unique inputs and the separation between groups. [prepare.audit](../../../training/games/007_first_light/cnn/prepare.py) repeats the extraction and compares full-frame coordinates, threshold, pixels and encoded bytes.
+[read_records](../../../training/007_first_light/hud/data.py) checks valid labels, local filenames, checksums, unique inputs and the separation between groups. [prepare.audit](../../../training/007_first_light/hud/prepare.py) repeats the extraction and compares full-frame coordinates, threshold, pixels and encoded bytes.
 
 The following command reads the new practice table with the original screenshots as its source directory.
 
@@ -197,7 +197,7 @@ Look for `Verified 435 sources and inputs.` Compare the printed groups with this
 - **Changed original or component** means the source bytes or extraction result differ. Inspect the first named frame and its recorded crop.
 - **File already exists** usually means you repeated the rebuild. For another attempt, create a fresh practice folder with step 1 and repeat the worksheet in step 2.
 
-For the original review, [curate.py](../../../training/games/007_first_light/experiments/extraction/curate.py) compared each grid with earlier accepted grids. It averaged the absolute pixel differences and divided by 255. A value of 0.006 or less marked a near duplicate. That review removed 27 inputs. The rebuild starts with the accepted list, so it leaves those decisions intact.
+For the original review, [curate.py](../../../training/007_first_light/experiments/extraction/curate.py) compared each grid with earlier accepted grids. It averaged the absolute pixel differences and divided by 255. A value of 0.006 or less marked a near duplicate. That review removed 27 inputs. The rebuild starts with the accepted list, so it leaves those decisions intact.
 
 **Checkpoint.** The practice folder now holds its own `cnn/csv/samples.csv` and 435 files in `cnn/images/`. Training can use these files directly, without opening the full screenshots.
 

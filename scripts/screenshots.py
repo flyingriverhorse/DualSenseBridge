@@ -122,7 +122,7 @@ def main():
         root.update()
         time.sleep(0.1)
     a.tick()
-    with Image.open("training/games/007_first_light/cnn/screenshots/qd03-106.jpg") as frame:
+    with Image.open("training/007_first_light/hud/screenshots/qd03-106.jpg") as frame:
         x, y, w, h = bounds((0, 0, *frame.size), a.dynamic.active_pack.region)
         hud = frame.crop((x, y, x + w, y + h)).convert("RGB")
     for now in (1., 1.15):
