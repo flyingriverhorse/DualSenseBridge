@@ -11,7 +11,7 @@
   <script defer src="gallery.js"></script>
   <script defer src="chase.js"></script>
 </head>
-<body>
+<body data-hud="../">
   <div class="shell">
     <header>
       <div class="brand"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M1 29V1H16a14 14 0 0 1 0 28H1Zm7-7h8a7 7 0 0 0 0-14H8ZM33 1h8v28h-8Z"/></svg>DualSenseBridge</div>
@@ -99,7 +99,7 @@
         <div>
           <p class="flag">Driving detection <i></i> Chase camera</p>
           <h1>When do the triggers switch?</h1>
-          <p class="lede">Step through six screenshots to see when the racing preset starts, holds and releases.</p>
+          <p class="lede">The score comes from one image. Trigger feedback depends on recent scores. These stills use simulated timing.</p>
         </div>
       </div>
       <div class="grid">
@@ -112,20 +112,22 @@
           <div class="caption"><a id="driveSource" target="_blank" rel="noopener noreferrer"></a><span id="driveSize"></span></div>
         </section>
         <section>
-          <div class="titlebar"><h2><b>02</b> Chase classifier</h2><span id="driveModel"></span></div>
+          <div class="titlebar"><h2><b>02</b> This frame</h2><span id="driveModel"></span></div>
           <div class="driveInput">
             <canvas id="driveGrid" width="96" height="96" aria-label="96 by 96 grayscale crop before normalization"></canvas>
             <div>
               <span class="micro">Chase score</span><strong id="driveScore"></strong>
               <div class="meter" aria-hidden="true"><div id="driveBar"></div></div>
+              <span id="driveVerdict"></span>
               <p class="note" id="driveLimits"></p>
             </div>
           </div>
-          <p class="note">The model reads the center square at 96 × 96 pixels. This grayscale view precedes contrast normalization.</p>
+          <p class="note">The model scores the centered 96 × 96 grayscale crop after contrast normalization.</p>
           <div class="titlebar result"><h2><b>03</b> Trigger feedback</h2><span id="driveTime"></span></div>
           <div aria-live="polite">
             <strong id="driveStatus"></strong>
             <p class="note" id="driveReason"></p>
+            <button type="button" id="driveCompare" hidden></button>
           </div>
         </section>
       </div>
