@@ -6,7 +6,9 @@ DualSenseBridge loads packaged ONNX models from [game profile folders](../profil
 
 Open the [published galleries](https://flyingriverhorse.github.io/DualSenseBridge/) or [index.html](../index.html) in a local checkout. Choose **HUD icons** or **Chase camera** for 007 First Light, or **Wheel replay** for Red Dead Redemption 2.
 
-To rebuild the complete site, run `build/cnn/Scripts/python.exe -m training.make_site dist/galleries` from the repository root with a fresh destination. The export contains the landing page, both galleries and their reviewed assets. Publish the contents of the output directory at the root of the `gh-pages` branch. The command itself runs offline and leaves the branch unchanged.
+The [Publish galleries workflow](../.github/workflows/pages.yml) publishes the landing page, both galleries and their reviewed assets from `main` on each push. To republish the current site, select **Actions → Publish galleries → Run workflow** and choose `main`.
+
+To preview the export offline, run `build/cnn/Scripts/python.exe -m training.make_site dist/galleries` from the repository root with a fresh destination. Open `dist/galleries/index.html` in a browser. The command leaves the live site unchanged.
 
 ## Game training projects
 
