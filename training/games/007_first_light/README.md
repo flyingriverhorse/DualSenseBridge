@@ -9,6 +9,7 @@ DualSenseBridge 0.4.0 watches a small part of the game window. When the active i
 | Follow one image through the process | [Walk through a real example](#follow-one-screenshot) |
 | Check the data or find a source | [Read the CSV guide](cnn/csv/README.md) |
 | Run a test, train on CPU or NVIDIA GPU, or install a model | [Follow the CNN guide](cnn/README.md) |
+| Find the driving frames, contact clips and preview model | [007 gameplay video files](experiments/video/README.md) |
 | See why this version was chosen | [Explore the experiments](experiments/README.md) |
 
 ## Use the model in the game

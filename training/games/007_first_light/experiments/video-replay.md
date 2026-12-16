@@ -1,6 +1,6 @@
 # 007 First Light gameplay replay
 
-The driving trial runs in a separate preview. The standard game folder still uses NanoDet. Contact feedback from video remains an offline experiment. Source videos and decoded frames stay outside the repository.
+The driving trial runs in a separate preview. The standard game folder still uses NanoDet. Contact feedback from video remains an offline experiment. See [007 gameplay video files](video/README.md) for the local recordings, training inputs and preparation commands. Git excludes the raw files.
 
 ## Driving
 
