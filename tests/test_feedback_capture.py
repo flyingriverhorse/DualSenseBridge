@@ -143,3 +143,63 @@ def test_disabled_driving_source_never_opens_scene_model(tmp_path, monkeypatch):
     monitor.sample(None, 0)
     assert calls == [(pack.region, False)]
     assert monitor.manager.car_model is None and "match" in monitor.manager.result[1]
+
+
+def test_profile_chase_model_inherits_across_personal_edits_and_falls_back(tmp_path, monkeypatch):
+    pack = drive_only(tmp_path, pedal_required=False)
+    profile = tmp_path / "profile.json"
+    data = json.loads(profile.read_text())
+    data["detection"]["driving"]["model"] = "chase.onnx"
+    profile.write_text(json.dumps(data))
+    pack = Pack(pack.folder.parent, pack.exe, profile)
+    pack.feedback = replace(pack.feedback, drive_preset="driving_rough")
+    pack.save()
+    saved = json.loads(pack.path.read_text())["detection"]["driving"]
+    assert not {"model", "enter_threshold", "keep_threshold"}.intersection(saved)
+    pack = Pack(pack.folder.parent, pack.exe, profile)
+    assert pack.feedback.drive_model == "chase.onnx"
+    with pytest.raises(ValueError):
+        pack.feedback.override({"driving": {"model": "../escape.onnx"}})
+    with pytest.raises(ValueError):
+        pack.feedback.override({"driving": {"enter_threshold": .8, "keep_threshold": .9}})
+    missing = hud_capture.Monitor(pack)
+    assert missing.manager.chase_path is None and "NanoDet" in missing.manager.warnings
+    path = tmp_path / "chase.onnx"
+    path.write_bytes(b"bad weights")
+    monitor = hud_capture.Monitor(pack)
+    assert monitor.manager.chase_path == path
+    monkeypatch.setattr(hud_capture, "grab_game", lambda *a, **kw: Image.new("RGB", (50, 50)))
+    monkeypatch.setattr("src.detection.manager.CarDetector.score", lambda *_: .60)
+    monitor.sample(None, 0.)
+    assert "NanoDet" in monitor.decision().status
+    monitor.sample(None, .4)
+    assert not monitor.manager.driving.active
+    monitor.sample(None, .8)
+    assert monitor.decision().item["preset"] == "driving_rough"
+
+
+def test_same_model_filename_in_two_games_uses_separate_files_and_thresholds(tmp_path, monkeypatch):
+    loaded = []
+
+    class Model:
+        def __init__(self, path):
+            loaded.append(path)
+
+        def score(self, image):
+            return .93
+
+    monkeypatch.setattr("src.detection.manager.ChaseModel", Model)
+    monkeypatch.setattr(hud_capture, "grab_game", lambda *a, **kw: Image.new("RGB", (50, 50)))
+    for game, threshold, active in [("city", .90, True), ("rally", .97, False)]:
+        folder = tmp_path / game
+        folder.mkdir()
+        (folder / "camera.onnx").touch()
+        profile = folder / "profile.json"
+        driving = {"enabled": True, "model": "camera.onnx", "enter_threshold": threshold}
+        profile.write_text(json.dumps({"detection": {"driving": driving}}))
+        pack = Pack(tmp_path / "personal", game + ".exe", profile)
+        monitor = hud_capture.Monitor(pack)
+        monitor.sample(None, 0)
+        monitor.sample(None, .4)
+        assert loaded[-1] == folder / "camera.onnx"
+        assert monitor.manager.driving.active is active

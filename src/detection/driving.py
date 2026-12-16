@@ -60,10 +60,29 @@ class CarDetector:
         return best if best >= MIN_SCORE or proposals >= 2 else 0.
 
 
+class ChaseModel:
+    """Optional game-specific classifier. Its outputs are background and chase view."""
+
+    def __init__(self, path):
+        self.net = cv2.dnn.readNetFromONNX(str(path))
+
+    def score(self, image):
+        rgb = cv2.resize(np.asarray(image), (96, 96), interpolation=cv2.INTER_AREA)
+        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        view = np.clip((gray - gray.mean()) / (gray.std() + 10), -3, 3)
+        self.net.setInput(view[None, None])
+        logits = self.net.forward().ravel()
+        if logits.shape != (2,) or not np.isfinite(logits).all():
+            raise ValueError("Invalid driving model outputs")
+        probabilities = np.exp(logits - logits.max())
+        return float(probabilities[1] / probabilities.sum())
+
+
 class DrivingState:
     """Require two strong views to enter. Allow coasting and brief camera cuts."""
 
-    def __init__(self):
+    def __init__(self, *, enter_score=MIN_SCORE, keep_score=KEEP_SCORE):
+        self.enter_score, self.keep_score = enter_score, keep_score
         self.reset()
 
     def reset(self):
@@ -79,12 +98,12 @@ class DrivingState:
 
     def observe(self, score, now):
         recent = self.last_seen is not None and now - self.last_seen <= 1.2
-        if score >= MIN_SCORE or (self.active and recent and score >= KEEP_SCORE):
+        if score >= self.enter_score or (self.active and recent and score >= self.keep_score):
             self.active = self.active or recent
             self.last_seen = now
         elif not self.active or now - self.last_seen >= 1.1:
             self.reset()
-        if self.active and score < KEEP_SCORE:
+        if self.active and score < self.keep_score:
             # Retry on the next capture cycle while there is still time to recover.
             self.next_check = now + .15
         else:

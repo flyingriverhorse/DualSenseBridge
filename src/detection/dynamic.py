@@ -171,7 +171,7 @@ class Pack:
         return name
 
     def visual_model(self, name, shared_name):
-        """Resolve a profile's RGB model without searching other game folders."""
+        """Resolve a profile's visual model without searching other game folders."""
         model_name(name)
         folder = self.shared if self.shared and name == shared_name else self.folder
         path = (folder / name).resolve()
@@ -242,6 +242,10 @@ class Pack:
         if self.feedback != self.defaults:
             options = self.feedback.as_dict()
             # A local switch must not pin the player to an old model, label order or crop.
+            defaults = self.defaults.as_dict()["driving"]
+            for name in ("model", "enter_threshold", "keep_threshold"):
+                if options["driving"][name] == defaults[name]:
+                    del options["driving"][name]
             for key in ("equipment", "radial"):
                 selected, default = getattr(self.feedback, key), getattr(self.defaults, key)
                 if selected == default:
