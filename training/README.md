@@ -2,6 +2,12 @@
 
 DualSenseBridge loads packaged ONNX models from [game profile folders](../profiles/README.md). Training tools, Python dependencies, source screenshots and experiments stay outside the desktop executable.
 
+## Browse the model galleries
+
+Open the [published galleries](https://flyingriverhorse.github.io/DualSenseBridge/) or [index.html](../index.html) in a local checkout. Choose **HUD icons** or **Chase camera** for 007 First Light, or **Wheel replay** for Red Dead Redemption 2.
+
+To rebuild the complete site, run `build/cnn/Scripts/python.exe -m training.make_site dist/galleries` from the repository root with a fresh destination. The export contains the landing page, both galleries and their reviewed assets. Publish the contents of the output directory at the root of the `gh-pages` branch. The command itself runs offline and leaves the branch unchanged.
+
 ## Game training projects
 
 | Game | What the model reads | Training data and code |

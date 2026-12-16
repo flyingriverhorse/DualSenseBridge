@@ -115,6 +115,10 @@ def test_static_gallery_export_has_english_page_and_only_reviewed_assets(tmp_pat
     assert '<base href="./gallery/">' in page
     assert "What did the model see?" in page
     assert (output / "gallery/gallery.js").is_file()
+    assert (output / "gallery/chase.js").is_file()
+    assert (output / "csv/driving.csv").is_file()
+    assert 'href="../csv/driving.csv"' in page
+    assert "../../../../../index.html" not in page
     assert (output / "gallery/records.js").is_file()
     assert (output / "gallery/style.css").is_file()
     assert (output / "csv/samples.csv").is_file()
@@ -125,3 +129,20 @@ def test_static_gallery_export_has_english_page_and_only_reviewed_assets(tmp_pat
     assert len(list((output / "images").glob("*.pgm"))) == len(read_records(ROOT))
     with pytest.raises(FileExistsError):
         export_site(output)
+
+
+def test_chase_gallery_uses_the_bundled_model_and_actual_hold_decisions():
+    from .make_gallery import chase_replay
+
+    script = (ROOT / "gallery/records.js").read_text(encoding="utf-8")
+    saved = json.loads(script.split("const dataset = ", 1)[1].strip().removesuffix(";"))["chase"]
+    result = chase_replay(read_records(ROOT))
+    assert saved["model"] == result["model"] == "chase.onnx"
+    assert (saved["enter"], saved["keep"]) == (result["enter"], result["keep"])
+    assert saved["sections"] == result["sections"] and len(result["sections"]) == 9
+    assert [row["active"] for row in result["steps"]] == [False, False, True, True, True, False]
+    for old, new in zip(saved["steps"], result["steps"], strict=True):
+        assert old["id"] == new["id"] and old["time"] == new["time"]
+        assert old["active"] == new["active"] and old["seen"] == new["seen"]
+        assert old["score"] == pytest.approx(new["score"], abs=1e-4)
+        assert len(b64decode(old["grid"])) == 96 * 96

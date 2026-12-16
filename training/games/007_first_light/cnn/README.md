@@ -36,6 +36,8 @@ The [live detector](../../../../src/detection/dynamic.py) requires a known prese
 
 Open [gallery/index.html](gallery/index.html) from a local checkout. The gallery runs offline with JavaScript enabled. The GitHub file viewer shows the HTML source. Download the folder structure or use the [static export](#prepare-the-gallery-for-github-pages) to browse it.
 
+Choose [Chase camera](gallery/index.html#chase) for the driving model. The six steps use the shipped classifier on a sequence of reviewed stills. Steps 1 and 4 show how the same score can leave the effect off or keep it active. Below the replay, select one of nine driving sections to compare the 007 CNN with NanoDet on a separate validation video.
+
 [![Screenshot of the interactive gallery with a highlighted icon, its grayscale mask and the prediction](gallery/preview.png)](gallery/index.html#qd03-106)
 
 1. Start with [qd03-106](gallery/index.html#qd03-106). The yellow outline marks the selected shape in the full screenshot. Click the frame to open it at its original size.
@@ -304,7 +306,7 @@ $python = "build/cnn/Scripts/python.exe"
 & $python -m training.games.007_first_light.cnn.make_gallery --pages dist/007-gallery
 ```
 
-This command checks the saved report, verifies the source images and rebuilds the predictions. It places `index.html` and `.nojekyll` at the site root. The output also contains `gallery/` with the scripts and styles, 435 screenshots, 435 PGM files, `csv/samples.csv` and `metrics.json`. It leaves out the raw cache, excluded frames, Python code, profiles and model weights.
+This command checks the saved report, verifies the source images and rebuilds the predictions. It places `index.html` and `.nojekyll` at the site root. The output also contains `gallery/` with the scripts and styles, 435 screenshots, 435 PGM files, `csv/samples.csv`, `csv/driving.csv` and `metrics.json`. It leaves out the raw cache, excluded frames, Python code, profiles and model weights. For both games and a shared home page, use the [combined export](../../../README.md#browse-the-model-galleries).
 
 Open `dist/007-gallery/index.html` directly, or preview it with a local server.
 

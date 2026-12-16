@@ -131,7 +131,7 @@ def build(destination: Path = ROOT) -> None:
     )
 
 
-def export_site(destination: Path) -> None:
+def export_site(destination: Path, *, portal: bool = False) -> None:
     """Create a standalone gallery with only the files needed by its viewer."""
     destination.mkdir(parents=True)
     for folder in ("gallery", "csv", "screenshots"):
@@ -148,6 +148,9 @@ def export_site(destination: Path) -> None:
         copyfile(row.path, destination / "screenshots" / row.path.name)
     html = (ROOT / "gallery/index.html").read_text(encoding="utf-8")
     html = html.replace("<head>", '<head>\n  <base href="./gallery/">', 1)
+    html = html.replace(
+        'href="../../../../../index.html"', 'href="../../index.html"' if portal else "hidden"
+    )
     (destination / "index.html").write_text(html, encoding="utf-8", newline="\n")
     (destination / ".nojekyll").touch()
 

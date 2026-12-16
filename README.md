@@ -2,7 +2,7 @@
 
 Use a **PS5 DualSense** or **PS4 DualShock 4** on Windows over USB or Bluetooth. Xbox mode lets games use it as an Xbox 360 controller. With a DualSense, the app can also change how **L2 and R2 feel** as you play.
 
-[Install](#install) · [See the controls](#use) · [Fix a problem](#troubleshooting) · [Add a game](#other-games)
+[Install](#install) · [See the controls](#use) · [Model galleries](https://flyingriverhorse.github.io/DualSenseBridge/) · [Fix a problem](#troubleshooting) · [Add a game](#other-games)
 
 ## Supported games
 

@@ -106,3 +106,35 @@ footer { margin-top:16px; padding:18px 0 24px; border-top:1px solid var(--line);
 .guide summary { color:var(--gold); cursor:pointer; font-weight:550 }
 .guide p { max-width:76ch; margin:.75rem 0; line-height:1.55 }
 .guide strong { color:#f4f2e7 }
+.modes { display:flex; align-items:center; gap:5px; margin-top:20px }
+.modes .micro { margin-right:12px }
+.modes button { border:1px solid var(--line); padding:7px 15px; border-radius:3px; font-size:14px }
+.modes button:hover { border-color:var(--gold) }
+.modes button[aria-pressed=true] { color:var(--ink); background:var(--gold); border-color:var(--gold); font-weight:600 }
+#driveBox { position:absolute; border:2px solid #ffda7f; box-shadow:0 0 0 100vmax #07140f80; pointer-events:none }
+#chasePanel .grid { margin-top:0 }
+.driveInput { display:grid; grid-template-columns:minmax(85px,34%) 1fr; gap:20px; align-items:center }
+.driveInput strong,#driveStatus { display:block; font:normal clamp(25px,2.7vw,39px)/1.2 Georgia,serif }
+#driveStatus.active { color:var(--mint) }
+#driveGrid { aspect-ratio:1; height:auto }
+#driveBar { height:100%; background:var(--mint) }
+.driveInput .meter:before { content:""; position:absolute; left:var(--keep); inset-block:-4px; width:2px; background:var(--paper,#fff) }
+#driveSteps { display:grid; grid-template-columns:repeat(6,1fr); gap:10px }
+#driveSteps button { min-width:0; border:1px solid var(--line); background:var(--sheet); padding:5px; color:var(--sub); font:12px var(--mono) }
+#driveSteps button:hover,#driveSteps button[aria-pressed=true] { border-color:var(--gold); color:var(--gold) }
+#driveSteps img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; margin-bottom:6px }
+.comparison { border-top:1px solid var(--line); margin-top:28px; padding-top:22px }
+.comparison .titlebar { flex-wrap:wrap }
+.comparison a { color:var(--gold); text-decoration:underline }
+.compareRow { display:grid; grid-template-columns:90px 1fr 160px; align-items:center; gap:16px; font:14px/2 var(--mono) }
+.compareRow div { background:#32413b; height:8px }
+.compareRow i { display:block; height:100%; background:var(--mint) }
+#nanoFill { background:var(--gold) }
+.compareRow span { text-align:right }
+@media(max-width:640px) {
+  .modes { flex-wrap:wrap }
+  .modes .micro { width:100%; margin-bottom:5px }
+  #driveSteps { grid-template-columns:repeat(3,1fr); gap:6px }
+  .compareRow { grid-template-columns:1fr auto; gap:4px; margin:9px 0 }
+  .compareRow div { grid-row:2; grid-column:1 / -1 }
+}

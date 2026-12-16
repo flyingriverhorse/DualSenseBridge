@@ -17,11 +17,11 @@ let rows = [];
 let index = 0;
 let selection = null;
 
-function draw(canvas, raw) {
-  canvas.width = 40;
-  canvas.height = 20;
+function draw(canvas, raw, width = 40, height = 20) {
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
-  const frame = ctx.createImageData(40, 20);
+  const frame = ctx.createImageData(width, height);
   const bytes = atob(raw);
   for (let i = 0; i < bytes.length; i++) {
     const gray = bytes.charCodeAt(i);
@@ -150,10 +150,9 @@ $("reset").onclick = () => {
   filter("qd03-106");
 };
 document.addEventListener("keydown", event => {
-  if (event.target.tagName === "SELECT" || event.altKey || event.metaKey || event.ctrlKey) return;
+  if ($("hudPanel").hidden || event.target.tagName === "SELECT" || event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
     event.preventDefault();
     selectRow(index + (event.key === "ArrowRight" ? 1 : -1));
   }
 });
-filter(location.hash.slice(1) || "qd03-106");

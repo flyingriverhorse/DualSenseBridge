@@ -66,9 +66,14 @@ class ChaseModel:
     def __init__(self, path):
         self.net = cv2.dnn.readNetFromONNX(str(path))
 
-    def score(self, image):
+    @staticmethod
+    def grayscale(image):
+        """Return the pixels before contrast normalization for inference and replay."""
         rgb = cv2.resize(np.asarray(image), (96, 96), interpolation=cv2.INTER_AREA)
-        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+
+    def score(self, image):
+        gray = self.grayscale(image).astype(np.float32)
         view = np.clip((gray - gray.mean()) / (gray.std() + 10), -3, 3)
         self.net.setInput(view[None, None])
         logits = self.net.forward().ravel()
