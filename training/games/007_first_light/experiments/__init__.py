@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING
 
 # A numeric directory is valid for python -m but cannot head a Python import statement.
 if TYPE_CHECKING:
-    from cnn import data, evaluate, prepare
+    from hud import data, evaluate, prepare
 else:
-    from ..cnn import data, evaluate, prepare
+    from ..hud import data, evaluate, prepare
 
 __all__ = ["data", "evaluate", "prepare"]

@@ -4,7 +4,7 @@
 
 Training adjusts numbers called **weights** so that the network assigns better scores to the human labels. The training code saves the best version it sees on the validation set. It then exports that version for OpenCV.
 
-Use the practice folder from [step 4](04-split-and-rebuild.md). It should have 435 PGM files and a verified `cnn/csv/samples.csv`. The examples below use your practice copy of [train.py](../../../training/games/007_first_light/cnn/train.py).
+Use the practice folder from [step 4](04-split-and-rebuild.md). It should have 435 PGM files and a verified `cnn/csv/samples.csv`. The examples below use your practice copy of [train.py](../../../training/games/007_first_light/hud/train.py).
 
 ## Choose one device
 
@@ -12,10 +12,10 @@ Both choices train the same network. The CPU route reproduces the selected relea
 
 ### Option A. CPU
 
-For a fresh Python environment from step 1, install [the CPU build of PyTorch](../../../training/games/007_first_light/cnn/requirements.txt) once. Skip this installation if the environment already has it.
+For a fresh Python environment from step 1, install [the CPU build of PyTorch](../../../training/games/007_first_light/hud/requirements.txt) once. Skip this installation if the environment already has it.
 
 ```powershell
-& $python -m pip install -r training/games/007_first_light/cnn/requirements.txt
+& $python -m pip install -r training/games/007_first_light/hud/requirements.txt
 ```
 
 Select the CPU and the directory that will receive its model.
@@ -28,14 +28,14 @@ $run = "$lab/cnn"
 
 ### Option B. NVIDIA GPU
 
-Use a separate environment for [the CUDA build of PyTorch](../../../training/games/007_first_light/cnn/requirements-cuda.txt). The recorded run used PyTorch 2.10.0+cu130 on an RTX 5070 Ti. A compatible NVIDIA GPU and driver are needed. Skip the installation block when `build/cnn-cuda` is already set up.
+Use a separate environment for [the CUDA build of PyTorch](../../../training/games/007_first_light/hud/requirements-cuda.txt). The recorded run used PyTorch 2.10.0+cu130 on an RTX 5070 Ti. A compatible NVIDIA GPU and driver are needed. Skip the installation block when `build/cnn-cuda` is already set up.
 
 ```powershell
 nvidia-smi
 py -3.12 -m venv build/cnn-cuda
 $gpu = (Resolve-Path "build/cnn-cuda/Scripts/python.exe").Path
 & $gpu -m pip install -r training/requirements.txt pytest
-& $gpu -m pip install -r training/games/007_first_light/cnn/requirements-cuda.txt
+& $gpu -m pip install -r training/games/007_first_light/hud/requirements-cuda.txt
 ```
 
 Select CUDA and verify that PyTorch can see the GPU.
@@ -102,7 +102,7 @@ For example, the first layer has eight filters. Each has nine weights and one bi
 
 ### 3. Run one epoch
 
-An **epoch** is one training round. Here is what [fit](../../../training/games/007_first_light/cnn/train.py) does each round.
+An **epoch** is one training round. Here is what [fit](../../../training/games/007_first_light/hud/train.py) does each round.
 
 1. **Sample 257 times.** Each example has weight `1 / number of training images in its class`. One of the seven Heavy examples is more likely to be drawn than one of the 129 Pistol examples. Each class gets the same total sampling weight. Sampling allows repeats.
 2. **Form batches of up to 32.** The 257 draws give eight full batches and one last example. A batch produces one weight update.
@@ -124,13 +124,13 @@ After each round, the trainer keeps a copy of the network if its validation macr
 | Validation accuracy | 30.0% | 95.56% |
 | Validation macro F1 | 0.115385 | 0.962521 |
 
-The trainer ran all 60 epochs. The exported weights came from epoch 24. [history.json](../../../training/games/007_first_light/cnn/history.json) stores the settings and measurements for each round. The weights live in `model.onnx`. There is no separate PyTorch checkpoint to resume from.
+The trainer ran all 60 epochs. The exported weights came from epoch 24. [history.json](../../../training/games/007_first_light/hud/history.json) stores the settings and measurements for each round. The weights live in `model.onnx`. There is no separate PyTorch checkpoint to resume from.
 
 A [control experiment](../../../training/games/007_first_light/experiments/README.md#compare-training-with-and-without-augmentation) disabled the input changes. Both versions got 86/90 original validation examples right. The augmented model got 343/360 shifted views right, compared with 317/360 for the control. Those views came from the same 90 images.
 
 ## How export works
 
-[export.py](../../../training/games/007_first_light/cnn/export.py) converts the selected layers and weights to ONNX. The exported model accepts one float32 input with shape `[1, 1, 20, 40]` and returns four raw scores with shape `[1, 4]`.
+[export.py](../../../training/games/007_first_light/hud/export.py) converts the selected layers and weights to ONNX. The exported model accepts one float32 input with shape `[1, 1, 20, 40]` and returns four raw scores with shape `[1, 4]`.
 
 Before replacing the output file, the exporter checks the graph, writes a temporary ONNX file and opens it through [the app's OpenCV loader](../../../src/detection/hud_cnn.py). For all 90 validation images it requires both of the following.
 

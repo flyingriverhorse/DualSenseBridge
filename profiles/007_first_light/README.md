@@ -14,6 +14,8 @@ Use **Areas** if the icon can appear in another location. Use **Restore game def
 
 ## Driving model
 
+Use the [chase walkthrough](../../guide/examples/007_first_light/chase.md) to compare a frame's score with the feedback state. The [training files](../../training/games/007_first_light/chase/README.md) include the chosen model and the intervals used to evaluate it.
+
 The 007 classifier checks the largest centered square of the game window. Two consecutive scores of at least 0.995 start driving feedback. A score of 0.65 or higher keeps it active through camera movement. After roughly a second without a qualifying view, the app returns to normal feedback. If the classifier is missing or fails, the app shows a warning and uses [NanoDet](../_models/README.md).
 
 The [gameplay replay](../../training/games/007_first_light/experiments/video-replay.md) found occasional false starts on foot. To restrict when checks begin, enable **Start checking only when L2 or R2 is pressed**.
@@ -24,4 +26,4 @@ The [007 pipeline](../../training/games/007_first_light/README.md) fits a compac
 
 The 24 item names are manual suggestions. The CNN only predicts three effect groups or no match. Manual templates still work if loading the model fails. Changing the capture area to a custom region preserves personal template matching.
 
-The [evaluation](../../training/games/007_first_light/cnn/metrics.json) recorded 84 correct decisions on 88 held-out candidate masks. Two backgrounds activated effects. The heavy group had a single test example. These results do not measure capture success, driving detection or live play. See [training](../../training/README.md) for reproduction and the archived 6 × 4 comparison.
+The [evaluation](../../training/games/007_first_light/hud/metrics.json) recorded 84 correct decisions on 88 held-out candidate masks. Two backgrounds activated effects. The heavy group had a single test example. These results do not measure capture success, driving detection or live play. See [training](../../training/README.md) for reproduction and the archived 6 × 4 comparison.

@@ -328,7 +328,7 @@ def test_007_chase_keeps_racing_through_weaker_car_views(tab, monkeypatch):
     tab.options.controller_check.invoke()
     tab.switch.invoke()
     tab.tick(exe, True)
-    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
+    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/hud/screenshots"
 
     def replay(screen, target, region=None, *, center=False):
         assert target == exe
@@ -628,7 +628,7 @@ def test_home_follows_both_games_without_setup_or_saved_crops(desktop, monkeypat
     assert not ui.settings["xbox"] and "profile" not in ui.settings
     assert tab.monitor and tab.enabled.get()
     assert "85%" in ui.home.battery.cget("text")
-    frame = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots/qd03-106.jpg"
+    frame = Path(__file__).resolve().parents[1] / "training/games/007_first_light/hud/screenshots/qd03-106.jpg"
     with Image.open(frame) as source:
         x, y, w, h = bounds((0, 0, *source.size), tab.active_pack.region)
         hud = source.crop((x, y, x + w, y + h)).convert("RGB")

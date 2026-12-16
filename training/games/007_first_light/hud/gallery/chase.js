@@ -9,13 +9,16 @@ $("driveLimits").textContent = "Start ≥ " + pct(drive.enter) + " · Hold ≥ "
 $("chasePanel").style.setProperty("--minimum", drive.enter * 100 + "%");
 $("chasePanel").style.setProperty("--keep", drive.keep * 100 + "%");
 
-function reason(row, previous) {
-  if (!row.active && row.seen) return "First strong view. A second consecutive strong view will switch the triggers.";
-  if (!row.active && previous?.active) return "The camera has been below the hold threshold for over a second. Normal feedback resumes.";
-  if (!row.active) return "This score could sustain driving, but it falls short of the entry threshold.";
-  if (!previous?.active) return "Two consecutive strong views confirmed the chase camera. The racing preset takes over.";
-  if (!row.seen) return "The model missed the car. A brief grace period keeps driving feedback on.";
-  return "The score clears the lower hold threshold. Driving feedback stays on.";
+function feedback(row, previous) {
+  if (!row.active && row.seen) return ["1 of 2", "One strong view so far. A second consecutive strong view will start driving feedback."];
+  if (!row.active && previous?.active) return ["End", "The last qualifying view was " + (row.time - previous.lastSeen).toFixed(1) + " s ago. The " + drive.grace + " s grace period has expired."];
+  if (!row.active) return ["Off", "The car is visible, but driving feedback starts only after two consecutive scores of at least " + pct(drive.enter) + ". This is the first frame."];
+  if (!previous?.active) return ["Start", "Two consecutive strong views confirmed the chase camera. The racing preset takes over."];
+  if (!row.seen) {
+    const elapsed = row.time - row.lastSeen;
+    return ["Grace", "The model missed the airborne car. The last match was " + elapsed.toFixed(1) + " s ago. Feedback can continue for another " + (drive.grace - elapsed).toFixed(1) + " s without a match."];
+  }
+  return ["Hold", "Driving feedback is already on. This score clears the lower " + pct(drive.keep) + " hold threshold and resets the timer."];
 }
 
 function showStep(position) {
@@ -43,9 +46,18 @@ function showStep(position) {
   draw($("driveGrid"), row.grid, 96, 96);
   $("driveScore").textContent = scoreText(row.score);
   $("driveBar").style.width = 100 * row.score + "%";
-  $("driveStatus").textContent = row.active ? "Driving · " + drive.preset : "Driving off";
+  const level = row.score >= drive.enter ? "start" : row.score >= drive.keep ? "hold" : "miss";
+  $("driveVerdict").dataset.level = level;
+  $("driveVerdict").textContent = {start: "Strong chase view", hold: "Enough to hold, below start", miss: "Below hold threshold"}[level];
+  const [, reason] = feedback(row, steps[step - 1]);
+  $("driveStatus").textContent = row.active ? (row.seen ? "Active" : "Grace period") + " · " + drive.preset : "Driving off";
   $("driveStatus").classList.toggle("active", row.active);
-  $("driveReason").textContent = reason(row, steps[step - 1]);
+  $("driveReason").textContent = reason;
+  const other = steps.findIndex(item => item.id === row.id && item.active !== row.active);
+  const compare = $("driveCompare");
+  compare.hidden = other < 0;
+  compare.textContent = "Same frame with feedback " + (row.active ? "off" : "on") + " · Step " + (other + 1) + " →";
+  compare.onclick = () => showStep(other);
   $("drivePosition").textContent = (step + 1) + " / " + steps.length;
   $("driveTime").textContent = row.time.toFixed(1) + " s";
   Array.from($("driveSteps").children).forEach((button, i) => button.setAttribute("aria-pressed", i === step));
@@ -60,7 +72,7 @@ steps.forEach((row, i) => {
   image.alt = "";
   image.src = "../screenshots/" + dataset.items.find(item => item.id === row.id).file;
   const label = document.createElement("span");
-  label.textContent = "0" + (i + 1) + " · " + (row.active ? "On" : "Off");
+  label.textContent = "0" + (i + 1) + " · " + feedback(row, steps[i - 1])[0];
   button.append(image, label);
   button.onclick = () => showStep(i);
   $("driveSteps").append(button);

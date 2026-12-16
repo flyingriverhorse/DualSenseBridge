@@ -9,7 +9,7 @@ You need a local copy of this repository, PowerShell and 64-bit Python 3.12. The
 Use the folder that contains `src/`, `training/` and `profiles/`. The following check should print `True`.
 
 ```powershell
-Test-Path "training/games/007_first_light/cnn/train.py"
+Test-Path "training/games/007_first_light/hud/train.py"
 ```
 
 Run each numbered chapter in the same PowerShell window. Commands that temporarily change folders return you to the repository root.
@@ -41,7 +41,7 @@ Run this block even if your Python environment already exists. It creates a new 
 
 ```powershell
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-$cnn = (Resolve-Path "training/games/007_first_light/cnn").Path
+$cnn = (Resolve-Path "training/games/007_first_light/hud").Path
 $lab = Join-Path $PWD ("build/guide-" + [guid]::NewGuid().ToString("N").Substring(0,8))
 New-Item -ItemType Directory -Path "$lab/cnn/csv", "$lab/cnn/images", "$lab/src/detection", "$lab/training" | Out-Null
 $modules = "__init__.py", "config.json", "data.py", "prepare.py", "train.py", "export.py", "evaluate.py"
@@ -60,7 +60,7 @@ The output shows your new directory and `Image tools ready`. Keep the path in ca
 | Variable | What it points to |
 | --- | --- |
 | `$python` | The absolute path to the Python interpreter with the shared image tools |
-| `$cnn` | The existing [CNN folder](../../../training/games/007_first_light/cnn/) in the repository |
+| `$cnn` | The existing [CNN folder](../../../training/games/007_first_light/hud/) in the repository |
 | `$lab` | The new practice directory where you will write labels, inputs, weights and reports |
 
 Your folder now has this layout.
@@ -87,9 +87,9 @@ build/guide-…/
     onnx_graph.py
 ```
 
-**Why copy these files?** [data.py](../../../training/games/007_first_light/cnn/data.py) sets its data directory to the folder containing that file. Inside the practice directory, `python -m cnn.train` therefore reads the inputs you rebuild there. It writes its output there as well. The original screenshots stay in the repository and can be read by both copies.
+**Why copy these files?** [data.py](../../../training/games/007_first_light/hud/data.py) sets its data directory to the folder containing that file. Inside the practice directory, `python -m cnn.train` therefore reads the inputs you rebuild there. It writes its output there as well. The original screenshots stay in the repository and can be read by both copies.
 
-The long module name `training.games.007_first_light.cnn.prepare` refers to the original package from the repository root. The shorter name `cnn.prepare` refers to the copy when your current directory is `$lab`. Use each command from the folder shown in the examples.
+The long module name `training.games.007_first_light.hud.prepare` refers to the original package from the repository root. The shorter name `cnn.prepare` refers to the copy when your current directory is `$lab`. Use each command from the folder shown in the examples.
 
 ## Resume in a new window
 
@@ -97,12 +97,12 @@ If you close PowerShell, reopen it in the repository root. Replace the example f
 
 ```powershell
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-$cnn = (Resolve-Path "training/games/007_first_light/cnn").Path
+$cnn = (Resolve-Path "training/games/007_first_light/hud").Path
 $lab = (Resolve-Path "build/guide-REPLACE-ME").Path
 ```
 
 If you have already trained a model, repeat the device selection block in [step 5](05-train-and-export.md) to restore `$runner`, `$device` and `$run`. You can then go directly to evaluation.
 
-**Checkpoint.** You should have empty `cnn/csv/` and `cnn/images/` directories under the new practice folder. The original [model](../../../training/games/007_first_light/cnn/model.onnx) and the [game profile](../../../profiles/007_first_light/) are untouched.
+**Checkpoint.** You should have empty `cnn/csv/` and `cnn/images/` directories under the new practice folder. The original [model](../../../training/games/007_first_light/hud/model.onnx) and the [game profile](../../../profiles/007_first_light/) are untouched.
 
 [Next · Gather and label images →](02-gather-and-label.md)

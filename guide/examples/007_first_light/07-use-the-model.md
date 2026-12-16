@@ -10,7 +10,7 @@ The training output is `model.onnx`. DualSenseBridge is the Windows program that
 | --- | --- |
 | `$lab/cnn/model.onnx` | Your practice CPU export |
 | `$lab/experiments/cuda/model.onnx` | Your practice GPU export, if you ran CUDA |
-| [training/games/007_first_light/cnn/model.onnx](../../../training/games/007_first_light/cnn/model.onnx) | The selected CPU-trained reference used for the recorded measurements and local gallery |
+| [training/games/007_first_light/hud/model.onnx](../../../training/games/007_first_light/hud/model.onnx) | The selected CPU-trained reference used for the recorded measurements and local gallery |
 | [training/games/007_first_light/experiments/cuda/model.onnx](../../../training/games/007_first_light/experiments/cuda/model.onnx) | The recorded GPU experiment, kept separate for comparison |
 | [profiles/007_first_light/](../../../profiles/007_first_light/) | The model and profile used by the source application and included by the build script |
 
@@ -27,7 +27,7 @@ No setup capture is needed. The classifier returns one of three preset IDs or no
 
 ## Check the contract between the files
 
-The [training configuration](../../../training/games/007_first_light/cnn/config.json) and the [game profile](../../../profiles/007_first_light/profile.json) must agree on the region and ordered classes. The model stores numbered outputs. The profile supplies their meaning.
+The [training configuration](../../../training/games/007_first_light/hud/config.json) and the [game profile](../../../profiles/007_first_light/profile.json) must agree on the region and ordered classes. The model stores numbered outputs. The profile supplies their meaning.
 
 ```powershell
 $profile = Get-Content profiles/007_first_light/profile.json -Raw | ConvertFrom-Json
@@ -119,6 +119,6 @@ Launch the copied executable in `$lab/portable/` and follow the built-in profile
 | An experiment predicts different names for identical pixels | Compare the three preset IDs in order, the input shape and the region. |
 | A copied model fails to load | Keep the name `model.onnx` beside `profile.json`. Verify its checksum and run the [OpenCV evaluation](06-evaluate.md). |
 
-To change the default in a future release, follow [the maintainer instructions](../../../training/games/007_first_light/cnn/README.md#update-the-version-shipped-from-source). They explain how to refresh the reports, copy a reviewed model into the source profile, run tests and build a new executable.
+To change the default in a future release, follow [the maintainer instructions](../../../training/games/007_first_light/hud/README.md#update-the-version-shipped-from-source). They explain how to refresh the reports, copy a reviewed model into the source profile, run tests and build a new executable.
 
 [Explore the file reference →](files.md) · [Back to the guide](README.md)

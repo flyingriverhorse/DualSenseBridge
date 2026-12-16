@@ -18,7 +18,7 @@ Use the part of the filename before the extension as the sample ID. For example,
 Run from the repository root. This example only reads files.
 
 ```powershell
-$csv = "training/games/007_first_light/cnn/csv"
+$csv = "training/games/007_first_light/hud/csv"
 $sample = Import-Csv "$csv/samples.csv" | Where-Object name -eq "qd03-106.pgm"
 $sample | Format-List
 Import-Csv "$csv/inventory.csv" | Where-Object sha256 -eq $sample.source_sha256
@@ -72,8 +72,8 @@ Start with a local screenshot you can use. Run [prepare](../README.md#make-one-p
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.games.007_first_light.cnn.prepare --audit
-& $python -m pytest -q training/games/007_first_light/cnn/test_data.py
+& $python -m training.games.007_first_light.hud.prepare --audit
+& $python -m pytest -q training/games/007_first_light/hud/test_data.py
 ```
 
 The recorded reports describe a fixed dataset. A changed dataset needs its own evaluation, matching reports and updated counts. The [experiments guide](../../experiments/README.md) explains how to replay the review.

@@ -141,8 +141,17 @@ def test_chase_gallery_uses_the_bundled_model_and_actual_hold_decisions():
     assert (saved["enter"], saved["keep"]) == (result["enter"], result["keep"])
     assert saved["sections"] == result["sections"] and len(result["sections"]) == 9
     assert [row["active"] for row in result["steps"]] == [False, False, True, True, True, False]
+    cold, first, start, hold, miss, end = saved["steps"]
+    assert cold["id"] == hold["id"] and cold["score"] == hold["score"]
+    assert saved["keep"] <= cold["score"] < saved["enter"]
+    assert first["score"] >= saved["enter"] and start["score"] >= saved["enter"]
+    assert miss["score"] < saved["keep"] and miss["lastSeen"] == hold["time"]
+    assert saved["grace"] == result["grace"]
+    assert saved["grace"] - (miss["time"] - miss["lastSeen"]) == pytest.approx(0.5)
+    assert end["time"] - hold["time"] >= saved["grace"]
     for old, new in zip(saved["steps"], result["steps"], strict=True):
         assert old["id"] == new["id"] and old["time"] == new["time"]
         assert old["active"] == new["active"] and old["seen"] == new["seen"]
+        assert old["lastSeen"] == new["lastSeen"]
         assert old["score"] == pytest.approx(new["score"], abs=1e-4)
         assert len(b64decode(old["grid"])) == 96 * 96

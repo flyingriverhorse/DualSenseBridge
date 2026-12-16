@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>007 First Light · HUD icons and chase camera</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="records.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="chase.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M1 29V1H16a14 14 0 0 1 0 28H1Zm7-7h8a7 7 0 0 0 0-14H8ZM33 1h8v28h-8Z"/></svg>DualSenseBridge</div>
+      <a class="micro" href="../../../../../index.html">← All galleries</a>
+    </header>
+    <nav class="modes" aria-label="007 First Light model">
+      <span class="micro">007 First Light</span>
+      <button id="hudMode" aria-pressed="true" aria-controls="hudPanel">HUD icons</button>
+      <button id="chaseMode" aria-pressed="false" aria-controls="chasePanel">Chase camera</button>
+    </nav>
+    <main>
+    <section id="hudPanel">
+      <noscript>Enable JavaScript to inspect the saved model predictions.</noscript>
+      <div class="intro">
+        <div>
+          <p class="flag">Image classification <i></i> CNN</p>
+          <h1>What did the model see?</h1>
+          <p class="lede">Pick a frame to see how the highlighted area becomes an 800-pixel input.</p>
+        </div>
+        <div class="headline-score"><b id="totalScore"></b><span>correct test predictions</span></div>
+      </div>
+      <section class="controls" aria-label="Filter samples">
+        <div id="splits" role="group" aria-label="Dataset split"></div>
+        <div class="filters">
+          <label><span class="sr">Filter by human label</span><select id="group"></select></label>
+          <label class="mistakes"><input id="mistakes" type="checkbox"> Errors only</label>
+        </div>
+      </section>
+      <p id="blank" hidden>No frames match these filters. <button id="reset">Clear filters</button></p>
+      <div id="viewer">
+        <div class="grid">
+          <section class="framePanel">
+            <div class="titlebar"><h2><b>01</b> Original frame</h2><span id="frameId"></span></div>
+            <a id="open" class="scene" target="_blank" rel="noopener" title="Open the full-size screenshot">
+              <img id="scene" alt="Selected gameplay screenshot">
+              <span id="outline" aria-hidden="true"></span>
+            </a>
+            <div class="caption"><a id="source" target="_blank" rel="noopener noreferrer"></a><span id="size"></span></div>
+          </section>
+          <section class="inspector">
+            <div class="titlebar"><h2><b>02</b> Crop and model input</h2></div>
+            <div class="views">
+              <div><div class="preview crop"><img id="detail" alt="Close-up of the selected area"></div><p id="cropInfo"></p></div>
+              <div><div class="preview"><canvas id="grid" width="40" height="20" aria-label="Grayscale pixels from the PGM file"></canvas></div><p><a id="pgm" download>40 × 20 PGM ↓</a></p></div>
+            </div>
+            <p class="note" id="threshold"></p>
+            <div class="titlebar result"><h2><b>03</b> Model prediction</h2><span id="match"></span></div>
+            <dl aria-live="polite">
+              <div><dt>Human label</dt><dd id="label"></dd></div>
+              <div><dt>CNN prediction</dt><dd id="decision"></dd></div>
+            </dl>
+            <div class="meterTitle"><span>Highest preset score</span><span id="confidence"></span></div>
+            <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+            <p class="note" id="rule"></p>
+          </section>
+        </div>
+        <div class="nav">
+          <div class="entry"><h2>Frames</h2><span class="micro" id="position"></span></div>
+          <div class="buttons">
+            <button type="button" id="prev" aria-label="Previous frame" title="Previous frame (←)">←</button>
+            <button type="button" id="next" aria-label="Next frame" title="Next frame (→)">→</button>
+          </div>
+        </div>
+        <div id="strip" role="group" aria-label="Select a frame"></div>
+      </div>
+    <details class="guide">
+      <summary>How to read the results</summary>
+      <p>The game displays an icon in the lower right. The yellow box marks the selected shape.
+        The model sees only the centered 40 × 20 grayscale image. A human assigned each label.</p>
+      <p>Training frames teach the network. Validation frames help select a model. Test frames
+        measure its performance on separate sources. Choose <strong>Test</strong> and
+        <strong>Errors only</strong> to review the mistakes. An orange dot marks each error.</p>
+      <p>Unknown means no trigger preset should activate. The app waits for two consecutive
+        matches before switching. The score above covers a single frame. Test accuracy covers
+        selected crops only, with just one heavy example in the test set.</p>
+      <p>Use the arrow keys to browse. Open the frame for the full screenshot or follow
+        the publisher link below it to see the source. Screenshots belong to their respective owners.</p>
+    </details>
+    <footer><span>Predictions come from the saved ONNX model. The gallery runs offline.</span>
+      <div><a href="../csv/samples.csv" download>Samples CSV ↓</a> <a href="../metrics.json">Results JSON ↗</a></div>
+    </footer>
+    </section>
+    <section id="chasePanel" hidden>
+      <div class="intro">
+        <div>
+          <p class="flag">Driving detection <i></i> Chase camera</p>
+          <h1>When do the triggers switch?</h1>
+          <p class="lede">The score comes from one image. Trigger feedback depends on recent scores. These stills use simulated timing.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <section>
+          <div class="titlebar"><h2><b>01</b> Camera view</h2><span id="driveId"></span></div>
+          <a id="driveOpen" class="scene" target="_blank" rel="noopener" title="Open the full-size screenshot">
+            <img id="driveScene" alt="">
+            <span id="driveBox" aria-hidden="true"></span>
+          </a>
+          <div class="caption"><a id="driveSource" target="_blank" rel="noopener noreferrer"></a><span id="driveSize"></span></div>
+        </section>
+        <section>
+          <div class="titlebar"><h2><b>02</b> This frame</h2><span id="driveModel"></span></div>
+          <div class="driveInput">
+            <canvas id="driveGrid" width="96" height="96" aria-label="96 by 96 grayscale crop before normalization"></canvas>
+            <div>
+              <span class="micro">Chase score</span><strong id="driveScore"></strong>
+              <div class="meter" aria-hidden="true"><div id="driveBar"></div></div>
+              <span id="driveVerdict"></span>
+              <p class="note" id="driveLimits"></p>
+            </div>
+          </div>
+          <p class="note">The model scores the centered 96 × 96 grayscale crop after contrast normalization.</p>
+          <div class="titlebar result"><h2><b>03</b> Trigger feedback</h2><span id="driveTime"></span></div>
+          <div aria-live="polite">
+            <strong id="driveStatus"></strong>
+            <p class="note" id="driveReason"></p>
+            <button type="button" id="driveCompare" hidden></button>
+          </div>
+        </section>
+      </div>
+      <div class="nav">
+        <div class="entry"><h2>Replay</h2><span class="micro" id="drivePosition"></span></div>
+        <div class="buttons">
+          <button type="button" id="drivePrev" aria-label="Previous step">←</button>
+          <button type="button" id="driveNext" aria-label="Next step">→</button>
+        </div>
+      </div>
+      <div id="driveSteps" role="group" aria-label="Select a replay step"></div>
+      <p class="note">This sequence combines stills from different scenes at simulated times. Compare steps 1 and 4 to see why the same frame can produce different feedback.</p>
+      <section class="comparison">
+        <div class="titlebar">
+          <h2>Time with driving feedback</h2>
+          <select id="interval" aria-label="Driving section"></select>
+        </div>
+        <div class="compareRow"><b>007 CNN</b><div><i id="chaseFill"></i></div><span id="chaseResult"></span></div>
+        <div class="compareRow"><b>NanoDet</b><div><i id="nanoFill"></i></div><span id="nanoResult"></span></div>
+        <p class="note">These measurements come from a separate <a id="driveVideo" target="_blank" rel="noopener noreferrer">validation video ↗</a>.
+          Each bar shows the share of selected driving time with the effect active. A drop counts one switch from on to off.
+          Both models can miss turns or activate on foot.</p>
+      </section>
+      <footer><span>Saved OpenCV decisions · No live controller access</span>
+        <a href="../../chase/driving.csv" download>Driving intervals CSV ↓</a>
+      </footer>
+    </section>
+    </main>
+  </div>
+</body>
+</html>

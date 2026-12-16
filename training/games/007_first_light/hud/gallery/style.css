@@ -116,6 +116,11 @@ footer { margin-top:16px; padding:18px 0 24px; border-top:1px solid var(--line);
 .driveInput { display:grid; grid-template-columns:minmax(85px,34%) 1fr; gap:20px; align-items:center }
 .driveInput strong,#driveStatus { display:block; font:normal clamp(25px,2.7vw,39px)/1.2 Georgia,serif }
 #driveStatus.active { color:var(--mint) }
+#driveVerdict { display:block; font-size:14px; font-weight:600; color:var(--gold); margin-top:10px }
+#driveVerdict[data-level="start"] { color:var(--mint) }
+#driveVerdict[data-level="miss"] { color:var(--danger) }
+#driveCompare { color:var(--gold); padding:8px 0 0; font-size:14px; text-align:left }
+#driveCompare:hover { text-decoration:underline }
 #driveGrid { aspect-ratio:1; height:auto }
 #driveBar { height:100%; background:var(--mint) }
 .driveInput .meter:before { content:""; position:absolute; left:var(--keep); inset-block:-4px; width:2px; background:var(--paper,#fff) }

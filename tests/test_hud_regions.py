@@ -103,7 +103,7 @@ def test_model_regions_can_replace_the_legacy_region_and_follow_a_real_crop(tmp_
     pack = Pack(tmp_path / "user", "multi.exe", path)
     assert [r.name for r in pack.hud_areas] == ["Right", "Left"]
     detector = Detector(pack)
-    with Image.open(Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots/qd01-049.jpg") as im:
+    with Image.open(Path(__file__).resolve().parents[1] / "training/games/007_first_light/hud/screenshots/qd01-049.jpg") as im:
         x, y, w, h = bounds((0, 0, *im.size), box)
         crop = im.crop((x, y, x + w, y + h)).convert("RGB")
     blank = Image.new("RGB", crop.size)

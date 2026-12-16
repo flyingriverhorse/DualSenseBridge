@@ -1,6 +1,6 @@
 # 007 First Light · Experiment guide
 
-[007 overview](../README.md) · [Selected CNN and installation](../cnn/README.md) · [Dataset records](../cnn/csv/README.md) · [Sample gallery](../cnn/gallery/index.html)
+[007 overview](../README.md) · [Selected CNN and installation](../hud/README.md) · [Dataset records](../hud/csv/README.md) · [Sample gallery](../hud/gallery/index.html)
 
 Use this folder to see **why the current model was chosen** and to repeat the checks. The desktop app gets its model from the [game profile](../../../../profiles/007_first_light/README.md). Nothing in this folder is loaded while you play.
 
@@ -23,13 +23,13 @@ No training or downloads are needed to open the existing files.
 
 1. Open the [first contact sheet](extraction/v1/cnn-candidates.png). Each tile shows a shape and its frame ID. Compare it with a [second-pass sheet](extraction/v2/v2-pp-0.png).
 2. Open the [color review sheet](extraction/v2/cnn-review-rois.png). The surrounding game interface helps a reviewer decide whether a shape is useful.
-3. Find an ID in [samples.csv](../cnn/csv/samples.csv) or [excluded.csv](../cnn/csv/excluded.csv). An accepted example has a full [screenshot](../cnn/screenshots/) and a matching [PGM input](../cnn/images/).
-4. Open [the gallery](../cnn/gallery/index.html) locally to compare human labels with the saved predictions. Use **Test** and **Errors only** for the four mistakes.
+3. Find an ID in [samples.csv](../hud/csv/samples.csv) or [excluded.csv](../hud/csv/excluded.csv). An accepted example has a full [screenshot](../hud/screenshots/) and a matching [PGM input](../hud/images/).
+4. Open [the gallery](../hud/gallery/index.html) locally to compare human labels with the saved predictions. Use **Test** and **Errors only** for the four mistakes.
 5. Read [comparison.json](comparison.json) to see the validation scores for the two training approaches.
 
 ## Set up the commands
 
-Run the PowerShell examples from the **repository root**. Use Python 3.12. If you already followed the [CNN setup](../cnn/README.md#check-the-data-and-model), reuse that environment and just set `$python`.
+Run the PowerShell examples from the **repository root**. Use Python 3.12. If you already followed the [CNN setup](../hud/README.md#check-the-data-and-model), reuse that environment and just set `$python`.
 
 ```powershell
 py -3.12 -m venv build/cnn
@@ -67,12 +67,12 @@ The first number is the count of correct predictions on 90 original validation i
 | [no_augmentation/](no_augmentation/) | [Control model](no_augmentation/model.onnx) and [training log](no_augmentation/history.json) from a run without changes to the training images. |
 | [cuda/](cuda/) | [GPU-trained model](cuda/model.onnx), [device and training log](cuda/history.json) and [OpenCV evaluation](cuda/metrics.json). |
 | `cuda_no_augmentation/` | Optional output of `train --device cuda --control`. Created only when that combination is run. |
-| [../cnn/](../cnn/README.md) | The shared dataset, selected model and ordinary training commands. |
+| [../hud/](../hud/README.md) | The shared dataset, selected model and ordinary training commands. |
 | [Earlier kernel ridge archive](../../../experiments/kernel_ridge/README.md) | The older experiment with 6 × 4 inputs. It has its own code, data and export. |
 
 ## Collect and check the sources
 
-The first step was to inspect gameplay walkthroughs and interface galleries for screenshots. The collection excluded small previews, repeated covers and unsuitable aspect ratios. The original discovery pass found 2,129 distinct image links in saved guide pages. All 2,015 inventory URLs appeared in that set. Those temporary HTML files are no longer part of the project. Current web pages can change, so the [inventory](../cnn/csv/inventory.csv) and the [per-page counts](../cnn/csv/sources.csv) are the record of what was actually used.
+The first step was to inspect gameplay walkthroughs and interface galleries for screenshots. The collection excluded small previews, repeated covers and unsuitable aspect ratios. The original discovery pass found 2,129 distinct image links in saved guide pages. All 2,015 inventory URLs appeared in that set. Those temporary HTML files are no longer part of the project. Current web pages can change, so the [inventory](../hud/csv/inventory.csv) and the [per-page counts](../hud/csv/sources.csv) are the record of what was actually used.
 
 ### What the collection scripts do
 
@@ -100,9 +100,9 @@ To inspect a guide you saved yourself, replace the example path with the path to
 
 | Folder | Count | When it is needed |
 | --- | ---: | --- |
-| [../cnn/screenshots/](../cnn/screenshots/) | 435 | Accepted originals for the gallery and input audit |
-| [../cnn/review/](../cnn/review/) | 30 | Three ambiguous and 27 near-duplicate candidates for review |
-| `../cnn/raw/` | 1,550 | Optional local cache for full screening replays. Ignored by Git. |
+| [../hud/screenshots/](../hud/screenshots/) | 435 | Accepted originals for the gallery and input audit |
+| [../hud/review/](../hud/review/) | 30 | Three ambiguous and 27 near-duplicate candidates for review |
+| `../hud/raw/` | 1,550 | Optional local cache for full screening replays. Ignored by Git. |
 | [extraction/v1/other/](extraction/v1/other/) | 4 | Additional historical frames from the first pass, outside the final 2,015-frame inventory |
 
 By default `cnn_collect` checks the first two folders. If the optional cache is present, include it with the following command.
@@ -121,7 +121,7 @@ The restore command uses the recorded HTTPS URLs, rejects redirects and checks e
 
 ## Compare the two extractors
 
-An extractor turns part of a screenshot into a mask for a reviewer. The contact sheets are a way to look at many masks at once. The trainer reads individual 40 × 20 PGM files from [../cnn/images/](../cnn/images/).
+An extractor turns part of a screenshot into a mask for a reviewer. The contact sheets are a way to look at many masks at once. The trainer reads individual 40 × 20 PGM files from [../hud/images/](../hud/images/).
 
 ### Why there are two different v1 counts
 
@@ -191,11 +191,11 @@ This optional helper is for an existing directory of original images using the f
 & $python -m training.games.007_first_light.experiments.extraction.export_frames "path/to/flat-cache" build/review/restored
 ```
 
-The default writes 435 files to `restored/screenshots/` and 30 to `restored/review/`. Add `--all` if your cache contains all 2,015 files and you also want `restored/raw/`. The other scripts still read from the standard `../cnn/` folders.
+The default writes 435 files to `restored/screenshots/` and 30 to `restored/review/`. Add `--all` if your cache contains all 2,015 files and you also want `restored/raw/`. The other scripts still read from the standard `../hud/` folders.
 
 ### How 465 candidates became 435 usable examples
 
-Three labels were unclear. For the remaining shapes, the script works through training, validation and test in order. It centers each shape on a 40 × 20 canvas, compares it with previous accepted grids and computes the average absolute pixel difference divided by 255. A result of **0.006 or less** marks a near duplicate. This excluded 27 images. The [exclusion list](../cnn/csv/excluded.csv) records the reason and the matching file where available.
+Three labels were unclear. For the remaining shapes, the script works through training, validation and test in order. It centers each shape on a 40 × 20 canvas, compares it with previous accepted grids and computes the average absolute pixel difference divided by 255. A result of **0.006 or less** marks a near duplicate. This excluded 27 images. The [exclusion list](../hud/csv/excluded.csv) records the reason and the matching file where available.
 
 The split is by publisher. A single publisher never supplies two different splits. Similar artwork can still appear in different guides. This is one reason to treat the measurements as estimates for this particular set of inputs.
 
@@ -207,7 +207,7 @@ Both runs used the same 257 training examples, network, initial weights, samplin
 
 [compare.py](compare.py) loads the saved models in OpenCV. It first scores the original 90 validation images. Then it moves each one a single pixel left, right, up and down. This gives 360 views. The black border keeps the shifts from wrapping any visible pixels around the opposite edge.
 
-| Validation measure | [Unchanged images](no_augmentation/history.json) | [Augmented images](../cnn/history.json) |
+| Validation measure | [Unchanged images](no_augmentation/history.json) | [Augmented images](../hud/history.json) |
 | --- | ---: | ---: |
 | Selected epoch | 15 | 24 |
 | Correct on original inputs | 86/90 | 86/90 |
@@ -218,12 +218,12 @@ Both runs missed the same four original validation examples. The augmented run m
 
 ### Repeat the comparison
 
-To read the two existing exports, just run `experiments.compare`. To rebuild the control first, use the CPU environment from the [CNN guide](../cnn/README.md#train-on-cpu). Skip the install line if CPU PyTorch is already available.
+To read the two existing exports, just run `experiments.compare`. To rebuild the control first, use the CPU environment from the [CNN guide](../hud/README.md#train-on-cpu). Skip the install line if CPU PyTorch is already available.
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m pip install -r training/games/007_first_light/cnn/requirements.txt
-& $python -m training.games.007_first_light.cnn.train --device cpu --control
+& $python -m pip install -r training/games/007_first_light/hud/requirements.txt
+& $python -m training.games.007_first_light.hud.train --device cpu --control
 & $python -m training.games.007_first_light.experiments.compare
 ```
 
@@ -239,7 +239,7 @@ The comparison checks the model hashes in both histories and reads only validati
 
 The second question was whether the same training approach would work on an NVIDIA GPU and still produce a file that the desktop app could load.
 
-| Recorded result | [CPU reference](../cnn/history.json) | [CUDA experiment](cuda/history.json) |
+| Recorded result | [CPU reference](../hud/history.json) | [CUDA experiment](cuda/history.json) |
 | --- | ---: | ---: |
 | PyTorch | 2.15.0+cpu | 2.10.0+cu130 |
 | Device | CPU | NVIDIA GeForce RTX 5070 Ti |
@@ -251,7 +251,7 @@ The second question was whether the same training approach would work on an NVID
 | Correct on the test set | 84/88 | 84/88 |
 | Test macro F1 | 0.851278 | 0.851278 |
 
-The two files have different SHA-256 checksums. Both made the same four test mistakes. Compare the [CPU report](../cnn/metrics.json) with the [CUDA report](cuda/metrics.json). This checks that the exported model works across the two environments. The runs used different PyTorch versions, and no controlled speed comparison was made.
+The two files have different SHA-256 checksums. Both made the same four test mistakes. Compare the [CPU report](../hud/metrics.json) with the [CUDA report](cuda/metrics.json). This checks that the exported model works across the two environments. The runs used different PyTorch versions, and no controlled speed comparison was made.
 
 The original CPU run remains the selected release model. The GPU experiment used the already selected approach. It did not change the test split, class order or confidence threshold. OpenCV can run the GPU-trained ONNX file on a CPU without installing PyTorch.
 
@@ -259,17 +259,17 @@ The original CPU run remains the selected release model. The GPU experiment used
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m training.games.007_first_light.cnn.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx
+& $python -m training.games.007_first_light.hud.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx
 ```
 
 ### Repeat the training on an NVIDIA GPU
 
-First follow [the separate CUDA setup](../cnn/README.md#train-on-an-nvidia-gpu). Then run the following in PowerShell.
+First follow [the separate CUDA setup](../hud/README.md#train-on-an-nvidia-gpu). Then run the following in PowerShell.
 
 ```powershell
 $gpu = "build/cnn-cuda/Scripts/python.exe"
-& $gpu -m training.games.007_first_light.cnn.train --device cuda
-& $gpu -m training.games.007_first_light.cnn.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx --write
+& $gpu -m training.games.007_first_light.hud.train --device cuda
+& $gpu -m training.games.007_first_light.hud.evaluate --model training/games/007_first_light/experiments/cuda/model.onnx --write
 ```
 
 The training command replaces the weights and history under `cuda/`. The evaluation command refreshes `cuda/metrics.json`. The GPU model stays separate from the selected reference and the profile. For an optional GPU control run, combine `--device cuda` with `--control`. That writes to `cuda_no_augmentation/`. The saved `compare.py` comparison always reads the selected model and the CPU control.
@@ -282,19 +282,19 @@ The training command replaces the weights and history under `cuda/`. The evaluat
 | `cnn_collect --restore-raw` | Only missing raw files from the recorded inventory |
 | Review and extraction commands with `--output` | The requested file or folder. Use a fresh location in `build/`. |
 | `export_frames` | Copies original images into the destination you specify |
-| `cnn.train --device cpu` | The selected model and training history under `../cnn/` |
+| `cnn.train --device cpu` | The selected model and training history under `../hud/` |
 | `cnn.train --device cpu --control` | Model and history under `no_augmentation/` |
 | `cnn.train --device cuda` | Model and history under `cuda/` |
 | `experiments.compare --write` | [comparison.json](comparison.json) |
 | `cnn.evaluate --model .../model.onnx --write` | `metrics.json` next to the named model |
 
-If you want to test new weights in the desktop app, follow [Install a model](../cnn/README.md#install-a-model). Keep the profile configuration and the ONNX file together. None of the collection, training or comparison commands switch the live profile on their own.
+If you want to test new weights in the desktop app, follow [Install a model](../hud/README.md#install-a-model). Keep the profile configuration and the ONNX file together. None of the collection, training or comparison commands switch the live profile on their own.
 
 ## Check the records after a change
 
 ```powershell
 $python = "build/cnn/Scripts/python.exe"
-& $python -m pytest -q training/games/007_first_light/cnn/test_data.py training/games/007_first_light/cnn/test_artifacts.py training/games/007_first_light/cnn/test_training.py
+& $python -m pytest -q training/games/007_first_light/hud/test_data.py training/games/007_first_light/hud/test_artifacts.py training/games/007_first_light/hud/test_training.py
 ```
 
 If a check fails, start with the first filename in the message. A source checksum points to changed original bytes. A PGM mismatch points to the extraction step or a changed grid. A stale training history points to weights and a log from different runs. Keep the saved evidence until you know which step changed.

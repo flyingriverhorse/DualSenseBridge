@@ -6,7 +6,7 @@ The training examples come from real gameplay screenshots. A screenshot is the o
 
 ## Trace a real source
 
-The project screened **2,015 unique frames** from 49 pages by eight publishers. The accepted originals include 371 JPGs, 42 WebPs and 22 PNGs. For this exercise, use the copies already in [screenshots/](../../../training/games/007_first_light/cnn/screenshots/).
+The project screened **2,015 unique frames** from 49 pages by eight publishers. The accepted originals include 371 JPGs, 42 WebPs and 22 PNGs. For this exercise, use the copies already in [screenshots/](../../../training/games/007_first_light/hud/screenshots/).
 
 Run this from the repository root after [setup](01-setup.md).
 
@@ -22,14 +22,14 @@ The last line should print `True`. A SHA-256 checksum lets us check whether a fi
 
 The example belongs to [QuestDuo's chapter 3 guide](https://questduo.com/007-first-light/chapter-3-all-the-time-in-the-world-walkthrough/). The `page` field identifies the article and `url` points to the image. Keep both. A publisher may move a file or change its size.
 
-| Decision in [inventory.csv](../../../training/games/007_first_light/cnn/csv/inventory.csv) | Frames | What happened |
+| Decision in [inventory.csv](../../../training/games/007_first_light/hud/csv/inventory.csv) | Frames | What happened |
 | --- | ---: | --- |
 | `no_candidate` | 1,550 | The search found no single usable shape. These frames stay in an optional local cache. |
 | `ambiguous` | 3 | A shape was available, but a reviewer could not confidently label it. |
 | `similar_grid` | 27 | A previously accepted input looked almost identical after resizing. |
 | `kept` | 435 | A reviewed frame has a label, a source and a matching input. |
 
-The initial selection produced 465 candidates. The 30 exclusions remain in [review/](../../../training/games/007_first_light/cnn/review/). The [exclusion table](../../../training/games/007_first_light/cnn/csv/excluded.csv) records the reasons. For example, `qd05-041` closely resembled `qd05-040.pgm`.
+The initial selection produced 465 candidates. The 30 exclusions remain in [review/](../../../training/games/007_first_light/hud/review/). The [exclusion table](../../../training/games/007_first_light/hud/csv/excluded.csv) records the reasons. For example, `qd05-041` closely resembled `qd05-040.pgm`.
 
 ## How to gather images for another run
 
@@ -40,9 +40,9 @@ The initial selection produced 465 candidates. The 30 exclusions remain in [revi
 5. **Remove repeats.** Start by comparing the original file checksums. After preparing inputs, check for nearly identical grids too. Different backgrounds can contain the very same icon.
 6. **Review the source and crop together.** Write down the intended preset before inspecting any model prediction. Set uncertain examples aside for a second review.
 
-The original collection looked for landscape images at least 500 pixels wide, with aspect ratios between 1.42 and 2.65. These were collection choices for this dataset. [prepare.py](../../../training/games/007_first_light/cnn/prepare.py) looks for one usable shape in the configured region.
+The original collection looked for landscape images at least 500 pixels wide, with aspect ratios between 1.42 and 2.65. These were collection choices for this dataset. [prepare.py](../../../training/games/007_first_light/hud/prepare.py) looks for one usable shape in the configured region.
 
-**Private captures.** You can prepare a local screenshot directly in [step 3](03-prepare-images.md). The current [record loader](../../../training/games/007_first_light/cnn/data.py) requires a valid HTTPS address for both `page` and `url`. A private file path will fail that check. Keep private captures local. To train on a private collection, use a separate dataset design with recording IDs and local paths, and adjust the loader, source audit and gallery links together. Do not invent source URLs.
+**Private captures.** You can prepare a local screenshot directly in [step 3](03-prepare-images.md). The current [record loader](../../../training/games/007_first_light/hud/data.py) requires a valid HTTPS address for both `page` and `url`. A private file path will fail that check. Keep private captures local. To train on a private collection, use a separate dataset design with recording IDs and local paths, and adjust the loader, source audit and gallery links together. Do not invent source URLs.
 
 ### How the included collection tools help
 
@@ -70,7 +70,7 @@ The [collection and review guide](../../../training/games/007_first_light/experi
 
 ## Give each input one label
 
-The three preset IDs come from [config.json](../../../training/games/007_first_light/cnn/config.json). The loader adds a fourth choice for rejection. The label describes which feedback group the app should choose.
+The three preset IDs come from [config.json](../../../training/games/007_first_light/hud/config.json). The loader adds a fourth choice for rejection. The label describes which feedback group the app should choose.
 
 | Label | Meaning in the app | Reviewed inputs |
 | --- | --- | ---: |
@@ -81,7 +81,7 @@ The three preset IDs come from [config.json](../../../training/games/007_first_l
 
 **Unknown is a deliberate label.** A clear shape caused by irrelevant text or a background pattern can teach the network to reject it. A missing shape cannot be fed to the network. A reviewer who is unsure should flag the sample as ambiguous for review.
 
-Try the distinction in the local gallery. Compare [qd03-106](../../../training/games/007_first_light/cnn/gallery/index.html#qd03-106), an accepted preset example, with [qd00-021](../../../training/games/007_first_light/cnn/gallery/index.html#qd00-021), an accepted rejection example. The gallery requires the local HTML file and its neighboring folders.
+Try the distinction in the local gallery. Compare [qd03-106](../../../training/games/007_first_light/hud/gallery/index.html#qd03-106), an accepted preset example, with [qd00-021](../../../training/games/007_first_light/hud/gallery/index.html#qd00-021), an accepted rejection example. The gallery requires the local HTML file and its neighboring folders.
 
 ## Save a two-column worksheet
 

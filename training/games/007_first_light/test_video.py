@@ -10,7 +10,8 @@ import pytest
 
 from training.experiments.impacts.train import annotations, read_clip
 
-prepare = import_module("training.games.007_first_light.experiments.video.prepare")
+chase = import_module("training.games.007_first_light.chase.prepare")
+experiment = import_module("training.games.007_first_light.experiments.video.prepare")
 
 
 @pytest.fixture
@@ -36,17 +37,17 @@ def test_one_session_contains_several_contact_types(source: Path) -> None:
     )
     (source / "contacts.csv").write_text(rows)
     output = source / "clips"
-    prepare.contacts(source, output)
+    experiment.contacts(source, output, videos=source / "raw/videos")
     with (output / "labels.csv").open(newline="") as stream:
         fight, miss = csv.DictReader(stream)
     assert annotations(fight) == {150: "landed", 350: "blocked", 700: "received"}
     assert read_clip(output / fight["file"], annotations(fight)).times[-1] == 950
     assert not annotations(miss)
     with pytest.raises(FileExistsError):
-        prepare.contacts(source, output)
+        experiment.contacts(source, output, videos=source / "raw/videos")
     (source / "contacts.csv").write_text(rows.replace("2000,train", "2000,test"))
     with pytest.raises(ValueError, match="single split"):
-        prepare.contacts(source, source / "mixed")
+        experiment.contacts(source, source / "mixed", videos=source / "raw/videos")
 
 
 def test_only_training_intervals_and_reviewed_screenshots(source: Path, monkeypatch) -> None:
@@ -60,10 +61,10 @@ def test_only_training_intervals_and_reviewed_screenshots(source: Path, monkeypa
     images.mkdir()
     for name in ("qd10-068.jpg", "negative.webp"):
         assert cv2.imwrite(str(images / name), np.zeros((90, 160, 3), np.uint8))
-    monkeypatch.setattr(prepare, "SCREENSHOTS", images)
-    monkeypatch.setattr(prepare, "BACKGROUND_STEP_MS", {})
+    monkeypatch.setattr(chase, "SCREENSHOTS", images)
+    monkeypatch.setattr(chase, "BACKGROUND_STEP_MS", {})
     output = source / "driving"
-    prepare.driving(source, output)
+    chase.driving(source, output, videos=source / "raw/videos")
     assert len(list((output / "chase").iterdir())) == 3
     assert len(list((output / "background").iterdir())) == 5
     assert (output / "background/negative.png").is_file()

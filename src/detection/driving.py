@@ -8,6 +8,7 @@ import numpy as np
 
 MIN_SCORE = .38
 KEEP_SCORE = .30
+GRACE_SECONDS = 1.1
 
 
 def in_driving_view(left, top, right, bottom):
@@ -106,7 +107,7 @@ class DrivingState:
         if score >= self.enter_score or (self.active and recent and score >= self.keep_score):
             self.active = self.active or recent
             self.last_seen = now
-        elif not self.active or now - self.last_seen >= 1.1:
+        elif not self.active or now - self.last_seen >= GRACE_SECONDS:
             self.reset()
         if self.active and score < self.keep_score:
             # Retry on the next capture cycle while there is still time to recover.

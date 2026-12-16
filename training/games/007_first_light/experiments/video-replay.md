@@ -1,12 +1,12 @@
 # 007 First Light gameplay replay
 
-The [007 profile](../../../../profiles/007_first_light/profile.json) uses the selected driving classifier by default. NanoDet serves as a fallback. Contact feedback from video remains an offline experiment. See [007 gameplay video files](video/README.md) for the local recordings, training inputs and preparation commands. Git excludes the raw files.
+The [007 profile](../../../../profiles/007_first_light/profile.json) uses the selected driving classifier by default. NanoDet serves as a fallback. Contact feedback from video remains an offline experiment. See the [chase training files](../chase/README.md) and [contact experiment](video/README.md) for local recordings, inputs and preparation commands. Git excludes the raw files.
 
 ## Driving
 
-The [chase compilation](https://www.youtube.com/watch?v=90crz8Gm6X4) supplied the training intervals in [driving.csv](video/driving.csv). The available copy was 720p60. Every 300 ms, the trial took the center square, saved a 128 × 128 JPEG at quality 94 and prepared a 96 × 96 grayscale input. Training included both interval endpoints. The 8,393 views comprised 3,210 chase views, 3,823 other views from the compilation, 396 and 533 views from the first two contact recordings below, and 431 HUD project screenshots. The screenshot set excluded `qd10-068`, `qd10-069`, `qd01-006` and `rk10-020`.
+The [chase compilation](https://www.youtube.com/watch?v=90crz8Gm6X4) supplied the training intervals in [driving.csv](../chase/driving.csv). The available copy was 720p60. Every 300 ms, the trial took the center square, saved a 128 × 128 JPEG at quality 94 and prepared a 96 × 96 grayscale input. Training included both interval endpoints. The 8,393 views comprised 3,210 chase views, 3,823 other views from the compilation, 396 and 533 views from the first two contact recordings below, and 431 HUD project screenshots. The screenshot set excluded `qd10-068`, `qd10-069`, `qd01-006` and `rk10-020`.
 
-The [selected model](video/chase.onnx) used the [driving trainer](../../../experiments/driving/README.md) architecture with seed 704, 36 epochs, AdamW, batches of 64, and CUDA. The original run read cached images in video order. The shared trainer sorts files by name. The bundled profile uses these fields under `detection.driving`.
+The [selected model](../chase/chase.onnx) used the [driving trainer](../../../experiments/driving/README.md) architecture with seed 704, 36 epochs, AdamW, batches of 64, and CUDA. The original run read cached images in video order. The shared trainer sorts files by name. The bundled profile uses these fields under `detection.driving`.
 
 ```json
 {

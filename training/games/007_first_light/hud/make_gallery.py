@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 from PIL import Image
 
-from src.detection.driving import ChaseModel, DrivingState
+from src.detection.driving import ChaseModel, DrivingState, GRACE_SECONDS
 from src.detection.hud_cnn import CnnModel, MIN_CONFIDENCE
 from src.games.feedback import Feedback
 from training.cli_paths import workspace_path
@@ -19,7 +19,7 @@ from training.cli_paths import workspace_path
 from .data import ROOT, UNKNOWN, configuration, read_grid, read_records, Record
 from .evaluate import evaluate
 
-DRIVING_CSV = ROOT.parent / "experiments/video/driving.csv"
+DRIVING_CSV = ROOT.parent / "chase/driving.csv"
 
 
 def original(record: Record) -> Path:
@@ -61,6 +61,7 @@ def chase_replay(records: list[Record]) -> dict:
                 "score": round(score, 7),
                 "active": state.active,
                 "seen": state.last_seen == now,
+                "lastSeen": state.last_seen,
                 "grid": b64encode(model.grayscale(crop).tobytes()).decode("ascii"),
             }
         )
@@ -73,6 +74,7 @@ def chase_replay(records: list[Record]) -> dict:
     return {
         "enter": state.enter_score,
         "keep": state.keep_score,
+        "grace": GRACE_SECONDS,
         "preset": settings.drive_preset,
         "model": settings.drive_model,
         "steps": steps,
@@ -151,7 +153,7 @@ def export_site(destination: Path, *, portal: bool = False) -> None:
     ):
         copyfile(ROOT / asset, destination / asset)
     copyfile(DRIVING_CSV, destination / "csv/driving.csv")
-    html = html.replace("../../experiments/video/driving.csv", "../csv/driving.csv")
+    html = html.replace("../../chase/driving.csv", "../csv/driving.csv")
     for row in read_records(ROOT):
         path = Path("screenshots") / original(row)
         content = (ROOT / path).read_bytes()

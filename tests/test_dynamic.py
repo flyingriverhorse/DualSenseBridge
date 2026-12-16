@@ -214,7 +214,7 @@ def test_car_capture_with_and_without_the_optional_pedal_gate(tmp_path, monkeypa
     training = Path(__file__).resolve().parents[1] / "training/games/007_first_light"
     model = monitor.manager.chase_path
     assert model == pack.shared / "chase.onnx"
-    assert model.read_bytes() == (training / "experiments/video/chase.onnx").read_bytes()
+    assert model.read_bytes() == (training / "chase/chase.onnx").read_bytes()
     state = monitor.manager.driving
     assert (state.enter_score, state.keep_score) == (.995, .65)
     frames = iter(["rk10-020.jpg", "qd10-068.jpg", "qd10-069.jpg"])
@@ -223,7 +223,7 @@ def test_car_capture_with_and_without_the_optional_pedal_gate(tmp_path, monkeypa
     def capture(screen, exe, region=None, *, center=False):
         samples.append(center)
         if center:
-            with Image.open(training / "cnn/screenshots" / next(frames)) as frame:
+            with Image.open(training / "hud/screenshots" / next(frames)) as frame:
                 x = (frame.width - frame.height) // 2
                 return frame.crop((x, 0, x + frame.height, frame.height)).convert("RGB")
         return Image.new("RGB", (416, 416))
@@ -406,7 +406,7 @@ def test_bad_hud_does_not_break_refresh(tmp_path):
 def game_crop(filename, region):
     """Use a real screenshot cropped at the same bounds as the Windows capture."""
     from src.detection.dynamic import bounds
-    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/cnn/screenshots"
+    root = Path(__file__).resolve().parents[1] / "training/games/007_first_light/hud/screenshots"
     with Image.open(root / filename) as frame:
         x, y, w, h = bounds((0, 0, *frame.size), region)
         return frame.crop((x, y, x + w, y + h)).convert("RGB")

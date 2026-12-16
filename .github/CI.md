@@ -20,7 +20,7 @@ When changing the training, CI or lint dependencies, regenerate both locks from 
 ```powershell
 $options = @("--python-version", "3.12", "--universal", "--only-binary", ":all:", "--generate-hashes", "--no-header", "--no-annotate")
 uv pip compile @options requirements/ci.txt -o requirements/ci.lock
-Get-Content training/games/007_first_light/cnn/requirements.txt | Where-Object { $_ -like "torch==*" } | uv pip compile @options --torch-backend cpu requirements/lint.txt - -o requirements/model.lock
+Get-Content training/games/007_first_light/hud/requirements.txt | Where-Object { $_ -like "torch==*" } | uv pip compile @options --torch-backend cpu requirements/lint.txt - -o requirements/model.lock
 ```
 
 ## Local checks

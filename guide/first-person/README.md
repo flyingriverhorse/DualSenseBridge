@@ -84,7 +84,7 @@ Use the [Python 3.12 environment](../hud/01-setup.md#set-up-python-once). Stay i
 
 ```powershell
 $python = (Resolve-Path "build/cnn/Scripts/python.exe").Path
-& $python -m pip install -r training/games/007_first_light/cnn/requirements.txt
+& $python -m pip install -r training/games/007_first_light/hud/requirements.txt
 $projects = Join-Path $HOME "DualSenseBridge-training"
 $project = Join-Path $projects "my_game"
 & $python guide/starter/new_project.py $project --first-person
@@ -92,7 +92,7 @@ $project = Join-Path $projects "my_game"
 
 For a game with a centered selection wheel, append `--radial-menu` to the project creation command. Both the HUD and first-person starters support this option. It enables the [automatic menu check](../radial/README.md#for-game-profile-authors) when packaging.
 
-Pick a fresh folder name for each project. Save a separate run for each training attempt. For an NVIDIA training environment use the [CUDA setup](../../training/games/007_first_light/cnn/README.md#train-on-an-nvidia-gpu), set `$python` to that environment's Python, and use `--device cuda` below.
+Pick a fresh folder name for each project. Save a separate run for each training attempt. For an NVIDIA training environment use the [CUDA setup](../../training/games/007_first_light/hud/README.md#train-on-an-nvidia-gpu), set `$python` to that environment's Python, and use `--device cuda` below.
 
 ### 2. Choose the visible area and feedback
 
