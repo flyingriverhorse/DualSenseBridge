@@ -1,0 +1,139 @@
+* { box-sizing:border-box }
+:root { --ink:#171514; --sheet:#24201e; --line:#423a34; --sub:#c3b9ad; --gold:#efc888; --mint:#b3d9bb; --danger:#ffa88f; --mono:"Cascadia Mono",Consolas,monospace }
+body { margin:0; color:#f4f2e7; background:var(--ink); font:16px/1.45 "Segoe UI Variable","Segoe UI",sans-serif }
+button,select { font:inherit; color:inherit; cursor:pointer }
+button,select { border:0; background:none }
+a { color:inherit; text-decoration:none }
+a:hover { color:var(--gold); text-decoration:underline }
+:focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+.shell { width:min(1320px,93%); margin:auto }
+header,.brand,.intro,.controls,.filters,#modes,.caption,.titlebar,.nav,.buttons,.entry,.meterTitle,footer,footer div { display:flex; align-items:center; justify-content:space-between; gap:1rem }
+header { padding:14px 0; border-bottom:1px solid var(--line) }
+.brand { font-weight:650; letter-spacing:-.3px; gap:.68rem }
+.brand svg { width:31px; fill:var(--gold) }
+.micro,.flag,.titlebar>span,.caption,.views p,.meterTitle,footer { font:12px/1.4 var(--mono); color:var(--sub) }
+.micro strong { color:var(--gold); margin-inline:6px }
+.intro { padding:clamp(18px,2vw,32px) 0 18px }
+.flag { margin:0 0 .4rem; color:var(--gold); text-transform:uppercase; letter-spacing:.14em }
+.flag i { display:inline-block; width:24px; height:1px; margin:0 5px 4px; background:var(--gold) }
+h1 { margin:0; text-wrap:balance; font:normal clamp(38px,4vw,62px)/1.1 Georgia,serif; letter-spacing:-.035em }
+.lede,.note { margin:.6rem 0 0; color:var(--sub); font-size:.94rem }
+.headline-score { display:grid; text-align:right }
+.headline-score b { color:var(--mint); font:normal clamp(28px,3.8vw,52px)/1.12 Georgia,serif; white-space:nowrap }
+.headline-score span { font-size:14px; color:var(--sub) }
+.controls { flex-wrap:wrap; padding:0 0 10px; border-bottom:1px solid var(--line); font-size:14px }
+#modes { gap:18px }
+#modes button { position:relative; padding:10px 0; color:var(--sub); white-space:nowrap }
+#modes button[aria-pressed=true], #modes button:hover { color:var(--gold) }
+#modes button[aria-pressed=true]:after { content:""; position:absolute; inset:auto 0 -11px; height:2px; background:var(--gold) }
+#modes small { margin-left:6px; color:inherit; font:12px var(--mono) }
+select { padding:.42rem .6rem; border:1px solid #574d46; background:var(--sheet); border-radius:4px }
+
+.grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(355px,1fr); gap:clamp(20px,2.4vw,42px); margin:24px 0 6px }
+h2 { font-weight:570; font-size:17px; margin:0; letter-spacing:-.01em }
+h2 b { margin-right:12px; color:var(--gold); font:13px var(--mono) }
+.titlebar { margin-bottom:13px; min-height:25px }
+.scene { width:100%; display:block; position:relative; background:#100e0d; cursor:zoom-in }
+.scene img { display:block; width:100%; height:auto }
+#outline { position:absolute; border:2px solid #ffda7f; box-shadow:0 0 0 1px #14150fb3,0 0 0 100vmax #17151430; pointer-events:none }
+.scene { overflow:hidden }
+.caption { margin-top:10px }
+.caption a { text-decoration:underline; text-underline-offset:3px }
+.views { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:370px }
+.views p { margin:7px 0 0 }
+.preview { width:100%; aspect-ratio:1; position:relative; overflow:hidden; background:#000; border:1px solid var(--line) }
+.preview img { position:absolute; max-width:none }
+#rgb { width:100%; height:100%; image-rendering:pixelated }
+[hidden] { display:none !important }
+.note { font-size:13px; line-height:1.55 }
+.result { border-top:1px solid var(--line); padding-top:14px; margin:14px 0 10px }
+#match { color:var(--mint); font-weight:bold }
+#match.error,.error { color:var(--danger) }
+dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 12px }
+dt { color:var(--sub); font-size:13px }
+dd { font:normal clamp(19px,1.7vw,26px)/1.2 Georgia,serif; margin:4px 0 0 }
+.meter { display:block; position:relative; height:6px; background:#50463d; margin:8px 0 6px }
+#bar { height:100%; background:var(--mint) }
+.meter:after { content:""; position:absolute; left:var(--minimum); top:-4px; bottom:-4px; width:2px; background:var(--gold) }
+.nav { margin:20px 0 10px }
+.buttons { gap:8px }
+.buttons button { border:1px solid var(--line); padding:3px 14px; font-size:20px; border-radius:3px }
+.buttons button:hover,#blank button { color:var(--gold); border-color:var(--gold) }
+#strip { display:flex; overflow-x:auto; gap:9px; padding:4px 0 14px; scrollbar-color:#6d6053 transparent; scrollbar-width:thin }
+#strip button { flex:none; background:#100e0d; border:1px solid var(--line); padding:7px 6px; position:relative }
+#strip button[aria-pressed=true],#strip button:hover { border-color:var(--gold); background:#493e29 }
+#strip button.bad:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--danger); position:absolute; top:5px; right:5px }
+#strip img { width:74px; height:74px; display:block; margin:auto }
+#strip button span { display:block; margin-top:5px; font:10px/1.2 var(--mono); white-space:nowrap; color:var(--sub) }
+footer { margin-top:16px; padding:18px 0 24px; border-top:1px solid var(--line); flex-wrap:wrap }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%) }
+#blank { padding:70px 0; text-align:center }
+@media(max-width:900px) {
+  .grid { grid-template-columns:1fr }
+  .inspector { display:block }
+  .controls { gap:12px }
+  #modes { width:100%; border-bottom:1px solid var(--line); padding-bottom:7px }
+  #modes button[aria-pressed=true]:after { bottom:-8px }
+}
+@media(max-width:560px) {
+  .shell { width:91% }
+  header { gap:6px; flex-wrap:wrap; padding:12px 0 }
+  .brand { font-size:14px }
+  .brand svg { width:22px }
+  header .micro { font-size:10px }
+  .intro { flex-wrap:wrap; gap:6px }
+  .headline-score { display:flex; align-items:baseline; gap:7px }
+  .headline-score b { font-size:21px }
+  .headline-score span { font-size:12px }
+  .lede { font-size:14px }
+  .flag { font-size:10px }
+  #modes { gap:4px; flex-wrap:wrap }
+  #modes button { font-size:13px }
+  #modes small { display:block; margin:2px 0 0; font-size:11px }
+  .filters { width:100%; gap:4px; flex-wrap:wrap; font-size:13px }
+  .titlebar { gap:5px }
+  .titlebar>span { font-size:11px }
+  .caption { flex-wrap:wrap; gap:5px }
+  .views p,.caption { font-size:11px }
+  .views { gap:8px }
+  .nav { gap:4px }
+  .entry { gap:12px }
+  #strip button { padding:5px }
+  #strip img { width:64px; height:64px }
+}
+.guide { margin-top:16px; border-top:1px solid var(--line); padding-top:14px; color:var(--sub); font-size:14px }
+.guide summary { color:var(--gold); cursor:pointer; font-weight:550 }
+.guide p { max-width:76ch; margin:.75rem 0; line-height:1.55 }
+.guide strong { color:#f4f2e7 }
+#active { font:18px var(--mono); color:var(--mint) }
+#steps,.output { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; font-size:14px }
+#steps button { border:1px solid var(--line); padding:7px 0; border-radius:3px }
+#steps button:hover,#steps button[aria-pressed=true] { border-color:var(--gold); color:var(--gold); background:#493e29 }
+.output { grid-template-columns:1fr 1fr; margin-top:12px }
+.output b { color:var(--gold); margin-right:6px; font:16px var(--mono) }
+#replay summary,#closed { color:var(--gold); cursor:pointer; font-size:13px }
+#replay details { margin-top:6px }
+#bytes { display:block; white-space:pre-wrap; font:12px/1.6 var(--mono); margin-top:5px }
+#marker dd { overflow-wrap:anywhere }
+@media(max-width:560px) {
+  #steps { grid-template-columns:1fr 1fr }
+  .output { grid-template-columns:1fr }
+}
+
+
+#reset,#clear { color:var(--gold); padding:4px }
+#variants { display:flex; flex-wrap:wrap; gap:8px; margin-top:17px }
+#variants button { padding:6px 12px; font-size:13px; border:1px solid var(--line); border-radius:3px }
+#variants button:hover,#variants button[aria-pressed=true] { border-color:var(--gold); background:#493e29 }
+#variants button[aria-pressed=true] { color:var(--gold) }
+#strip button.bad:before { box-shadow:0 0 0 2px var(--ink) }
+#strip button:focus-visible { outline-offset:-3px }
+#strip button span + span { color:var(--gold) }
+footer div { flex-wrap:wrap }
+@media(max-width:560px) {
+  #variants { gap:5px }
+  #variants button { padding:5px 7px; font-size:12px }
+  select { padding:.4rem }
+  .titlebar { flex-wrap:wrap }
+  #modes button[aria-pressed=true]:after { bottom:-8px }
+}
