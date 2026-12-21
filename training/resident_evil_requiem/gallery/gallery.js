@@ -124,6 +124,9 @@ function picture(src, alt) {
   image.alt = alt;
   return image;
 }
+for (const preset of new Set(weapons.map(weapon => weapon.preset))) {
+  byId("filter").add(new Option(effects[preset], preset));
+}
 function filterLibrary() {
   const search = byId("search").value.trim().toLowerCase();
   const filter = byId("filter").value;
@@ -131,7 +134,7 @@ function filterLibrary() {
   rows.replaceChildren();
   for (const weapon of weapons) {
     if (!weapon.name.toLowerCase().includes(search)) continue;
-    if (filter !== "all" && (filter === "both") !== Boolean(weapon.tiles.length)) continue;
+    if (filter !== "all" && weapon.preset !== filter) continue;
     const row = rows.insertRow();
     row.insertCell().textContent = weapon.name;
     row.insertCell().append(picture(weapon.input, "Equipped edge map"));

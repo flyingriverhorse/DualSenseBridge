@@ -83,10 +83,8 @@
       <p>Compare the equipped HUD input with the shortcut examples for each firearm. The two readers share the same trigger preset.</p>
       <div class="filters">
         <label>Find a weapon <input id="search" type="search" placeholder="Weapon name"></label>
-        <label>Recognition <select id="filter">
-          <option value="all">All weapons</option>
-          <option value="both">Both readers</option>
-          <option value="hud">HUD only</option>
+        <label>Trigger effect <select id="filter">
+          <option value="all">All effects</option>
         </select></label>
         <output id="count" for="search filter"></output>
       </div>
@@ -94,7 +92,7 @@
         <thead><tr><th>Weapon</th><th>HUD input</th><th>Shortcut</th><th>Trigger effect</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p>Each HUD input is one 40 × 20 edge map from the training set. A dash in the shortcut column means the weapon needs the equipped HUD. Melee weapons and throwables have no dedicated mappings.</p>
+      <p>Each HUD input is one 40 × 20 edge map from the training set. Both readers cover all 18 weapons listed here. Stiri REVO3 A1 has two shortcut examples. Melee weapons and throwables have no dedicated mappings.</p>
     </section>
   </main>
   <footer>

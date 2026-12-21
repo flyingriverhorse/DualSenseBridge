@@ -20,7 +20,7 @@ Open the [weapon library](../../training/resident_evil_requiem/gallery/index.htm
 | Firm pull · `gun_old` | Classic 70, Marksman 1A |
 | Heavy break · `gun_heavy` | 990-TAC, Ghost Grudge, MSBG 500, Redemption, Requiem, RPG-7, W870 Police |
 
-The equipped HUD model has 18 firearm classes. **Matilda IMP** and **Ghost Grudge** currently require the equipped HUD. The other 16 also have shortcut examples. Melee weapons, consumables and throwables have no dedicated effects. These mappings are suggested trigger feels. The app does not simulate the firing cycle of each weapon.
+Both readers cover the same 18 weapons, including Matilda IMP, Ghost Grudge and the RPG-7. The shortcut library has 19 examples because the Stiri has two. Melee weapons, consumables and throwables have no dedicated effects. These mappings are suggested trigger feels. The app does not simulate the firing cycle of each weapon.
 
 ## Display and capture
 

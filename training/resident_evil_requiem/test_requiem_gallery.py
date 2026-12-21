@@ -1,9 +1,11 @@
 """Check the local weapon swap replay against the active desktop profile."""
 
+import csv
 import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from training.resident_evil_requiem import make_gallery as gallery
 
@@ -20,10 +22,34 @@ def test_shortcut_and_equipped_coverage():
     assert data["shortcutRegion"] == profile["detection"]["shortcuts"]["region"]
     rows = data["weapons"]
     assert len(rows) == 18
-    assert {row["name"] for row in rows if not row["tiles"]} == {"Matilda IMP", "Ghost Grudge"}
-    assert sum(len(row["tiles"]) for row in rows) == 17
+    assert all(row["tiles"] for row in rows)
+    samples = profile["detection"]["shortcuts"]["samples"]
+    assert sum(len(row["tiles"]) for row in rows) == len(samples)
+    with (gallery.ROOT / "shortcuts.csv").open(encoding="utf-8-sig", newline="") as stream:
+        references = {(r["name"], r["file"]) for r in csv.DictReader(stream)}
+    assert len(references) == len(samples)
+    assert references == {(s["name"], Path(s["image"]).name) for s in samples}
     assert [{"name": r["name"], "preset": r["preset"]} for r in rows] == profile["hud"]["classes"]
     assert [r["tiles"] for r in rows] == [r["tiles"] for r in gallery.weapons(profile)]
+
+
+@pytest.mark.parametrize(
+    "stem,frames,name,preset",
+    [
+        ("matilda_imp", (39174, 39179), "Matilda IMP", "gun_auto"),
+        ("ghost_grudge", (1751, 1756), "Ghost Grudge", "gun_heavy"),
+    ],
+)
+def test_shortcuts_in_another_recording(tmp_path, stem, frames, name, preset):
+    manager = gallery.session(tmp_path, "shortcut")
+    assert manager.detector is None and manager.shortcuts is not None
+    for frame in frames:
+        with Image.open(gallery.ROOT / "shortcuts/checks" / f"{stem}-{frame}.png") as crop:
+            manager.process(lambda region: crop, frame / 59.94)
+        if frame == frames[0]:
+            assert manager.output().item is None
+    assert manager.output().item == {"name": name, "preset": preset}
+    assert "Down 1" in manager.output().status
 
 
 def test_replay_matches_desktop_and_exports_only_reviewed_frames(tmp_path):

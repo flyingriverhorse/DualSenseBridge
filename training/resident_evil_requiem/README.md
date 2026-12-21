@@ -35,6 +35,12 @@ The shortcut crop begins at (1096, 424) and measures 768 × 432 at 1080p. The re
 
 Samples came from [the shortcut tutorial](https://www.youtube.com/watch?v=A5zCQ2NYb1w&t=29s), [the spider fight](https://www.youtube.com/watch?v=UudfxfcZVe0), [the elite guards fight](https://www.youtube.com/watch?v=NslDpLbzmjc), [the launcher demonstration](https://www.youtube.com/watch?v=w_DE3NU1DhE) and the two weapon comparisons above. The Stiri has two examples. To add an example, use the tile returned by `locate`, obscure the ammunition count and add a name, preset and PNG path under `detection.shortcuts.samples`. The library has no direction labels.
 
+### Checking Matilda IMP and Ghost Grudge
+
+The [Matilda IMP reference](https://www.youtube.com/watch?v=_bOLOYFeTPY&t=241s) comes from Right 1. The [Ghost Grudge reference](https://www.youtube.com/watch?v=desoHovkLGU&t=71s) comes from Left 1. Both equipped icons agreed with the labels. These examples extend the shortcut library without changing the CNN.
+
+The [regression crops](shortcuts/checks/) come from two other recordings at 1920 × 1072. Both weapons appear in Down 1. The [handgun comparison](https://www.youtube.com/watch?v=8bLBUfkk47M&t=653s) supplies frames 39174 and 39179 for Matilda IMP. The [magnum comparison](https://www.youtube.com/watch?v=7U9s2yOqXP0&t=29s) supplies frames 1751 and 1756 for Ghost Grudge. Tests replay each pair with only the shortcut reader enabled.
+
 ## Offline replay
 
 Run the [video checker](replay.py) on a local recording from the repository root. It prints source and weapon changes without opening the desktop app or touching controller settings.
