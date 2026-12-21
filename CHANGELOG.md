@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Added automatic DualSense trigger feedback for Resident Evil Requiem. The app reads the highlighted weapon shortcut and checks the equipped icon beside the ammo count. The effect stays active when the HUD fades.
+- Added a reusable **Shortcut HUD** reader for reassignable slots. Each game supplies its layout and icon library. Players can switch shortcut and equipped HUD recognition on or off independently.
+- Added a Requiem gallery with 42 recorded frames and a library of 18 weapons. Compare the two readers separately or together during a swap.
+
 ## 0.4.1
 
 - Added a chase camera model for 007 First Light. The racing effect can stay active through weaker views and short camera changes. NanoDet remains available as a fallback.

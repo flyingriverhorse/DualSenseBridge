@@ -1,12 +1,12 @@
 # DualSense Bridge
 
-Use a **PS5 DualSense** or **PS4 DualShock 4** on Windows over USB or Bluetooth. Xbox mode lets games use it as an Xbox 360 controller. With a DualSense, the app can also change how **L2 and R2 feel** as you play.
+Use a **PS5 DualSense** or **PS4 DualShock 4** as an Xbox controller on Windows over USB or Bluetooth. Remap buttons, aim with the gyro and use rumble. In supported games, DualSense Bridge reads the screen locally and adjusts **L2 and R2** as you switch weapons or start driving.
 
 [Install](#install) · [See the controls](#use) · [Model galleries](https://flyingriverhorse.github.io/DualSenseBridge/) · [Fix a problem](#troubleshooting) · [Add a game](#other-games)
 
 ## Supported games
 
-Connect a DualSense, open the desktop app and start a supported game. By default, the app selects its profile and turns on Xbox mode when you switch to the game. The **Resident Evil Requiem** preview requires a build from this branch. The v0.4.1 release includes 007 and RDR2.
+Connect a DualSense, open the desktop app and start a supported game. By default, the app selects the game profile and turns on Xbox mode when you switch to the game. **Resident Evil Requiem support starts with [v0.4.2](CHANGELOG.md#042).**
 
 | Game | What the app looks for | What you feel |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ The demo replays a recorded 007 icon with a simulated controller. **Automatic** 
 
 ## Install
 
-1. Open [Releases](https://github.com/flyingriverhorse/DualSenseBridge/releases), download **`DualSenseBridge-Setup.exe`** and run it. Check the version on the release page. The Home screen and game support described here require **v0.4.0** or later.
+1. Open [Releases](https://github.com/flyingriverhorse/DualSenseBridge/releases), download **`DualSenseBridge-Setup.exe`** and run it. Check the version on the release page. The 007 chase camera model requires **v0.4.1** or later. For Resident Evil Requiem, use **v0.4.2** or later.
 2. The setup installs the app and, if they are missing, the two drivers it needs:
    - **[ViGEmBus](https://github.com/nefarius/ViGEmBus)**: creates the virtual Xbox controller (required)
    - **[HidHide](https://github.com/nefarius/HidHide)**: hides the real DualSense while Xbox mode is on (recommended)
@@ -136,17 +136,25 @@ The app sees the highlighted choice. It cannot confirm what the character equipp
 
 ### Resident Evil Requiem
 
-Use your usual weapon shortcuts. The app follows the icon even if you reassign it or cycle between two weapons on the same direction. Leave **Shortcut HUD** and **HUD icons** enabled under **Manage Game Profiles → re9.exe → Automatic feedback**. After switching windows, bring the game to the foreground and make the weapon HUD visible again.
+Leave both readers enabled under **Manage Game Profiles → re9.exe → Automatic feedback**. They look at different parts of the screen.
 
-Open the [weapon swap gallery](training/resident_evil_requiem/gallery/index.html) from a local checkout. Compare **Both** and **HUD only** at 30.50 s to see why the app waits before trusting the equipped icon. See the [weapon list, settings and limitations](profiles/resident_evil_requiem/README.md).
+- **Shortcut HUD** compares the icon inside the white selection frame with saved examples. You can move weapons between slots or cycle between two weapons on the same direction.
+- **HUD icons** uses a CNN to identify the equipped weapon beside the ammo count. It can pick up a change even if the shortcut overlay disappeared between captures.
+
+The equipped icon can briefly show the previous weapon. After a confirmed shortcut, the app waits 650 ms before checking that icon again. The effect stays active when the HUD fades. Switching windows clears the selection. When you return, show the equipped icon or use a shortcut.
+
+Both readers support the same [18 weapons](profiles/resident_evil_requiem/README.md#weapon-coverage), including Matilda IMP, Ghost Grudge and the RPG-7. Melee weapons and throwables have no dedicated effects.
+
+Open the **Weapon swap** replay in the [model galleries](https://flyingriverhorse.github.io/DualSenseBridge/) or [open it locally](training/resident_evil_requiem/gallery/index.html). Compare **Both** and **HUD only** at 30.50 s. The shortcut shows MSBG 500 while the equipped icon still shows Alligator Snapper.
 
 ### Other games
 
-You can [add a game profile](profiles/README.md) with its own model, images and detection areas. The app loads them from the game folder. **Radial menu** and **Held item view** appear automatically when the profile supplies these features. Players can turn individual sources off.
+You can [add a game profile](profiles/README.md) with its own model, images and detection areas. The app loads them from the game folder. **Shortcut HUD**, **Radial menu** and **Held item view** appear automatically when the profile supplies these features. Players can turn individual sources off.
 
 | What you see | Profile source | What happens in play |
 | --- | --- | --- |
 | A small HUD icon, sometimes on the left and sometimes on the right | [HUD icons](profiles/README.md#hud-icons) | All configured locations share one icon library and one vote per frame. |
+| A shortcut panel that briefly highlights an item | [Shortcut HUD](profiles/README.md#shortcut-hud) | The app compares the selected icon with the game's reference images. Slots can be reassigned. |
 | A selection wheel that disappears | [Radial menu](guide/radial/README.md) | The effect stays active while browsing. After closure the profile can use a fresh gameplay match or a stable icon as in [RDR2](guide/examples/red_dead_redemption_2/README.md). |
 | A visible item with no useful icon | [Held item view](guide/first-person/README.md) | The app compares packaged images or runs the game's RGB model. |
 | A chase camera | [Driving detection](profiles/README.md#driving-detection) | Two matching views start driving feedback. A similar camera or parked vehicle can be misleading. |
@@ -231,6 +239,7 @@ Every button can be remapped in the **Controls** tab.
 | Home says **Paused** | The game needs to be in front. **Last match** is the previous result. |
 | 007 shows no match | Wait until the lower-right icon is visible. Check **HUD icons** under **Automatic feedback**. If the captured image is black, try borderless windowed mode. |
 | RDR2 keeps the wrong effect | Open the **Weapons** tab again, hold the red highlight on a single known icon and close the wheel. Check **Radial menu** and **Switch triggers from highlighted wheel icons** under **Automatic feedback**. |
+| Requiem misses a weapon change | Check **Shortcut HUD** and **HUD icons** under **Manage Game Profiles → re9.exe → Automatic feedback**. After returning to the game, use a shortcut or bring up the ammo display. |
 | HD haptics selected but it says "rumble motors" | Over USB, use a **data cable** (Windows only creates the controller's audio device over USB). Over Bluetooth the status should say *HD haptics (Bluetooth, experimental)* once sound is captured. |
 | HD haptics over Bluetooth feel weak, late or nothing | It is experimental: the signal is 3 kHz, 8-bit and shares the Bluetooth link. Use a USB cable for full HD haptics, or *Rumble motors* over Bluetooth. Please report what you feel. |
 | Gyro aims the wrong way | Tick *Invert left / right* or *Invert up / down* in the Gyro tab (and please open an issue so the default can be fixed). |
@@ -269,7 +278,7 @@ Run these commands as administrator for diagnostics or a fixed base profile. Use
 - **Auto-build while developing:** start `scripts\dev_watch.bat` (as administrator) and leave it open. Creating an empty file named `.rebuild` in the project folder closes the app, rebuilds `dist\DualSenseBridge.exe` and starts it again (`build_log.txt`, `build_status.txt`). An empty `.rundiag` runs `scripts\diag.py` and writes `diag_out.txt`.
 - **Tests:** `scripts\test.bat` (or `python -m pytest tests`). Tests use simulated `hid` and `vgamepad` devices. Windows also runs the Tk interface tests. They cover the USB / Bluetooth report parsing, output reports and CRC, trigger effects, every profile, mapping, deadzones, gyro, Bluetooth haptics and the engine loop with a scripted controller. GitHub Actions runs them on pull requests and pushes to `main`. Release builds also run the desktop tests.
 - README images: `scripts\screenshots.py` (run with the project's Python) re-creates `docs/screenshot-*.png` and `docs/demo.gif` from the real window with demo values.
-- Releases: bump `src/version.py`, update `CHANGELOG.md`, push, and push a tag `vX.Y.Z`. GitHub Actions builds the exe, the installer and the portable zip.
+- For releases, update `src/version.py`, the local installer version in `installer/DualSenseBridge.iss` and `CHANGELOG.md`. Pushing the matching `vX.Y.Z` tag starts the Windows release workflow.
 
 ## Project layout
 
