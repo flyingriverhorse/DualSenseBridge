@@ -9,6 +9,7 @@ import torch
 from torch import nn
 
 from src.detection.hud_cnn import HEIGHT, WIDTH
+from training.cli_paths import workspace_path
 from training.onnx_graph import classifier_graph
 
 
@@ -55,9 +56,17 @@ def train(data: Path, output: Path, epochs: int = 24) -> None:
     onnx.save(graph, output / "model.onnx")
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--data", type=Path, default=Path(__file__).with_name("review.npz"))
-    args = parser.parse_args()
-    train(args.data, args.output)
+    parser.add_argument("output")
+    parser.add_argument("--data", default=str(Path(__file__).with_name("review.npz")))
+    args = parser.parse_args(argv)
+    output = workspace_path(parser, args.output)
+    data = workspace_path(parser, args.data)
+    if output.exists():
+        parser.error("Choose a new directory for the trained model.")
+    train(data, output)
+
+
+if __name__ == "__main__":
+    main()
