@@ -193,8 +193,6 @@ class DetectionManager:
     def _shortcut(self, frame, now):
         """Give a new selection time to replace the old equipped icon."""
         reading = self.shortcuts.update(frame)
-        if frame is None and not self.detector:
-            self.retained = None
         if not reading:
             return
         item = reading.choice.item() if reading.choice else None
@@ -243,7 +241,8 @@ class DetectionManager:
         if not item or self.detector.previous != item:
             self.pending_hud = None
             return None
-        if self.retained and self.retained[0] and self.retained[0] != item:
+        # A confirmed unknown shortcut retains the base profile through the same delay.
+        if self.retained and self.retained[0] != item:
             if not self.pending_hud or self.pending_hud[0] != item:
                 self.pending_hud = item, now
             if now - self.pending_hud[1] < .45:

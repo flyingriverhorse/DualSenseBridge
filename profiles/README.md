@@ -108,7 +108,9 @@ flowchart TD
     P --> O
 ```
 
-An icon or example needs two consecutive matches. If both sources disagree, a game using wheel detection favors the held item because the HUD can lag behind a change. With wheel detection off, the HUD takes priority. A short gap of up to one second allows for animation.
+An icon or example needs two consecutive matches. A confirmed shortcut takes priority for 650 ms while the game equips the item. With `hud.keep_last` enabled, a conflicting equipped icon must then remain stable for another 450 ms after confirmation. This delay also applies when an unknown shortcut resets the effect to the base profile.
+
+When choosing between the held item view and the equipped HUD, wheel profiles favor the held item because the HUD can lag behind a change. Other profiles favor the equipped HUD. A short gap of up to one second allows for animation.
 
 The worker waits about 150 ms between capture cycles, or 80 ms with an active wheel or shortcut detector, plus processing time. Switching windows pauses recognition and clears temporary selections. Disconnecting or leaving Xbox mode also stops the override.
 

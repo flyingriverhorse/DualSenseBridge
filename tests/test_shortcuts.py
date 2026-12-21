@@ -101,7 +101,10 @@ def test_live_changes_survive_closure_but_not_unknown_items_or_focus_loss(pack):
     manager.reset()
     assert step(first) is None
     assert step(first) == "gun_heavy"
-    assert step(None) is None
+    # A failed crop interrupts confirmation. Focus loss separately resets the manager.
+    assert step(None) == "gun_heavy"
+    assert step(second) == "gun_heavy"
+    manager.reset()
     assert step(first) is None
 
 
@@ -164,6 +167,28 @@ def test_shortcuts_win_during_swap_then_equipped_icon_can_correct_them(pack):
         assert step(now, closed, "hidden") == "Gal"
     manager.reset()
     assert step(61., closed, "hidden") is None
+
+
+def test_unknown_shortcut_does_not_restore_stale_equipped_icon(pack):
+    manager = DetectionManager(pack)
+    closed = Image.new("RGB", (768, 432))
+    unknown = overlay(pack, None, "Left")
+
+    def step(now, shortcut, icon):
+        manager.process(lambda region: shortcut if region == pack.feedback.shortcuts.region
+                        else equipped(icon), now)
+        return manager.output().item
+
+    assert step(0, closed, "handgun") is None
+    assert step(.08, closed, "handgun")["name"] == "Alligator Snapper"
+    step(.16, unknown, "handgun")
+    assert step(.24, unknown, "handgun") is None
+    for now in (.92, 1., 1.24):
+        assert step(now, closed, "handgun") is None
+    assert step(1.32, closed, "hidden") is None
+    assert step(1.40, closed, "gal") is None
+    assert step(1.48, closed, "gal") is None
+    assert step(2., closed, "gal")["name"] == "Gal"
 
 
 def test_equipped_icon_works_independently_of_shortcuts(pack):

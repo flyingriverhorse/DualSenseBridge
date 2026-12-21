@@ -19,9 +19,17 @@ def test_equipped_weapon_outputs():
     with np.load(ROOT / "review.npz", allow_pickle=False) as samples:
         assert samples["names"].tolist() == [c["name"] for c in classes]
         labels, grids = samples["labels"], samples["grids"]
+    assert set(labels) == set(range(len(classes) + 1))
     for index, expected in enumerate([*classes, None]):
-        assert any(
-            result == expected and (result is None or score >= hud["confidence"])
-            for grid in grids[labels == index]
-            for result, score in [model.classify(grid)]
-        )
+        samples = grids[labels == index]
+        hits = 0
+        for grid in samples:
+            result, score = model.classify(grid)
+            accepted = result if score >= hud["confidence"] else None
+            # Every rejection sample must stay neutral. A missed weapon may never select another.
+            assert accepted is None or accepted == expected
+            hits += int(accepted == expected)
+        if expected is not None:
+            # Regression floors for these calibration crops at 0.99 confidence.
+            minimum = 0.70 if expected["name"] == "B934" else 0.90
+            assert hits / len(samples) >= minimum, (expected["name"], hits, len(samples))
