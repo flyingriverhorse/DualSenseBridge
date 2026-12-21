@@ -78,6 +78,41 @@ def test_new_game_profile_drives_both_triggers_without_game_code(tab, monkeypatc
         previous = tab.effects[sample.preset]
 
 
+def test_shortcuts_apply_both_triggers_without_opening_a_wheel(tab, monkeypatch):
+    from test_shortcuts import overlay
+    from PIL import Image
+
+    exe = "re9.exe"
+    tab.open_game(exe)
+    assert tab.options.shortcuts.get() and not tab.options.radial.get()
+    assert tab.options.shortcuts_check.grid_info()
+    assert not tab.options.radial_check.grid_info()
+    monkeypatch.setattr("src.ui.dynamic_tab.foreground_exe", lambda: exe)
+    if not tab.enabled.get():
+        tab.switch.invoke()
+    tab.tick(exe, True)
+    frames = iter([overlay(tab.pack_data, "shotgun")] * 2 +
+                  [overlay(tab.pack_data, "gal", slot=2)] * 2 + [Image.new("RGB", (768, 432))])
+    def capture(screen, exe, region, **kwargs):
+        if tuple(region) == tab.pack_data.feedback.shortcuts.region:
+            return next(frames)
+        return Image.new("RGB", (248, 200))
+
+    monkeypatch.setattr("src.detection.hud_capture.grab_game", capture)
+    for i, preset in enumerate([None, "gun_heavy", "gun_heavy", "gun_auto", "gun_auto"]):
+        tab.monitor.sample(None, i * .08)
+        tab.tick(exe, True)
+        assert tab.engine._item == (tab.effects[preset] if preset else None)
+    assert "Gal" in tab.live.get()
+    tab.options.shortcuts_check.invoke()
+    assert tab.enabled.get() and not tab.options.shortcuts.get()
+    tab.options.hud_check.invoke()
+    assert not tab.enabled.get() and not tab.monitor
+    tab.open_game("rdr2.exe")
+    assert not tab.options.shortcuts_check.grid_info()
+    assert tab.options.radial_check.grid_info()
+
+
 def test_rdr2_last_position_after_focus_loss(tab, monkeypatch):
     """Replay the profile without a game, screen access or a connected controller."""
     from pathlib import Path

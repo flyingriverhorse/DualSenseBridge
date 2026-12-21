@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from src.controller.mapping import XBOX
-from src.games.vision import Equipment, RadialMenu, model_name, number, read_areas
+from src.games.vision import Equipment, RadialMenu, ShortcutHUD, model_name, number, read_areas
 
 # The two extra bits exist only in the match mask. The gamepad report is never changed.
 LT, RT = 1 << 16, 1 << 17
@@ -80,6 +80,7 @@ class Feedback:
     hud_regions: tuple = ()
     radial: RadialMenu = RadialMenu()
     equipment: Equipment = Equipment()
+    shortcuts: ShortcutHUD = ShortcutHUD()
 
     @classmethod
     def from_game(cls, profile):
@@ -134,6 +135,8 @@ class Feedback:
             hud=_flag(icons, "enabled", self.hud),
             hud_regions=read_areas(icons["regions"]) if "regions" in icons else self.hud_regions,
             radial=self.radial.override(detection["radial"]) if "radial" in detection else self.radial,
+            shortcuts=(self.shortcuts.override(detection["shortcuts"])
+                       if "shortcuts" in detection else self.shortcuts),
             equipment=(self.equipment.override(detection["equipment"])
                        if "equipment" in detection else self.equipment),
         )
@@ -153,6 +156,7 @@ class Feedback:
                         "enter_threshold": self.drive_enter, "keep_threshold": self.drive_keep},
             "hud": {"enabled": self.hud, "regions": [a.as_dict() for a in self.hud_regions]},
             "radial": self.radial.as_dict(),
+            "shortcuts": self.shortcuts.as_dict(),
             "equipment": self.equipment.as_dict(),
         }
 
@@ -161,6 +165,7 @@ class Feedback:
         """Names of visual crops retained by the current settings, including disabled sources."""
         names = {s.image for s in self.equipment.samples}
         names.update(s.image for s in self.radial.samples)
+        names.update(s.image for s in self.shortcuts.samples)
         if self.radial.reference:
             names.add(self.radial.reference)
         return names
@@ -172,6 +177,8 @@ class Feedback:
             names.extend(c.preset for c in self.equipment.classes + self.equipment.samples)
         if self.radial.enabled and self.radial.icons:
             names.extend(s.preset for s in self.radial.samples)
+        if self.shortcuts.enabled:
+            names.extend(s.preset for s in self.shortcuts.samples)
         if self.controller:
             names.extend(p for _, press, hold in self.bindings for p in (press, hold))
         for name in names:

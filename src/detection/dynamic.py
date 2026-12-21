@@ -15,7 +15,7 @@ from PIL import Image
 
 from src.games.feedback import Feedback
 from src.games.first_light_007 import legacy_mask
-from src.games.vision import Area, model_name, rectangle, visual_name
+from src.games.vision import Area, flag, hud_extractor, model_name, number, rectangle, visual_name
 from src.detection.hud_cnn import CnnModel, candidate
 from src.detection.hud_model import HudModel
 from src.detection.stability import StableMatch
@@ -75,6 +75,10 @@ class Pack:
             classifier = self.hud.get("classifier", "kernel_ridge")
             if classifier not in ("kernel_ridge", "cnn"):
                 raise ValueError("Unsupported HUD classifier.")
+            if "extractor" in self.hud:
+                hud_extractor(self.hud["extractor"])
+            flag(self.hud.get("keep_last", False))
+            number(self.hud.get("confidence", .8), .8, 1, "HUD confidence")
             classes = self.hud.get("classes")
             if classifier == "cnn" and not classes:
                 raise ValueError("CNN requires ordered HUD classes.")
@@ -82,7 +86,8 @@ class Pack:
                 if (not isinstance(classes, list) or len(classes) < 2
                         or not all(isinstance(item, dict) and isinstance(item.get("name"), str)
                                    and isinstance(item.get("preset"), str) for item in classes)
-                        or len({item["preset"] for item in classes}) != len(classes)):
+                        or len({item["name"] if classifier == "cnn" else item["preset"]
+                                for item in classes}) != len(classes)):
                     raise ValueError("Invalid HUD classes.")
             if not isinstance(self.hud.get("shapes", []), list):
                 raise ValueError("Invalid HUD shapes.")
@@ -136,9 +141,9 @@ class Pack:
 
     @property
     def needs_capture(self):
-        """Only wheels with an explicit marker reader can monitor a selection alone."""
+        """Check for visual sources that can run independently."""
         return (self.uses_icons or self.feedback.driving or self.feedback.equipment.enabled
-                or self.feedback.radial.tracks_marker)
+                or self.feedback.radial.tracks_marker or self.feedback.shortcuts.enabled)
 
     @property
     def can_switch(self):
@@ -148,7 +153,8 @@ class Pack:
     def marker_only(self):
         """A position is useful for previewing a menu but cannot select a trigger effect."""
         return (self.feedback.radial.tracks_marker and not self.feedback.radial.icons and not self.uses_icons
-                and not (self.feedback.controller or self.feedback.driving or self.feedback.equipment.enabled))
+                and not (self.feedback.controller or self.feedback.driving or self.feedback.equipment.enabled
+                         or self.feedback.shortcuts.enabled))
 
     def item_presets(self):
         """Offer the game’s existing effect labels for optional personal HUD corrections."""
@@ -160,7 +166,7 @@ class Pack:
             choices[label.name] = label.preset
         for item in self.items:
             choices[item["name"]] = item["preset"]
-        for sample in view.samples + self.feedback.radial.samples:
+        for sample in view.samples + self.feedback.radial.samples + self.feedback.shortcuts.samples:
             choices[sample.name] = sample.preset
         return choices
 
@@ -246,7 +252,7 @@ class Pack:
             for name in ("model", "enter_threshold", "keep_threshold"):
                 if options["driving"][name] == defaults[name]:
                     del options["driving"][name]
-            for key in ("equipment", "radial"):
+            for key in ("equipment", "radial", "shortcuts"):
                 selected, default = getattr(self.feedback, key), getattr(self.defaults, key)
                 if selected == default:
                     del options[key]
@@ -289,6 +295,9 @@ def hud_icon(image, hud=None):
     """Find a bright HUD glyph independently of the changing background and counters."""
     pixels = np.asarray(image.convert("RGB"))
     if hud and hud.get("classifier") == "cnn":
+        if "extractor" in hud:
+            icon = hud_extractor(hud["extractor"])(pixels)
+            return Image.fromarray(icon) if icon is not None else None
         component = candidate(pixels)
         return Image.fromarray(component.mask) if component else None
     mask = legacy_mask(pixels)
@@ -362,7 +371,8 @@ class Detector(StableMatch):
             if self.hud:
                 if self.model is not None:
                     try:
-                        return self.model.predict(image)
+                        item, score = self.model.predict(image)
+                        return (None if score < self.hud.get("confidence", 0) else item), score
                     except (cv2.error, ValueError):
                         self.model = None
                         self.model_error = " · HUD model unavailable"

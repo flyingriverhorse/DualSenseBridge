@@ -16,6 +16,7 @@ To preview the export offline, run `build/cnn/Scripts/python.exe -m training.mak
 | --- | --- | --- |
 | [007 First Light](007_first_light/README.md) | Active HUD icon | [CNN guide](007_first_light/hud/README.md) · [Screenshots](007_first_light/hud/screenshots/) |
 | [007 First Light](007_first_light/README.md) | Chase camera | [Driving guide](../guide/examples/007_first_light/chase.md) · [Training and recordings](007_first_light/chase/README.md) |
+| [Resident Evil Requiem](resident_evil_requiem/README.md) | Equipped weapon and shortcut icons | [CNN training](resident_evil_requiem/hud/train.py) · [Profile](../profiles/resident_evil_requiem/README.md) |
 | [Red Dead Redemption 2](red_dead_redemption_2/README.md) | Wheel visibility, marker direction and icon feedback | [CNN guide](red_dead_redemption_2/README.md) · [Wheel replay](red_dead_redemption_2/gallery/index.html) · [Screenshots](red_dead_redemption_2/screenshots/) |
 
 ## Train a model for your own game

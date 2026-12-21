@@ -12,6 +12,7 @@ from src.detection.driving import CarDetector, ChaseModel, DrivingState
 from src.detection.dynamic import Detector
 from src.detection.equipment import EquipmentDetector
 from src.detection.radial import RadialDetector
+from src.detection.shortcuts import ShortcutDetector
 from src.detection.stability import MATCH_GRACE_SECONDS
 
 
@@ -33,7 +34,7 @@ class DetectionManager:
     def __init__(self, pack):
         self.settings = pack.feedback
         self.hud_areas = pack.hud_areas
-        self.detector = self.wheel = self.equipment = None
+        self.detector = self.wheel = self.equipment = self.shortcuts = None
         self.errors = []
         if pack.uses_icons:
             try:
@@ -46,8 +47,14 @@ class DetectionManager:
             except (OSError, ValueError, cv2.error):
                 self.errors.append("HUD unavailable (check saved icons)")
         self.idle = pack.hud.get("idle") if self.detector and pack.hud else None
+        self.keep_hud = bool(pack.hud and pack.hud.get("keep_last") is True)
         if self.settings.equipment.enabled:
             self.equipment = EquipmentDetector(pack)
+        if self.settings.shortcuts.enabled:
+            try:
+                self.shortcuts = ShortcutDetector(pack)
+            except (OSError, ValueError, cv2.error):
+                self.errors.append("Shortcut HUD unavailable (check saved icons)")
         if self.settings.radial.enabled:
             if (self.settings.radial.tracks_marker or self.detector
                     or (self.equipment and self.equipment.available)):
@@ -77,7 +84,7 @@ class DetectionManager:
 
     @property
     def available(self):
-        return bool(self.detector or (self.equipment and self.equipment.available)
+        return bool(self.detector or self.shortcuts or (self.equipment and self.equipment.available)
                     or (self.wheel and self.settings.radial.tracks_marker)
                     or (self.settings.driving and not self.driving_error))
 
@@ -94,11 +101,14 @@ class DetectionManager:
 
     def reset(self):
         """Require fresh observations when the game regains focus."""
-        for source in (self.detector, self.wheel, self.equipment, self.driving):
+        for source in (self.detector, self.wheel, self.equipment, self.shortcuts, self.driving):
             if source:
                 source.reset()
         self.capture_errors = ()
         self.hold_until = 0.
+        self.hud_after = 0.
+        self.retained = None
+        self.pending_hud = None
         self.wheel_selection = None
         self.wheel_item = None
         self.saw_highlight = False
@@ -125,11 +135,12 @@ class DetectionManager:
         if reading.visible:
             self.match_score = None
             if not was_open:
+                self.retained = None
                 self.wheel_selection = None
                 self.saw_highlight = False
                 self.last_wheel = ""
                 # A pre-menu frame must never confirm a post-menu match.
-                for source in (self.detector, self.equipment):
+                for source in (self.detector, self.equipment, self.shortcuts):
                     if source:
                         source.reset()
             if reading.highlight:
@@ -179,21 +190,47 @@ class DetectionManager:
             self.hold_until = 0.
             self.last_match = " · Last match: Driving"
 
+    def _shortcut(self, frame, now):
+        """Give a new selection time to replace the old equipped icon."""
+        reading = self.shortcuts.update(frame)
+        if frame is None and not self.detector:
+            self.retained = None
+        if not reading:
+            return
+        item = reading.choice.item() if reading.choice else None
+        label = f"{item['name']} · {item['preset']}" if item else "Unknown icon · base profile"
+        self.retained = (item, f"Shortcut HUD · {reading.position} · {label}", reading.score)
+        self.pending_hud = None
+        if item:
+            self.last_match = f" · Last match: {label}"
+        if self.detector:
+            # The old icon persists for about half a second during the swap.
+            self.detector.reset()
+            self.hud_after = now + .65
+
     def process(self, grab, now, pedal=False):
         """Read only enabled regions. An open menu hides the scene and all item icons."""
         if self.wheel and not self.driving.active:
             region = self.settings.radial.region
             if self._menu(grab(region) if region else grab(center=True), now):
                 return
+        if self.shortcuts and not self.driving.active:
+            self._shortcut(grab(self.settings.shortcuts.region), now)
         frames = []
-        if self.detector:
+        if self.detector and now >= self.hud_after:
             for area in self.hud_areas:
                 frame = grab(area.region)
                 if frame is not None:
                     frames.append((area.name, frame))
             if not frames:
                 self.detector.reset()
+                self.pending_hud = None
         self._drive(grab, now, pedal)
+        if self.driving.active:
+            self.retained = None
+            self.pending_hud = None
+            if self.shortcuts:
+                self.shortcuts.reset()
         view = None
         if self.equipment and self.equipment.available and not self.driving.active:
             view = grab(self.settings.equipment.region)
@@ -201,12 +238,28 @@ class DetectionManager:
                 self.equipment.reset()
         self._choose(frames, view, now)
 
+    def _confirm_hud(self, item, score, now):
+        """A conflicting icon must persist beyond a brief equip animation or visual glitch."""
+        if not item or self.detector.previous != item:
+            self.pending_hud = None
+            return None
+        if self.retained and self.retained[0] and self.retained[0] != item:
+            if not self.pending_hud or self.pending_hud[0] != item:
+                self.pending_hud = item, now
+            if now - self.pending_hud[1] < .45:
+                return None
+        self.pending_hud = None
+        self.retained = (item, f"Last HUD icon · {item['name']} · {item['preset']}", score)
+        return item
+
     def _choose(self, frames, view, now):
         """A gameplay match takes precedence over a provisional wheel choice."""
         item, status = None, "Base profile"
         self.match_score = None
         if self.detector and frames:
             item, score = self.detector.update_regions(frames, now)
+            if self.keep_hud and not self.driving.active:
+                item = self._confirm_hud(item, score, now)
             # A grace-period result can still refer to the previous item.
             if item and self.detector.previous == item:
                 self.match_score = score
@@ -227,6 +280,8 @@ class DetectionManager:
             self.hold_until = 0.
             if not self.driving.active:
                 self.last_match = f" · Last match: {item['name']} · {item['preset']}"
+        elif self.retained:
+            item, status, self.match_score = self.retained
         elif self.wheel_item and not self.driving.active:
             item = self.wheel_item
             status = f"Wheel icon · {item['preset']}"
@@ -240,6 +295,8 @@ class DetectionManager:
         elif self.wheel and self.settings.radial.tracks_marker and not (self.detector or self.equipment):
             status = ("No stable wheel icon · base profile" if self.wheel_selection and self.settings.radial.icons
                       else "Watching for the wheel marker")
+        elif self.shortcuts and not frames and view is None:
+            status = "Watching for the shortcut HUD"
         self.result = (item, status + (" · " + self.driving_error if self.driving_error else ""))
 
     def observe(self, frame, now):

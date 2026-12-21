@@ -6,12 +6,13 @@ Use a **PS5 DualSense** or **PS4 DualShock 4** on Windows over USB or Bluetooth.
 
 ## Supported games
 
-**DualSense Bridge v0.4.1** includes automatic adaptive triggers for two games. Connect a DualSense, open the desktop app and start either game below. By default, the app selects the profile and turns on Xbox mode when you switch to the game. No setup screenshots or model training required.
+Connect a DualSense, open the desktop app and start a supported game. By default, the app selects its profile and turns on Xbox mode when you switch to the game. The **Resident Evil Requiem** preview requires a build from this branch. The v0.4.1 release includes 007 and RDR2.
 
 | Game | What the app looks for | What you feel |
 | --- | --- | --- |
 | [**007 First Light**](#007-first-light) | The active item icon in the lower-right corner, or the camera following your car | The triggers can give a light click, a rapid vibration or a heavier pull. In chase view, L2 gets firmer as you brake and R2 feels like a light spring. |
 | [**Red Dead Redemption 2**](#red-dead-redemption-2) | The icon under the red highlight on the **Weapons** wheel | The current effect stays in place while you browse. Close the wheel on a recognized icon to switch effects. For example, the bow makes R2 progressively harder to pull. |
+| [**Resident Evil Requiem**](#resident-evil-requiem) | The white shortcut frame and the equipped weapon beside the ammo count | Changing weapons changes the trigger effect. It stays active when the display fades. |
 
 **Playing another game?** Both controllers support analog triggers, rumble, button remapping and gyro aiming in games that accept Xbox controllers. DualSense users can also [save a custom trigger feel](#create-a-personal-effect) for any game.
 
@@ -21,6 +22,7 @@ Each game includes a small **CNN** (convolutional neural network), a model that 
 
 - In **007**, the CNN looks at the shape of the on-screen icon and picks a trigger effect. A separate model recognizes the driving view.
 - In **RDR2**, the CNN checks whether the wheel is open. The app then follows the red highlight and compares the selected icon with saved examples.
+- In **Requiem**, the app reads the highlighted shortcut and uses a CNN to check the weapon in the lower-right corner.
 
 Recognition runs **on your PC**. The app checks selected areas of the game while it is in front. It keeps those frames in memory and does not upload them. The [Capture button](#capture-and-privacy) is for teaching the app a new icon.
 
@@ -131,6 +133,12 @@ The [RDR2 profile](profiles/red_dead_redemption_2/README.md) follows `rdr2.exe`.
 **The icon matters.** The paired arrows at the top mean **Dual Wield**. They mark a mode and give no item effect. A single icon in the same position can select an effect. [Compare the screenshots](guide/examples/red_dead_redemption_2/README.md#2-compare-two-positions).
 
 The app sees the highlighted choice. It cannot confirm what the character equipped. Cancelling the wheel can still change the effect, and switching items outside the wheel can leave the previous effect active. Reopen the wheel to make a fresh selection.
+
+### Resident Evil Requiem
+
+Use your usual weapon shortcuts. The app follows the icon even if you reassign it or cycle between two weapons on the same direction. Leave **Shortcut HUD** and **HUD icons** enabled under **Manage Game Profiles → re9.exe → Automatic feedback**. After switching windows, bring the game to the foreground and make the weapon HUD visible again.
+
+See the [weapon list, settings and limitations](profiles/resident_evil_requiem/README.md).
 
 ### Other games
 
