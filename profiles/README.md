@@ -59,6 +59,8 @@ Use [Resident Evil Requiem](resident_evil_requiem/README.md) as an example of a 
 
 For games with a second icon that shows the equipped item, enable **HUD icons** alongside **Shortcut HUD**. Set `hud.keep_last` to `true` for a display that hides between actions. The last confirmed icon remains active until another selection or focus loss. A conflicting equipped icon must stay visible through the swap. Each game's extractor and shortcut geometry belong in [src/games](../src/games/).
 
+For a different shortcut layout, implement `locate(image)` and `glyph(tile)` in the game's own module and register it in [shortcut_reader](../src/games/vision.py). The first function returns a position and the selected tile, or `None` if the overlay is hidden. The second prepares the tile and reference images for comparison. Register a separate `hud_extractor` only if the equipped icon needs special preprocessing. Keep weapon names, presets, thresholds and reference images in the game folder. The [detection manager](../src/detection/manager.py) combines the readings.
+
 ## Radial menu
 
 When an item wheel opens, the app holds the current effect and pauses item detection. After two consecutive closed frames it reads the game again. A confirmed held item or HUD icon supplies the effect. Moving the item to a different position in the wheel needs no changes to the profile.

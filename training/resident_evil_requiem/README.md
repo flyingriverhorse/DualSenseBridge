@@ -2,6 +2,14 @@
 
 The [game profile](../../profiles/resident_evil_requiem/profile.json) combines two visual sources. Each uses a different crop of the game client. The desktop app needs only the game profile folder.
 
+## Inspect a weapon swap
+
+Open the [offline gallery](gallery/index.html) or select **Weapon swap** on the [gallery home page](../../index.html). Compare **Both**, **Shortcut only** and **HUD only** without moving the timeline. At 30.50 s the shortcut selects MSBG 500 while the equipped HUD still shows Alligator Snapper. At 31.08 s the shortcut switches to Gal. Choose **HUD hidden** to see the retained effect.
+
+The [42 reviewed frames](screenshots/) come from [the shortcut tutorial](https://www.youtube.com/watch?v=A5zCQ2NYb1w&t=30s), frames 1800 through 2005 at a stride of five in the 60 FPS recording. The [gallery builder](make_gallery.py) processes the saved WebP frames through three independent desktop sessions. The highlighted regions come from the profile. The two individual readings remain visible for comparison even when an input is disabled or temporarily ignored. The [weapon library](gallery/index.html#weapons) also shows the training input nearest each class mean and the profile's shortcut examples.
+
+Run `python -m training.resident_evil_requiem.make_gallery --pages build/requiem-gallery` with a fresh destination to review a standalone export. After reviewing changes, omit `--pages` to refresh the local `gallery/records.js`. The [combined exporter](../make_site.py) rebuilds the viewer under `re9/`. Raw video, model weights and the full training dataset stay out of Pages.
+
 ## Equipped weapon CNN
 
 [review.npz](hud/review.npz) contains 5,199 prepared 40 × 20 edge maps, numeric labels and the ordered class names. The last label is the rejection class. It includes frames with hidden icons, scenery, displaced glyphs and other items. The input count includes resampling and augmentation. Nearby video frames are correlated.

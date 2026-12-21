@@ -138,7 +138,7 @@ The app sees the highlighted choice. It cannot confirm what the character equipp
 
 Use your usual weapon shortcuts. The app follows the icon even if you reassign it or cycle between two weapons on the same direction. Leave **Shortcut HUD** and **HUD icons** enabled under **Manage Game Profiles → re9.exe → Automatic feedback**. After switching windows, bring the game to the foreground and make the weapon HUD visible again.
 
-See the [weapon list, settings and limitations](profiles/resident_evil_requiem/README.md).
+Open the [weapon swap gallery](training/resident_evil_requiem/gallery/index.html) from a local checkout. Compare **Both** and **HUD only** at 30.50 s to see why the app waits before trusting the equipped icon. See the [weapon list, settings and limitations](profiles/resident_evil_requiem/README.md).
 
 ### Other games
 
@@ -328,7 +328,7 @@ DualSenseBridge/
 - [x] Real HD haptics from game audio over USB (DualSense audio channels 3–4)
 - [x] HD haptics over Bluetooth (reverse-engineered protocol, experimental)
 - [x] Automatic profile and Xbox mode per game
-- [x] Local screen recognition for 007 First Light and Red Dead Redemption 2
+- [x] Local screen recognition for 007 First Light, Red Dead Redemption 2 and Resident Evil Requiem
 - [x] Profile editor with live preview, your own profiles for any game
 - [x] Gyro aiming, stick deadzones, button remapping
 - [x] Automated tests (no hardware needed)

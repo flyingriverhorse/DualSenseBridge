@@ -11,6 +11,8 @@ Connect a DualSense in Xbox mode and bring the game to the foreground. In **Mana
 
 ## Weapon coverage
 
+Open the [weapon library](../../training/resident_evil_requiem/gallery/index.html#weapons) in a local checkout to compare the HUD inputs and shortcut examples. Switch to **Weapon swap** to try each reader separately on the same recording.
+
 | Trigger effect | Weapons |
 | --- | --- |
 | Short click · `gun_semi` | Alligator Snapper, B934, S&S M232, Silencer 9 |

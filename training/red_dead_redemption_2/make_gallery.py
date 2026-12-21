@@ -18,6 +18,7 @@ from src.detection.manager import DetectionManager
 from src.detection.scene_cnn import prepare_rgb
 from src.games.bridge_profiles import game_folders, read_profiles
 from training.cli_paths import workspace_path
+from training.gallery_site import gallery_html
 
 from .data import ROOT, SPLITS, audit, load
 from .replay import detector, measure, measure_cursor, replay_inputs
@@ -146,11 +147,7 @@ def export_site(destination: Path, *, portal: bool = False) -> None:
         copyfile(ROOT / asset, destination / asset)
     for row in load():
         copyfile(row.path, destination / "screenshots" / row.path.name)
-    html = (ROOT / "gallery/index.html").read_text(encoding="utf-8")
-    html = html.replace("<head>", '<head>\n  <base href="./gallery/">', 1)
-    html = html.replace(
-        'href="../../../index.html"', 'href="../../index.html"' if portal else "hidden"
-    )
+    html = gallery_html(ROOT / "gallery", portal=portal)
     (destination / "index.html").write_text(html, encoding="utf-8", newline="\n")
     (destination / ".nojekyll").touch()
 

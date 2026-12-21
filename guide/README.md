@@ -51,3 +51,4 @@ Open a local gallery in your browser. The galleries run offline and do not send 
 - [007 HUD gallery](../training/007_first_light/gallery/index.html) shows how the game frame becomes a grayscale input and a prediction.
 - [007 chase gallery](../training/007_first_light/gallery/index.html#chase) shows why the same frame can start with driving feedback off and keep it on later.
 - [RDR2 wheel gallery](../training/red_dead_redemption_2/gallery/index.html) separates menu visibility, highlighted direction and trigger output. Step through the four captures to see when the effect changes.
+- [Requiem weapon swap gallery](../training/resident_evil_requiem/gallery/index.html) compares the shortcut and equipped HUD on the same frames. Choose **Old icon** to inspect a disagreement or **HUD hidden** to see how the app remembers the last weapon.

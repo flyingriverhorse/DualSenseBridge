@@ -8,6 +8,7 @@ from shutil import copyfile
 from typing import TYPE_CHECKING
 
 from training.cli_paths import workspace_path
+from training.gallery_site import gallery_html
 
 # The numeric game folder is a separate search root for static analysis.
 if TYPE_CHECKING:
@@ -46,14 +47,10 @@ def export_site(destination: Path, *, portal: bool = False) -> None:
         raise ValueError(
             "The evaluation is out of date. Review the model and refresh metrics.json."
         )
-    # A relative base keeps the local gallery layout intact under a GitHub project subpath.
     html = (
-        (GALLERY / "index.html")
-        .read_text(encoding="utf-8")
-        .replace("<head>", '<head>\n  <base href="./gallery/">', 1)
+        gallery_html(GALLERY, portal=portal)
         .replace("../hud/", "../")
         .replace("../chase/driving.csv", "../csv/driving.csv")
-        .replace('href="../../../index.html"', 'href="../../index.html"' if portal else "hidden")
     )
     records = snapshot()
     destination.mkdir(parents=True)

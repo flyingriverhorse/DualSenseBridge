@@ -1,0 +1,103 @@
+* { box-sizing:border-box }
+:root {
+  --bg:#101716; --ink:#f5f2e7; --muted:#b1beb9; --gold:#efc888; --mint:#99e4c9;
+  --line:#36443f; --mono:"Cascadia Mono",Consolas,monospace;
+  color:var(--ink); background:var(--bg); font:16px/1.5 "Segoe UI Variable","Segoe UI",sans-serif;
+}
+body { width:min(1250px,92%); margin:auto }
+[hidden],.unmarked .box { display:none !important }
+a { color:var(--gold); text-underline-offset:4px }
+button,input,select { color:inherit; font:inherit; accent-color:var(--gold) }
+button,select,input[type="search"] { background:none; border:1px solid var(--line); padding:9px 14px; border-radius:3px; cursor:pointer }
+button { font-size:14px; font-weight:550; color:var(--muted) }
+button:hover:not(:disabled),button[aria-pressed="true"] { color:var(--gold); border-color:var(--gold) }
+button:disabled { opacity:.4; cursor:default }
+:focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+header,footer,.heading,nav,.transport,.modes,.reading,#moments,.filters { display:flex; align-items:center; gap:12px }
+header,footer,.heading,.reading { justify-content:space-between }
+header,footer { padding:20px 0; color:var(--muted); font-size:14px }
+header { border-bottom:1px solid var(--line); font-weight:600 }
+header a { text-decoration:none }
+header a:hover { text-decoration:underline }
+footer { margin-top:42px; border-top:1px solid var(--line); font:12px/1.6 var(--mono); flex-wrap:wrap }
+.heading { margin:30px 0; flex-wrap:wrap }
+h1,h2 { margin:0; font:normal clamp(38px,4.7vw,68px)/1.09 Georgia,serif; letter-spacing:-.045em }
+em { color:var(--gold) }
+nav { gap:22px }
+nav button { padding:10px 0; font-size:16px; border:0; border-radius:0; border-bottom:2px solid transparent }
+.workspace { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(330px,1fr); gap:clamp(20px,3vw,46px) }
+.screen { aspect-ratio:16/9; position:relative; background:#080d0c; isolation:isolate; box-shadow:0 0 0 1px var(--line) }
+#scene { display:block; width:100%; height:100%; position:absolute }
+.screen label { display:flex; align-items:center; gap:5px; background:#0b100fce; cursor:pointer; padding:6px 10px; font-size:13px; position:absolute; bottom:12px; left:12px }
+.shortcut { --accent:var(--gold) }
+.hud { --accent:var(--mint) }
+.box { position:absolute; border:1.5px solid var(--accent); color:#101716; font:600 12px/20px var(--mono); z-index:1; text-indent:6px }
+.box::before { content:""; position:absolute; z-index:-1; left:0; top:0; width:27px; height:20px; background:var(--accent) }
+.transport { padding:14px 0; gap:6px }
+.transport button { width:38px; height:38px; font:24px/1 var(--mono); padding:0 }
+#play { font:16px/1 "Segoe UI Symbol",sans-serif; background:var(--gold); border-color:var(--gold); color:#141b18 }
+#timeline { flex:1; min-width:35px; margin:0 6px; cursor:pointer }
+#time,#effect,small,#count { font:13px/1.6 var(--mono); color:var(--muted) }
+#time { color:var(--ink); margin-left:6px; white-space:nowrap }
+#moments { gap:7px; flex-wrap:wrap }
+#moments button { padding:7px 12px; font-size:13px }
+.modes { display:grid; grid-template-columns:.75fr 1.3fr 1fr; gap:5px }
+.modes button { padding:10px 3px; white-space:nowrap }
+.modes [aria-pressed="true"],#moments [aria-pressed="true"] { background:#302c22 }
+.result { padding:24px 0 18px }
+.label,h3 { font:12px/1.5 var(--mono); text-transform:uppercase; letter-spacing:.1em; margin:0; color:var(--accent,var(--muted)) }
+h2 { font-size:clamp(36px,3.8vw,52px); margin:4px 0 }
+#effect { color:var(--gold) }
+p,details { color:var(--muted); line-height:1.65 }
+#reason { margin:14px 0 0; min-height:4.7em; line-height:1.55; font-size:15px; text-wrap:pretty }
+.reading { border-top:1px solid var(--line); padding:14px 0; min-height:114px }
+.reading strong { display:block; font-size:20px; font-weight:550; margin:4px 0 1px }
+.reading img,.reading canvas { width:min(35%,136px); height:auto; border:1px solid #53655d }
+.reading.off { opacity:.65 }
+.reading.off h3::after { content:" · Off" }
+details { border-top:1px solid var(--line); margin-top:26px; padding-top:16px }
+summary { color:var(--ink); cursor:pointer; width:fit-content }
+details p { max-width:80ch }
+.filters { margin:24px 0 16px; flex-wrap:wrap; align-items:end }
+.filters label { color:var(--muted); font-size:14px }
+.filters select,.filters input { display:block; background:#1b2522; color:var(--ink); margin-top:6px; min-height:44px }
+.filters input { width:min(68vw,300px); cursor:text }
+#count { padding:10px 0; margin-left:auto }
+table { border-collapse:collapse; text-align:left; width:100% }
+th,td { border-bottom:1px solid var(--line); padding:10px 8px }
+th { font:13px/1.6 var(--mono); color:var(--gold) }
+td:first-child { font:normal 22px/1.2 Georgia,serif }
+td img { width:100px; vertical-align:middle; margin:2px 6px 2px 0 }
+td:nth-child(2) img { image-rendering:pixelated }
+td:nth-child(3) { color:var(--gold); font:13px/1.5 var(--mono) }
+td small { display:block }
+tr:hover { background:#192420 }
+@media (max-width:950px) {
+  body { max-width:780px }
+  .workspace { grid-template-columns:minmax(0,1fr) }
+  .heading { margin:24px 0 18px }
+  #reason { min-height:0 }
+  .reading { min-height:96px }
+  .reading canvas { max-width:110px }
+  .reading :is(img,canvas) { min-width:0 }
+}
+@media (max-width:600px) {
+  header { padding:14px 0; font-size:13px }
+  h1 { font-size:9.6vw }
+  nav button { font-size:15px; padding:5px 0 }
+  .screen label { bottom:5px; left:5px; font-size:11px; padding:4px }
+  .box { line-height:13px; font-size:9px; text-indent:2px }
+  .box::before { width:15px; height:13px }
+  .transport { padding:9px 0 }
+  #moments { gap:4px }
+  #moments button { padding:7px 6px; font-size:12px; flex:auto }
+  .result { padding:14px 0 }
+  .reading strong { font-size:18px }
+  .filters label,.filters input,.filters select { width:100% }
+  #count { padding:0 }
+  th,td { padding:8px 3px; font-size:12px }
+  td:first-child { font-size:16px; width:28% }
+  td img { width:min(20vw,96px); margin-right:0 }
+  td small,td:nth-child(3) { font-size:11px }
+  td:nth-child(3) { width:23% }
+}
