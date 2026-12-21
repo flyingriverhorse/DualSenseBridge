@@ -24,7 +24,7 @@ To support another game with the existing readers, add a folder, restart and ena
 ## Automatic feedback for any game
 
 1. Open **Manage Game Profiles**. Choose an executable with **Browse…** or **Last game**. You can also use **Advanced Settings → Profile editor → Game .exe → Automatic feedback…**.
-2. Connect a DualSense, turn on **Xbox mode** and check **Switch triggers automatically for this game in Xbox mode**. The two bundled profiles do this automatically when using the defaults.
+2. Connect a DualSense, turn on **Xbox mode** and check **Switch triggers automatically for this game in Xbox mode**. The bundled profiles do this automatically when using the defaults.
 3. Bring the game to the foreground. The app loads the game's detection methods automatically. Select items normally and check **Last match** when you return to the app.
 
 The game profile supplies the model, images, regions and preset assignments. Playing with a supported profile needs no screenshots or controller shortcuts. **Automatic feedback** lets you disable individual sources. **Button rules** are optional.
@@ -52,6 +52,14 @@ All areas share one icon library. They contribute **one observation per capture 
 - `hud.classifier` selects the input format. Use `cnn` for a centered 40 × 20 mask and a final unknown output. Omitting the field preserves the kernel ridge format.
 - `hud.classes` lists the ordered names and preset IDs for `model.onnx` beside the game profile. [Train a HUD model](../guide/hud/README.md) with your own screenshots. Personal templates are checked first. Older `shapes` entries still work.
 - `hud.idle` supplies a fallback when the icon detector is active and there is no recognized item. Use `off` for normal trigger travel. Without a configured fallback, the base profile applies.
+
+## Shortcut HUD
+
+Use [Resident Evil Requiem](resident_evil_requiem/README.md) as an example of a shortcut overlay that can change the equipped item several times before closing. In [profile.json](resident_evil_requiem/profile.json), `detection.shortcuts` supplies the capture region, a registered layout, confidence threshold and labeled examples. All slots share the same library. The [shortcut detector](../src/detection/shortcuts.py) confirms a new choice after two matching observations.
+
+For games with a second icon that shows the equipped item, enable **HUD icons** alongside **Shortcut HUD**. Set `hud.keep_last` to `true` for a display that hides between actions. The last confirmed icon remains active until another selection or focus loss. A conflicting equipped icon must stay visible through the swap. Each game's extractor and shortcut geometry belong in [src/games](../src/games/).
+
+For a different shortcut layout, implement `locate(image)` and `glyph(tile)` in the game's own module and register it in [shortcut_reader](../src/games/vision.py). The first function returns a position and the selected tile, or `None` if the overlay is hidden. The second prepares the tile and reference images for comparison. Register a separate `hud_extractor` only if the equipped icon needs special preprocessing. Keep weapon names, presets, thresholds and reference images in the game folder. The [detection manager](../src/detection/manager.py) combines the readings.
 
 ## Radial menu
 
@@ -87,19 +95,24 @@ flowchart TD
     D -->|Yes| R["Use driving preset"]
     D -->|No| W{"Open wheel?"}
     W -->|Yes| P["Keep the prior effect while browsing"]
-    W -->|No| H["Read enabled HUD areas and held item view"]
+    W -->|No| S{"New stable shortcut?"}
+    S -->|Yes| C["Apply the shortcut and allow time to equip"]
+    S -->|No| H["Read enabled HUD areas and held item view"]
     H --> V{"Stable item match?"}
     V -->|Yes| I["Apply the equipped item's preset"]
-    V -->|No| F["Keep the last effect briefly, then use the fallback"]
+    V -->|No| F["Use the profile's retention or fallback rule"]
+    C --> O
     I --> O["Apply one preset to the DualSense"]
     F --> O
     R --> O
     P --> O
 ```
 
-An icon or example needs two consecutive matches. If both sources disagree, a game using wheel detection favors the held item because the HUD can lag behind a change. With wheel detection off, the HUD takes priority. A short gap of up to one second allows for animation.
+An icon or example needs two consecutive matches. A confirmed shortcut takes priority for 650 ms while the game equips the item. With `hud.keep_last` enabled, a conflicting equipped icon must then remain stable for another 450 ms after confirmation. This delay also applies when an unknown shortcut resets the effect to the base profile.
 
-The worker waits about 150 ms between capture cycles, or 80 ms with an active wheel detector, plus processing time. Switching windows pauses recognition and clears temporary selections. Disconnecting or leaving Xbox mode also stops the override.
+When choosing between the held item view and the equipped HUD, wheel profiles favor the held item because the HUD can lag behind a change. Other profiles favor the equipped HUD. A short gap of up to one second allows for animation.
+
+The worker waits about 150 ms between capture cycles, or 80 ms with an active wheel or shortcut detector, plus processing time. Switching windows pauses recognition and clears temporary selections. Disconnecting or leaving Xbox mode also stops the override.
 
 ## A portable game folder
 

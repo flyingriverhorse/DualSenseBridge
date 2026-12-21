@@ -22,7 +22,7 @@ def check_links(root: Path, folder: Path, base: Path) -> None:
 def test_local_gallery_navigation() -> None:
     check_links(ROOT, ROOT, ROOT)
     home = (ROOT / "index.html").read_text(encoding="utf-8")
-    for game in ("007_first_light", "red_dead_redemption_2"):
+    for game in ("007_first_light", "red_dead_redemption_2", "resident_evil_requiem"):
         viewer = Path("training") / game / "gallery"
         assert f"{viewer.as_posix()}/index.html" in home
         check_links(ROOT, ROOT / viewer, ROOT / viewer)
@@ -33,7 +33,8 @@ def test_gallery_portal(tmp_path: Path) -> None:
     export_site(site)
     assert (site / ".nojekyll").is_file()
     assert "007/index.html#chase" in (site / "index.html").read_text(encoding="utf-8")
-    for folder in (site, site / "007", site / "rdr2"):
+    assert "re9/index.html#weapons" in (site / "index.html").read_text(encoding="utf-8")
+    for folder in (site, site / "007", site / "rdr2", site / "re9"):
         html = (folder / "index.html").read_text(encoding="utf-8")
         base = folder if folder == site else folder / "gallery"
         if folder != site:

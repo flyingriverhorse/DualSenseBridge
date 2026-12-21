@@ -1,0 +1,62 @@
+{
+  "_exe": ["re9.exe"],
+  "_auto_detect": true,
+  "_controls": "Switch weapons with a shortcut. The equipped weapon icon confirms the selection and the effect stays active when the HUD fades.",
+  "preset": "off",
+  "detection": {
+    "shortcuts": {
+      "enabled": true,
+      "region": [0.57083333, 0.39259259, 0.4, 0.4],
+      "layout": "requiem",
+      "confidence": 0.85,
+      "samples": [
+        {"name": "S&S M232", "preset": "gun_semi", "image": "visuals/ss_m232.png"},
+        {"name": "B934", "preset": "gun_semi", "image": "visuals/b934.png"},
+        {"name": "Alligator Snapper", "preset": "gun_semi", "image": "visuals/handgun.png"},
+        {"name": "Matilda IMP", "preset": "gun_auto", "image": "visuals/matilda_imp.png"},
+        {"name": "Silencer 9", "preset": "gun_semi", "image": "visuals/silencer_9.png"},
+        {"name": "Freya's Needle", "preset": "gun_auto", "image": "visuals/freya.png"},
+        {"name": "Redemption", "preset": "gun_heavy", "image": "visuals/redemption.png"},
+        {"name": "Ghost Grudge", "preset": "gun_heavy", "image": "visuals/ghost_grudge.png"},
+        {"name": "Requiem", "preset": "gun_heavy", "image": "visuals/requiem.png"},
+        {"name": "Gal", "preset": "gun_auto", "image": "visuals/gal.png"},
+        {"name": "Stiri REVO3 A1", "preset": "gun_auto", "image": "visuals/compact_smg.png"},
+        {"name": "Stiri REVO3 A1", "preset": "gun_auto", "image": "visuals/stiri.png"},
+        {"name": "Classic 70", "preset": "gun_old", "image": "visuals/classic_70.png"},
+        {"name": "Marksman 1A", "preset": "gun_old", "image": "visuals/scoped_rifle.png"},
+        {"name": "Clatter Carbine", "preset": "gun_auto", "image": "visuals/clatter.png"},
+        {"name": "MSBG 500", "preset": "gun_heavy", "image": "visuals/shotgun.png"},
+        {"name": "990-TAC", "preset": "gun_heavy", "image": "visuals/long_shotgun.png"},
+        {"name": "W870 Police", "preset": "gun_heavy", "image": "visuals/w870.png"},
+        {"name": "RPG-7", "preset": "gun_heavy", "image": "visuals/rpg.png"}
+      ]
+    }
+  },
+  "hud": {
+    "region": [0.85416667, 0.78888889, 0.12916667, 0.18518519],
+    "classifier": "cnn",
+    "extractor": "requiem",
+    "keep_last": true,
+    "confidence": 0.99,
+    "classes": [
+      {"name": "S&S M232", "preset": "gun_semi"},
+      {"name": "B934", "preset": "gun_semi"},
+      {"name": "Alligator Snapper", "preset": "gun_semi"},
+      {"name": "Matilda IMP", "preset": "gun_auto"},
+      {"name": "Silencer 9", "preset": "gun_semi"},
+      {"name": "Freya's Needle", "preset": "gun_auto"},
+      {"name": "Redemption", "preset": "gun_heavy"},
+      {"name": "Ghost Grudge", "preset": "gun_heavy"},
+      {"name": "Requiem", "preset": "gun_heavy"},
+      {"name": "Gal", "preset": "gun_auto"},
+      {"name": "Stiri REVO3 A1", "preset": "gun_auto"},
+      {"name": "Classic 70", "preset": "gun_old"},
+      {"name": "Marksman 1A", "preset": "gun_old"},
+      {"name": "Clatter Carbine", "preset": "gun_auto"},
+      {"name": "MSBG 500", "preset": "gun_heavy"},
+      {"name": "990-TAC", "preset": "gun_heavy"},
+      {"name": "W870 Police", "preset": "gun_heavy"},
+      {"name": "RPG-7", "preset": "gun_heavy"}
+    ]
+  }
+}

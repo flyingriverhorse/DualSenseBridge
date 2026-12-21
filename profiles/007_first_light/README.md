@@ -1,4 +1,4 @@
-# 007 First Light in 0.4.1
+# 007 First Light
 
 Connect a DualSense and open the app and game. The bundled [profile](profile.json) enables Xbox mode and local recognition by default. To review or disable it, open **Manage Game Profiles → 007firstlight.exe**.
 

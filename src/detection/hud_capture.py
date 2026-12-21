@@ -156,8 +156,8 @@ class Monitor(threading.Thread):
                         self.manager.reset()
                         self.manager.result = (None, f"Capture paused · {exc}")
                         self.done.wait(.85)
-                    # A quickly dismissed wheel needs a few more observations than an icon.
-                    self.done.wait(.08 if self.manager.wheel else .15)
+                    # Brief overlays need more observations than persistent gameplay icons.
+                    self.done.wait(.08 if self.manager.wheel or self.manager.shortcuts else .15)
         except Exception as exc:
             self.manager.reset()
             self.manager.result = (None, f"Cannot start capture · {exc}")

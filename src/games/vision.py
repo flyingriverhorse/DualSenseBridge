@@ -257,6 +257,55 @@ def _choices(entries, *, samples=False):
     return tuple(choices)
 
 
+def hud_extractor(name):
+    """Keep exceptional HUD geometry in the owning game module."""
+    if name == "requiem":
+        from src.games.resident_evil_requiem import equipped_icon
+
+        return equipped_icon
+    raise ValueError("Unsupported HUD extractor.")
+
+
+def shortcut_reader(layout):
+    """Resolve a registered game layout without loading code from a profile."""
+    if layout == "requiem":
+        from src.games import resident_evil_requiem
+
+        return resident_evil_requiem
+    raise ValueError("Unsupported shortcut layout.")
+
+
+@dataclass(frozen=True)
+class ShortcutHUD:
+    """A transient group of assignable slots and a shared set of icon examples."""
+
+    enabled: bool = False
+    layout: str = ""
+    region: tuple = ()
+    samples: tuple = ()
+    confidence: float = .85
+
+    def as_dict(self):
+        if not self.layout:
+            return {"enabled": False}
+        return dict(enabled=self.enabled, layout=self.layout, region=list(self.region),
+                    samples=[asdict(s) for s in self.samples], confidence=self.confidence)
+
+    def override(self, section):
+        if not isinstance(section, dict):
+            raise ValueError("Invalid shortcut HUD settings.")
+        enabled = flag(section.get("enabled", self.enabled or bool(section.get("layout"))))
+        if not enabled and not self.layout and set(section) <= {"enabled"}:
+            return self
+        layout = section.get("layout", self.layout)
+        shortcut_reader(layout)
+        samples = _choices(section["samples"], samples=True) if "samples" in section else self.samples
+        if not samples or len({s.name for s in samples}) != len({(s.name, s.preset) for s in samples}):
+            raise ValueError("Provide shortcut examples with one preset per item.")
+        return ShortcutHUD(enabled, layout, rectangle(section.get("region", self.region)), samples,
+                           number(section.get("confidence", self.confidence), .5, 1, "Confidence"))
+
+
 @dataclass(frozen=True)
 class Equipment:
     """First-person recognition from learned views or a game-specific RGB model."""

@@ -1,4 +1,4 @@
-"""Export the gallery home page and both verified viewers without private training files."""
+"""Export the gallery home page and verified viewers without private training files."""
 
 import argparse
 from importlib import import_module
@@ -8,6 +8,7 @@ import cv2
 
 from training.cli_paths import workspace_path
 from training.red_dead_redemption_2 import make_gallery as rdr2
+from training.resident_evil_requiem import make_gallery as requiem
 
 ROOT = Path(__file__).resolve().parents[1]
 bond = import_module("training.007_first_light.make_gallery")
@@ -20,6 +21,7 @@ def export_site(destination: Path) -> None:
     for folder, slug, screenshots, gallery in (
         ("007_first_light", "007", "hud/screenshots/", bond),
         ("red_dead_redemption_2", "rdr2", "screenshots/", rdr2),
+        ("resident_evil_requiem", "re9", "screenshots/", requiem),
     ):
         gallery.export_site(destination / slug, portal=True)
         source = f"training/{folder}/"

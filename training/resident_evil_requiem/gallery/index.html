@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Compare shortcut recognition with the equipped weapon CNN in a recorded Resident Evil Requiem weapon swap.">
+  <title>Resident Evil Requiem · DualSenseBridge</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="records.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../../../index.html">← All galleries</a>
+    <span>DualSenseBridge</span>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Resident Evil <em>Requiem</em></h1>
+      <nav aria-label="Gallery views">
+        <button id="swap">Weapon swap</button>
+        <button id="showWeapons">Weapon library</button>
+      </nav>
+    </div>
+    <noscript>Turn on JavaScript to inspect the saved predictions.</noscript>
+    <section id="replay" aria-label="Recorded weapon swap">
+      <div class="workspace">
+        <div>
+          <div class="screen">
+            <img id="scene" alt="Leon switching weapons outside Cedarbrook">
+            <div class="box shortcut" id="shortcutBox">01</div>
+            <div class="box hud" id="hudBox">02</div>
+            <label><input id="regions" type="checkbox" checked> Capture areas</label>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="Play in slow motion">▶</button>
+            <button id="prev" aria-label="Previous frame">‹</button>
+            <input id="timeline" type="range" min="0" value="6" aria-label="Recorded frame">
+            <button id="next" aria-label="Next frame">›</button>
+            <output id="time" for="timeline"></output>
+          </div>
+          <div id="moments" aria-label="Jump to a recorded event"></div>
+        </div>
+        <aside aria-label="Weapon detection">
+          <div class="modes" role="group" aria-label="Active readers">
+            <button data-mode="both" aria-pressed="true">Both</button>
+            <button data-mode="shortcut" aria-pressed="false">Shortcut only</button>
+            <button data-mode="hud" aria-pressed="false">HUD only</button>
+          </div>
+          <div class="result" aria-live="polite">
+            <span class="label">Active trigger</span>
+            <h2 id="active">Base profile</h2>
+            <div id="effect"></div>
+            <p id="reason"></p>
+          </div>
+          <div class="reading shortcut" id="shortcutReading">
+            <div>
+              <h3>01 &nbsp; Shortcut HUD</h3>
+              <strong id="shortcutName"></strong>
+              <small id="shortcutScore"></small>
+            </div>
+            <img id="tile" alt="Selected shortcut tile" hidden>
+          </div>
+          <div class="reading hud" id="hudReading">
+            <div>
+              <h3>02 &nbsp; Equipped HUD</h3>
+              <strong id="hudName"></strong>
+              <small id="hudScore"></small>
+            </div>
+            <canvas id="crop" width="248" height="200" aria-label="Lower-right HUD crop"></canvas>
+          </div>
+        </aside>
+      </div>
+      <details>
+        <summary>How the app decides</summary>
+        <p>Two matching captures of a highlighted shortcut select the effect. Each of the eight positions can hold any weapon. The reader compares the selected tile with every reference icon, ignoring the ammo count.</p>
+        <p>The equipped icon can lag behind, so the app waits 650 ms before reading it again. The replay shows both observations even during this wait. The CNN requires 99% confidence. A conflicting icon must persist another 450 ms after confirmation. The last effect survives a hidden HUD and clears on focus loss.</p>
+        <p>The gallery replays 42 saved frames at 12 samples per second from the <a href="https://www.youtube.com/watch?v=A5zCQ2NYb1w&amp;t=30s">shortcut tutorial ↗</a>. Playback is slowed for inspection. This clip supplied shortcut references and was excluded from CNN fitting. The scores describe individual matches. Measuring overall accuracy requires independent recordings.</p>
+      </details>
+    </section>
+    <section id="library" aria-label="Weapon library" hidden>
+      <p>Compare the equipped HUD input with the shortcut examples for each firearm. The two readers share the same trigger preset.</p>
+      <div class="filters">
+        <label>Find a weapon <input id="search" type="search" placeholder="Weapon name"></label>
+        <label>Trigger effect <select id="filter">
+          <option value="all">All effects</option>
+        </select></label>
+        <output id="count" for="search filter"></output>
+      </div>
+      <table>
+        <thead><tr><th>Weapon</th><th>HUD input</th><th>Shortcut</th><th>Trigger effect</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p>Each HUD input is one 40 × 20 edge map from the training set. Both readers cover all 18 weapons listed here. Stiri REVO3 A1 has two shortcut examples. Melee weapons and throwables have no dedicated mappings.</p>
+    </section>
+  </main>
+  <footer>
+    <span>Saved predictions · No controller required</span>
+    <a href="https://github.com/flyingriverhorse/DualSenseBridge/tree/main/training/resident_evil_requiem">Training notes ↗</a>
+  </footer>
+</body>
+</html>
