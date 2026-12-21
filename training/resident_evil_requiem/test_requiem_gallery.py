@@ -12,7 +12,12 @@ from training.resident_evil_requiem import make_gallery as gallery
 
 def records(root: Path) -> dict:
     script = (root / "gallery/records.js").read_text(encoding="utf-8")
-    return json.loads(script.split("const dataset = ", 1)[1].strip().removesuffix(";"))
+    data = json.loads(script.split("const dataset = ", 1)[1].strip().removesuffix(";"))
+    for frame in data["frames"]:
+        frame["results"] = {
+            mode: data["decisions"][index] for mode, index in frame["results"].items()
+        }
+    return data
 
 
 def test_shortcut_and_equipped_coverage():

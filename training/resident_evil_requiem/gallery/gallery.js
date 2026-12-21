@@ -43,7 +43,7 @@ function explain(frame, result) {
 function render() {
   const index = Number(timeline.value);
   const frame = frames[index];
-  const result = frame.results[mode];
+  const result = dataset.decisions[frame.results[mode]];
   const preset = result.item?.preset || "off";
   if (scene.getAttribute("src") !== "../screenshots/" + frame.image) {
     crop.getContext("2d").clearRect(0, 0, crop.width, crop.height);
